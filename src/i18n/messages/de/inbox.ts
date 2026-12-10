@@ -29,5 +29,8 @@ export const inbox: Messages['inbox'] = {
     taskPlanConflict: (actor, event, task) =>
       `„${event}“ von ${actor} überschneidet sich mit eingeplanter Zeit für „${task}“`,
     pollInvitation: (actor, title) => `${actor} fragt, wann dir „${title}“ passt`,
+    resourceRequested: (actor, title, resource) => `${actor} möchte „${resource}“ für „${title}“ buchen`,
+    resourceConfirmed: (actor, title, resource) => `${actor} hat „${resource}“ für „${title}“ bestätigt`,
+    resourceDeclined: (actor, title, resource) => `${actor} hat „${resource}“ für „${title}“ abgelehnt`,
   },
 }

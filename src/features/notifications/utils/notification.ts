@@ -21,6 +21,9 @@ export const NOTIFICATION_KINDS = [
   'taskDueSoon',
   'taskPlanConflict',
   'pollInvitation',
+  'resourceRequested',
+  'resourceConfirmed',
+  'resourceDeclined',
 ] as const
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
@@ -33,6 +36,7 @@ export type AppNotification = {
   team: { id: string; name: string } | null
   task: { id: string; calendarId: string; title: string; dueDate: string | null } | null
   poll: { id: string; title: string } | null
+  resource: { id: string; name: string } | null
   invitationId: string | null
   createdAt: string
   readAt: string | null
@@ -85,6 +89,7 @@ export const parseNotification = (value: unknown): AppNotification | null => {
           }
         : null,
     poll: titled(record.poll),
+    resource: named(record.resource),
     invitationId: typeof record.invitationId === 'string' ? record.invitationId : null,
     createdAt: record.createdAt,
     readAt: typeof record.readAt === 'string' ? record.readAt : null,

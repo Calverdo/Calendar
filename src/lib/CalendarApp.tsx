@@ -45,6 +45,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
     notifications,
     absence,
     hostEvents,
+    resources,
   } = useFeatures()
   const isAuthenticated = status === 'authenticated'
   const repositories = useMemo(
@@ -89,6 +90,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       templates: repositories.templates,
       absence: absence && isAuthenticated ? repositories.absence : undefined,
       hostEvents: hostEvents && isAuthenticated ? repositories.hostEvents : undefined,
+      resources: resources && isAuthenticated ? repositories.resources : undefined,
     }),
     [
       repositories,
@@ -103,6 +105,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       notifications,
       absence,
       hostEvents,
+      resources,
       isAuthenticated,
     ],
   )

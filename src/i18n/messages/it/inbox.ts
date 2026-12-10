@@ -28,5 +28,8 @@ export const inbox: Messages['inbox'] = {
     taskDueSoon: (title) => `L’attività «${title}» scade presto e non è ancora pianificata del tutto`,
     taskPlanConflict: (actor, event, task) => `«${event}» di ${actor} si sovrappone al tempo pianificato per «${task}»`,
     pollInvitation: (actor, title) => `${actor} chiede quando ti va bene «${title}»`,
+    resourceRequested: (actor, title, resource) => `${actor} vuole prenotare «${resource}» per «${title}»`,
+    resourceConfirmed: (actor, title, resource) => `${actor} ha confermato «${resource}» per «${title}»`,
+    resourceDeclined: (actor, title, resource) => `${actor} ha rifiutato «${resource}» per «${title}»`,
   },
 }

@@ -70,7 +70,7 @@ features:
   # "Duplicate" in the event dialog.
   duplicate: true
 
-  # Keyboard shortcuts (T today, N new event, / search, D W M Y A K views, arrow keys).
+  # Keyboard shortcuts (T today, N new event, / search, D W M Y A K O views, arrow keys).
   shortcuts: true
 
   # Subscription links for other calendar apps. Needs the feed endpoints.
@@ -197,6 +197,10 @@ features:
   # Events the host announces for all users (for example a livestream), shown read-only in the personal calendar. Needs /host-events, remote mode only.
   hostEvents: true
 
+  # Bookable resources such as rooms, vehicles or devices, defined by team managers and the host, with the resources view.
+  # Needs the Resources endpoints, remote mode only.
+  resources: true
+
 # Shows events without letting anyone create, change, move, delete or import them.
 readOnly: false
 
@@ -204,7 +208,7 @@ readOnly: false
 
 # Views the user can switch between, any of: day, week, month, year, agenda, tasks.
 # With a single view the switch disappears.
-views: [day, week, month, year, agenda, tasks]
+views: [day, week, month, year, agenda, tasks, resources]
 
 # View shown first. Default: the user's own start view (week on desktop, day on phones).
 # initialView: month

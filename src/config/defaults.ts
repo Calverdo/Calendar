@@ -56,6 +56,7 @@ export const DEFAULT_FEATURES = {
   timeStats: true,
   absence: true,
   hostEvents: true,
+  resources: true,
 }
 
 export type CalendarFeatures = typeof DEFAULT_FEATURES
@@ -78,9 +79,11 @@ export const resolveFeatures = (features: Partial<CalendarFeatures> = {}): Calen
 
 export const resolveViews = (
   views: readonly CalendarView[] | undefined,
-  features: Pick<CalendarFeatures, 'tasks'> = DEFAULT_FEATURES,
+  features: Pick<CalendarFeatures, 'tasks' | 'resources'> = DEFAULT_FEATURES,
 ): readonly CalendarView[] => {
-  const available = features.tasks ? CALENDAR_VIEWS : CALENDAR_VIEWS.filter((view) => view !== 'tasks')
+  const available = CALENDAR_VIEWS.filter(
+    (view) => (view !== 'tasks' || features.tasks) && (view !== 'resources' || features.resources),
+  )
   const enabled = available.filter((view) => views?.includes(view))
   return enabled.length > 0 ? enabled : available
 }

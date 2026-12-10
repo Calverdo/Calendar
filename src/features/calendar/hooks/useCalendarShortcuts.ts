@@ -124,6 +124,7 @@ export function useCalendarShortcuts({
           j: selectView('year'),
           [VIEW_SHORTCUTS.agenda]: selectView('agenda'),
           [VIEW_SHORTCUTS.tasks]: selectView('tasks'),
+          [VIEW_SHORTCUTS.resources]: selectView('resources'),
           'mod+z': undo,
           '?': openHelp,
         }

@@ -137,6 +137,45 @@ test('the settings pages are accessible', async ({ browser }) => {
   await page.goto('/calendars/new')
   await expect(page.locator('h1, h2').first()).toBeVisible()
   await audit(page, 'create calendar')
+
+  const teamId = (await api<{ id: string; teamId: string }[]>(user, 'GET', '/calendars')).data.find(
+    ({ id }) => id === team,
+  )!.teamId
+  const type = await api<{ id: string }>(user, 'POST', `/teams/${teamId}/resource-types`, {
+    name: 'Raum',
+    fields: [{ name: 'Plätze', kind: 'number' }],
+  })
+  const room = await api<{ id: string }>(user, 'POST', `/teams/${teamId}/resources`, {
+    typeId: type.data.id,
+    name: 'Saal',
+    approval: true,
+    hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, start: '08:00', end: '18:00' })),
+  })
+  const date = addDays(today(), 2)
+  await api(
+    member,
+    'POST',
+    '/events',
+    eventInput(team, { title: 'Probe', startDate: date, endDate: date, resources: [{ resourceId: room.data.id }] }),
+  )
+  await page.goto(`/calendars/${team}/settings?tab=resources`)
+  await expect(page.locator('.resourceRequest')).toBeVisible()
+  await page.getByRole('button', { name: 'Typ hinzufügen' }).click()
+  await page.getByRole('button', { name: 'Ressource hinzufügen' }).click()
+  await audit(page, 'resources settings')
+  await page.goto(`/?date=${date}`)
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.locator('.segment', { hasText: 'Ressourcen' }).click()
+    await expect(page.locator('.resourcesEvent', { hasText: 'Probe' })).toBeVisible()
+    await audit(page, `${scheme} resources view`)
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.locator('.resourcesEvent', { hasText: 'Probe' }).click()
+  await page.locator('.eventPeekOpen').click()
+  await page.locator('dialog[open]').getByRole('tab', { name: 'Details' }).click()
+  await expect(page.locator('.resourcePicker')).toBeVisible()
+  await audit(page, 'resource picker')
   verify()
 })
 

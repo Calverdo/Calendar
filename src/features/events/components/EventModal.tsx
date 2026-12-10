@@ -27,6 +27,7 @@ import { useEventForm } from '../hooks/useEventForm.ts'
 import { hasTabErrors, isValidPeriod, LIVE_TABS, periodMinutes } from '../utils/eventForm.ts'
 import { EventDetailsFields } from './EventDetailsFields.tsx'
 import type { MeetingOptions } from './MeetingField.tsx'
+import { useResourceBusy } from '../../resources/index.ts'
 import { EventGeneralFields } from './EventGeneralFields.tsx'
 import { EventSaveConflict } from './EventSaveConflict.tsx'
 import { getScopeOptions } from '../utils/scopeOptions.ts'
@@ -99,6 +100,7 @@ type EventModalProps = {
   requestTo?: string
   showVisibility?: boolean
   meetings?: MeetingOptions
+  bookResources?: boolean
   decision?: RequestDecisionOptions
   onSwitchToTask?: (draft: { title: string; date: string | null }) => void
   onClose: () => void
@@ -135,6 +137,7 @@ export function EventModal({
   requestTo,
   showVisibility = false,
   meetings,
+  bookResources = false,
   decision,
   onSwitchToTask,
   onClose,
@@ -183,13 +186,14 @@ export function EventModal({
     isISODate(values.startDate) && (values.allDay || isTime(values.start))
       ? toInstant({ date: values.startDate, time: values.allDay ? ALL_DAY_TIME : values.start }, eventTimeZone)
       : null
+  const resourceBusy = useResourceBusy(bookResources ? (values.resources ?? []) : [], occurrence?.id ?? null)
   const canFindTime =
     freeBusy !== undefined &&
     attendeeOptions !== undefined &&
     !isRequest &&
     !readOnly &&
     !values.allDay &&
-    values.attendees.length > 0 &&
+    (values.attendees.length > 0 || resourceBusy !== null) &&
     isValidPeriod(values)
 
   const applyFoundTime = (found: FoundTime) => {
@@ -325,6 +329,9 @@ export function EventModal({
           errors={errors}
           isRequest={isRequest}
           meeting={meetings && { ...meetings, saved: occurrence?.meeting ?? null }}
+          resources={
+            bookResources ? { saved: occurrence?.resources ?? [], excludeEventId: occurrence?.id ?? null } : undefined
+          }
           setField={setField}
         />
       ),
@@ -476,6 +483,7 @@ export function EventModal({
           initialDate={values.startDate}
           durationMinutes={periodMinutes(values, eventTimeZone)}
           excludeEventId={occurrence && !occurrence.recurrence ? occurrence.id : undefined}
+          extra={resourceBusy ?? undefined}
           onPick={applyFoundTime}
           onClose={() => setFindingTime(false)}
         />

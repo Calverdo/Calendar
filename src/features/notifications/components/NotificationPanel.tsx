@@ -1,14 +1,13 @@
-import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { CloseIcon } from '../../../components/Icons.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
-import { ROUTES, SETTINGS_INVITATIONS_PATH } from '../../../config/routes.ts'
+import { calendarSettingsPath, ROUTES, SETTINGS_INVITATIONS_PATH } from '../../../config/routes.ts'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { classNames } from '../../../utils/classNames.ts'
 import type { AppNotification } from '../utils/notification.ts'
 import { formatTimestamp } from '../../../utils/timestamp.ts'
-import { useCalendars } from '../../calendars/index.ts'
+import { useCalendars, type CalendarSummary } from '../../calendars/index.ts'
 import type { useNotifications } from '../hooks/useNotifications.ts'
 import { ItemList } from '../../../components/ItemList.tsx'
 import { IconButton } from '../../../components/IconButton.tsx'
@@ -22,9 +21,14 @@ const NO_TARGET_KINDS: ReadonlySet<AppNotification['kind']> = new Set([
 
 const TASK_KINDS: ReadonlySet<AppNotification['kind']> = new Set(['taskAssigned', 'taskDueSoon', 'taskPlanConflict'])
 
-const targetOf = (notification: AppNotification, calendarIds: ReadonlySet<string>) => {
+const targetOf = (notification: AppNotification, calendars: readonly CalendarSummary[]) => {
+  const calendarIds = new Set(calendars.map(({ id }) => id))
   if (notification.kind === 'teamInvitation' || notification.kind === 'calendarShareInvitation')
     return SETTINGS_INVITATIONS_PATH
+  if (notification.kind === 'resourceRequested') {
+    const calendar = calendars.find(({ teamId }) => teamId === notification.team?.id)
+    return calendar ? `${calendarSettingsPath(calendar.id)}?tab=resources` : null
+  }
   if (NO_TARGET_KINDS.has(notification.kind)) return null
   if (notification.kind === 'pollInvitation')
     return notification.poll ? `${ROUTES.calendar}?${new URLSearchParams({ poll: notification.poll.id })}` : null
@@ -58,7 +62,6 @@ export function NotificationPanel({
   const timeZone = useViewerTimeZone()
   const navigate = useNavigate()
   const { calendars } = useCalendars()
-  const calendarIds = useMemo(() => new Set(calendars.map(({ id }) => id)), [calendars])
 
   const describe = (notification: AppNotification) => {
     const actor = notification.actor?.name || text.someone
@@ -78,6 +81,10 @@ export function NotificationPanel({
         return text.kinds.taskDueSoon(notification.task?.title ?? '')
       case 'taskPlanConflict':
         return text.kinds.taskPlanConflict(actor, notification.event?.title ?? '', notification.task?.title ?? '')
+      case 'resourceRequested':
+      case 'resourceConfirmed':
+      case 'resourceDeclined':
+        return text.kinds[notification.kind](actor, title, notification.resource?.name ?? '')
       default:
         return text.kinds[notification.kind](actor, title)
     }
@@ -85,7 +92,7 @@ export function NotificationPanel({
 
   const open = (notification: AppNotification, menu: HTMLElement | null) => {
     if (!notification.readAt) void markRead([notification.id])
-    const target = targetOf(notification, calendarIds)
+    const target = targetOf(notification, calendars)
     menu?.hidePopover()
     if (target) void navigate(target)
   }

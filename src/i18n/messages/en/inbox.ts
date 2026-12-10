@@ -27,5 +27,11 @@ export const inbox = {
     taskPlanConflict: (actor: string, event: string, task: string) =>
       `“${event}” by ${actor} overlaps planned time for “${task}”`,
     pollInvitation: (actor: string, title: string) => `${actor} asks when “${title}” suits you`,
+    resourceRequested: (actor: string, title: string, resource: string) =>
+      `${actor} asks to book “${resource}” for “${title}”`,
+    resourceConfirmed: (actor: string, title: string, resource: string) =>
+      `${actor} confirmed “${resource}” for “${title}”`,
+    resourceDeclined: (actor: string, title: string, resource: string) =>
+      `${actor} declined “${resource}” for “${title}”`,
   },
 }

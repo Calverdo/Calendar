@@ -18,7 +18,7 @@ import {
 } from '../utils/booking.ts'
 import type { BookingRepository } from '../../storage/index.ts'
 import { useBookingPages } from '../hooks/useBookingPages.ts'
-import { BookingPageForm, type BookingFormValues } from './BookingPageForm.tsx'
+import { BookingPageForm, type BookingFormValues, type ResourceFieldRenderer } from './BookingPageForm.tsx'
 import { Input } from '../../../components/Input.tsx'
 
 type BookingPages = ReturnType<typeof useBookingPages>
@@ -35,9 +35,20 @@ const formValuesOf = (settings: BookingPageSettings): BookingFormValues => ({
   stepMinutes: settings.stepMinutes,
   timeZone: settings.timeZone,
   hours: settings.hours,
+  resourceIds: settings.resourceIds,
 })
 
-function BookingPageRow({ page, pages, onRemove }: { page: BookingPage; pages: BookingPages; onRemove: () => void }) {
+function BookingPageRow({
+  page,
+  pages,
+  resourceField,
+  onRemove,
+}: {
+  page: BookingPage
+  pages: BookingPages
+  resourceField?: ResourceFieldRenderer
+  onRemove: () => void
+}) {
   const i18n = useI18n()
   const text = i18n.m.bookings
   const { links } = useHost()
@@ -93,6 +104,7 @@ function BookingPageRow({ page, pages, onRemove }: { page: BookingPage; pages: B
               submitLabel={text.save}
               pendingLabel={text.saving}
               successText={text.saved}
+              resourceField={resourceField}
               onSubmit={async (values) => {
                 await pages.change(page.id, values)
                 close()
@@ -119,7 +131,15 @@ function BookingPageRow({ page, pages, onRemove }: { page: BookingPage; pages: B
   )
 }
 
-export function BookingPagesSection({ calendarId, repository }: { calendarId: string; repository: BookingRepository }) {
+export function BookingPagesSection({
+  calendarId,
+  repository,
+  resourceField,
+}: {
+  calendarId: string
+  repository: BookingRepository
+  resourceField?: ResourceFieldRenderer
+}) {
   const { m } = useI18n()
   const text = m.bookings
   const timeZone = useViewerTimeZone()
@@ -142,6 +162,7 @@ export function BookingPagesSection({ calendarId, repository }: { calendarId: st
             submitLabel={text.add}
             pendingLabel={text.adding}
             successText={text.added}
+            resourceField={resourceField}
             resetOnSuccess
             onSubmit={async (values) => {
               await pages.create({ ...values, active: true })
@@ -150,7 +171,9 @@ export function BookingPagesSection({ calendarId, repository }: { calendarId: st
         </>
       }
     >
-      {(item, askRemove) => <BookingPageRow key={item.id} page={item} pages={pages} onRemove={askRemove} />}
+      {(item, askRemove) => (
+        <BookingPageRow key={item.id} page={item} pages={pages} resourceField={resourceField} onRemove={askRemove} />
+      )}
     </ManagedListSection>
   )
 }

@@ -28,5 +28,8 @@ export const inbox: Messages['inbox'] = {
     taskDueSoon: (title) => `De taak “${title}” moet binnenkort af en is nog niet helemaal ingepland`,
     taskPlanConflict: (actor, event, task) => `“${event}” van ${actor} overlapt met ingeplande tijd voor “${task}”`,
     pollInvitation: (actor, title) => `${actor} vraagt wanneer ‘${title}’ je uitkomt`,
+    resourceRequested: (actor, title, resource) => `${actor} wil ‘${resource}’ boeken voor ‘${title}’`,
+    resourceConfirmed: (actor, title, resource) => `${actor} heeft ‘${resource}’ voor ‘${title}’ bevestigd`,
+    resourceDeclined: (actor, title, resource) => `${actor} heeft ‘${resource}’ voor ‘${title}’ afgewezen`,
   },
 }

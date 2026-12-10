@@ -18,7 +18,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | Prop | Attribute | Default | |
 | --- | --- | --- | --- |
 | `features` | `feature-*` | see [Features](03-features.md) | Switches for every optional feature |
-| `views` | `views` | all six | Views the user can switch between: `day`, `week`, `month`, `year`, `agenda` (a list of the next 30 days), `tasks` (all tasks as a list or board by status, only while the `tasks` feature is on). Attribute: separated by spaces or commas, `views="week month"`. With one view the switch disappears |
+| `views` | `views` | all seven | Views the user can switch between: `day`, `week`, `month`, `year`, `agenda` (a list of the next 30 days), `tasks` (all tasks as a list or board by status, only while the `tasks` feature is on), `resources` (a day with one column per bookable resource, only while the `resources` feature is on and the user can book resources). Attribute: separated by spaces or commas, `views="week month"`. With one view the switch disappears |
 | `initialView` | `initial-view` | user's start view | View shown first. Wins over the user's setting |
 | `readOnly` | `read-only` | `false` | Shows events without letting anyone create, change, move, delete or import them, see [Read-only mode](14-read-only-mode-and-public-links.md) |
 

@@ -108,6 +108,16 @@ export const errors: Messages['errors'] = {
     'Mit diesem Konto lassen sich keine Online-Besprechungen erstellen. Teams-Besprechungen gibt es nur für Geschäfts- und Schulkonten.',
   meetingScopeMissing: 'Bitte schalte zuerst in den Einstellungen Online-Besprechungen für dieses Konto frei.',
   meetingFailed: 'Die Online-Besprechung konnte nicht erstellt werden. Bitte versuche es noch einmal.',
+  resourceConflict: 'Eine gewählte Ressource ist zu dieser Zeit schon gebucht.',
+  resourceUnavailable: 'Eine gewählte Ressource lässt sich zu dieser Zeit nicht buchen.',
+  resourceNotFound: 'Die Ressource gibt es nicht mehr, oder du darfst sie nicht buchen.',
+  resourceTypeNotFound: 'Den Ressourcentyp gibt es nicht mehr.',
+  resourceTypeInUse: 'Es gibt noch Ressourcen dieses Typs. Lösche sie zuerst.',
+  resourceApprovalOnBookingPage:
+    'Ressourcen, die eine Bestätigung brauchen, lassen sich nicht auf Buchungsseiten buchen.',
+  resourceRequestNotFound: 'Diese Anfrage wurde schon beantwortet.',
+  tooManyResourceTypes: 'Dieses Team hat schon die größtmögliche Zahl an Typen.',
+  tooManyResources: 'Dieses Team hat schon die größtmögliche Zahl an Ressourcen.',
   oauthAccountExists:
     'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich mit deinem Passwort an und verknüpfe das Konto in den Einstellungen unter „Sicherheit“.',
   oauthEmailUnverified:

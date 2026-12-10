@@ -193,6 +193,7 @@ export const events = {
       attendees: 'Attendees',
       links: 'Links',
       categories: 'Categories',
+      resources: 'Resources',
     },
   },
   planConflict: (tasks: string) =>

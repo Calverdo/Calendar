@@ -32,4 +32,4 @@ Not available in local mode. Turn it off with `features: { meetingLinks: false }
 
 ---
 
-[← Previous](38-sign-in-with-google-and-microsoft.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](38-sign-in-with-google-and-microsoft.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](40-resources.md)

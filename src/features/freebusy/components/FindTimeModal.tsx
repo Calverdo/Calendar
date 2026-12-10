@@ -28,11 +28,13 @@ type FindTimeModalProps = {
   initialDate: string
   durationMinutes: number
   excludeEventId?: string
+  extra?: { load: (from: number, to: number) => Promise<BusyInterval[]>; note: string | null }
   onPick: (time: FoundTime) => void
   onClose: () => void
 }
 
 const NO_PEOPLE: FreeBusyPerson[] = []
+const NO_INTERVALS: BusyInterval[] = []
 
 export function FindTimeModal({
   people,
@@ -40,6 +42,7 @@ export function FindTimeModal({
   initialDate,
   durationMinutes,
   excludeEventId,
+  extra,
   onPick,
   onClose,
 }: FindTimeModalProps) {
@@ -76,9 +79,21 @@ export function FindTimeModal({
       })
   }, [repository, fromDate, toDate, timeZone, emails, excludeEventId])
   const { data: found, error, isLoading } = useAsyncResource(load, NO_PEOPLE)
+  const loadExtra = useCallback(
+    async () =>
+      extra
+        ? extra.load(
+            toInstant({ date: fromDate, time: '00:00' }, timeZone),
+            toInstant({ date: addDaysToISODate(toDate, 1), time: '00:00' }, timeZone),
+          )
+        : NO_INTERVALS,
+    [extra, fromDate, toDate, timeZone],
+  )
+  const { data: extraBusy } = useAsyncResource(loadExtra, NO_INTERVALS)
 
   const slots = useMemo(() => {
-    const { busy, blockedDates } = combineFreeBusy(found)
+    const { busy: peopleBusy, blockedDates } = combineFreeBusy(found)
+    const busy = [...peopleBusy, ...extraBusy]
     return findCommonSlots({
       durationMinutes: duration,
       fromDate,
@@ -91,7 +106,7 @@ export function FindTimeModal({
       busy,
       blockedDates,
     })
-  }, [found, duration, fromDate, toDate, preferences, includeWeekends, timeZone, openedAt])
+  }, [found, extraBusy, duration, fromDate, toDate, preferences, includeWeekends, timeZone, openedAt])
 
   const byEmail = new Map(found.map((person) => [person.email, person]))
   const nameOf = (email: string) =>
@@ -125,6 +140,7 @@ export function FindTimeModal({
             format.time(timeToMinutes(preferences.planningDayEnd)),
           )}
         </p>
+        {extra?.note && <p className="formHint">{extra.note}</p>}
         <section aria-label={m.events.tabs.attendees}>
           <h3 className="formSubtitle">{m.events.tabs.attendees}</h3>
           <ul className="findTimePeople">

@@ -2,6 +2,17 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## Unreleased
+
+### Upgrading from 3.3
+
+- The new feature `resources` is on by default and needs `GET /resources`, `POST /resources/occupancy`, `GET /resource-requests`, `POST /resource-requests/decide`, the team routes `/teams/{teamId}/resource-types` and `/teams/{teamId}/resources`, `resources` in `POST /events` and `PUT /events/:id` and in the returned events, `resourceIds` in the booking page settings, the notification kinds `resourceRequested`, `resourceConfirmed` and `resourceDeclined` and the error codes `resourceNotFound`, `resourceTypeNotFound`, `resourceTypeInUse`, `resourceConflict`, `resourceUnavailable`, `resourceApprovalOnBookingPage`, `resourceRequestNotFound`, `tooManyResourceTypes` and `tooManyResources`. A backend without the endpoints shows no field, no view and no settings tab. The host API (`/host/resource-types`, `/host/resources`, `/host/resource-requests`) is only needed for resources of the host.
+- `CalendarEvent` and `EventInput` gain an optional `resources`, `BookingPageSettings` a `resourceIds`, `DataRepositories` an optional `resources` repository (filled by `restDataSource`), and `CalendarView` the value `resources`. Pages that list `views` explicitly keep their list; the default now has seven views.
+
+### Added
+
+- **Resources** (feature `resources`): rooms, vehicles, devices or anything else, defined by types with own fields. Teams manage them in the settings of the team calendar, the host with the API key for all users or chosen teams. Each resource has a capacity, a buffer before and after bookings, optional bookable hours and optionally needs a confirmation by a manager or the host. The event dialog books them with a live free or booked state, conflicts are refused with the resource and day named, the preview shows the booking state, **Find a time** respects them, booking pages can book them with every booking, and the view **Resources** (shortcut `O`) shows one column per resource. Others only see that a resource is booked (see section 40 of the developer guide)
+
 ## 3.3.1 – 2026-12-10
 
 ### Upgrading from 3.3

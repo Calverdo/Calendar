@@ -1,3 +1,5 @@
+export { BookingHoursField } from './components/BookingHoursField.tsx'
+export { TimeZoneSelect } from './components/BookingPageForm.tsx'
 export { BookingPagesSection } from './components/BookingPagesSection.tsx'
 export { createLazyBookingRepository } from './repositories/LazyBookingRepository.ts'
 export {
@@ -13,5 +15,6 @@ export {
   type BookingRequest,
   type BookingSlot,
   type BookingSummary,
+  findBookingHoursProblem,
   type PublicBookingPage,
 } from './utils/booking.ts'

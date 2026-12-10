@@ -115,6 +115,15 @@ export const errors: Record<ErrorCode, string> & {
     'This account cannot create online meetings. Teams meetings are only available for work or school accounts.',
   meetingScopeMissing: 'Please enable online meetings for this account in the settings first.',
   meetingFailed: 'The online meeting could not be created. Please try again.',
+  resourceConflict: 'A chosen resource is already booked at this time.',
+  resourceUnavailable: 'A chosen resource cannot be booked at this time.',
+  resourceNotFound: 'The resource no longer exists or you may not book it.',
+  resourceTypeNotFound: 'The resource type no longer exists.',
+  resourceTypeInUse: 'Resources of this type still exist. Delete them first.',
+  resourceApprovalOnBookingPage: 'Resources that need a confirmation cannot be booked on booking pages.',
+  resourceRequestNotFound: 'This request has already been answered.',
+  tooManyResourceTypes: 'This team already has the most types possible.',
+  tooManyResources: 'This team already has the most resources possible.',
   oauthAccountExists:
     'An account with this email address already exists. Sign in with your password and link the account in the settings under “Security”.',
   oauthEmailUnverified:

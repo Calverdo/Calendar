@@ -147,6 +147,15 @@ info:
     | `meetingUnsupported` | 409 | The chosen account cannot create online meetings (Teams meetings need a work or school account) |
     | `meetingScopeMissing` | 409 | Online meetings are not enabled for the chosen account; reconnect it with `meetings: true` |
     | `meetingFailed` | 502 | Google or Microsoft did not create the online meeting |
+    | `resourceNotFound` | 404 | The resource does not exist or the user may not book it |
+    | `resourceTypeNotFound` | 400 | The resource type does not exist or belongs to another owner |
+    | `resourceTypeInUse` | 409 | Resources of the type still exist |
+    | `resourceConflict` | 409 | The resource is fully booked at that time; `resourceId` and `date` name the first conflict |
+    | `resourceUnavailable` | 409 | The time is outside the bookable hours of the resource; `resourceId` and `date` name the first problem |
+    | `resourceApprovalOnBookingPage` | 409 | Booking pages cannot book resources that need a confirmation |
+    | `resourceRequestNotFound` | 404 | There is no booking of the resource in the event to decide |
+    | `tooManyResourceTypes` | 409 | The owner already has the maximum of 50 resource types |
+    | `tooManyResources` | 409 | The owner already has the maximum of 500 resources |
     | `oauthAccountExists` | 409 | A sign-in with Google or Microsoft found an account with the same email address that is not linked |
     | `oauthEmailUnverified` | 403 | The provider has not confirmed the email address of a new account |
     | `oauthNoAccount` | 403 | No account is linked to the provider account and `registration` is off |
@@ -321,6 +330,28 @@ tags:
       events. The host API is meant for servers: answer it without CORS headers. Limits of the public service:
       1000 host events, 120 requests per minute and key (`429` with `rateLimited`). After every change the backend
       sends `{ "type": "hostEvents.changed" }` over the live connection to all signed-in users of the tenant.
+  - name: Resources
+    description: |
+      Bookable resources (feature `resources`): rooms, vehicles, devices or anything else. The component does not
+      define what a resource is: a manager creates resource types (name, symbol, up to 10 fields of the kinds `text`,
+      `number` and `boolean`) and resources of these types. Resources belong to a team (managed by its owners, admins
+      and managers under `/teams/{teamId}/…`, bookable by members who may create events in that team) or to the host
+      (managed with the host API key under `/host/…`, bookable by all users or only by members of chosen teams).
+
+      Every resource has a `capacity` (bookings at the same time), a `bufferMinutes` kept free before and after every
+      booking, optional bookable `hours` in its `timeZone`, and optionally needs a confirmation (`approval`). Events
+      book resources with `resources` in `POST /events` and `PUT /events/{eventId}`; the backend checks the first
+      two years of a series against capacity, buffer and hours and answers `409` with `resourceConflict` or
+      `resourceUnavailable` plus `resourceId` and `date` of the first problem. Bookings of resources with `approval`
+      stay `pending` until a manager of the team (`POST /resource-requests/decide`) or the host
+      (`POST /host/resource-requests/decide`) confirms or declines them; pending bookings already hold the capacity,
+      declined ones do not. Changing the time of an event books its resources again; a series that only ends
+      earlier keeps its bookings. Others only see when a resource is busy (`POST /resources/occupancy`), never
+      which event booked it. Booking pages can book resources without `approval` with every booking.
+
+      After every change the backend sends `{ "type": "resources.changed" }` over the live connection to all
+      signed-in users. Deleting a resource removes its bookings from all events; deleting a team removes its
+      resources. Limits: 50 types and 500 resources per team and for the host, 10 resources per event.
   - name: Absence
     description: |
       A user marks themselves as away from now on. While away, the backend sends no push notifications and no emails
@@ -1319,7 +1350,7 @@ paths:
       tags: [Calendars]
       x-feature: subscriptions
       summary: Calendar subscription
-      description: No session needed. The calendar as iCalendar with the subscriber's own reminders as alarms and the category names as `CATEGORIES`. `404` when the token is unknown or the user is no longer a member.
+      description: No session needed. The calendar as iCalendar with the subscriber's own reminders as alarms, the category names as `CATEGORIES` and the confirmed resources as `RESOURCES`. `404` when the token is unknown or the user is no longer a member.
       security: []
       responses:
         '200':
@@ -3722,6 +3753,379 @@ paths:
         '204': { description: Deleted }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+  /resources:
+    get:
+      tags: [Resources]
+      x-feature: resources
+      summary: Resources the user can book, confirm or manage
+      responses:
+        '200':
+          description: Resources with the rights of the user
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Resource' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /resources/occupancy:
+    post:
+      tags: [Resources]
+      x-feature: resources
+      summary: When resources are busy
+      description: |
+        Busy times of up to 20 visible resources in a range of at most 42 days, without any details about the events.
+        `segments` are the times in which `count` bookings (including the buffer) overlap; the resource is full where
+        `count` reaches `capacity`. `excludeEventId` leaves out an event that is being edited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resourceIds, from, to]
+              properties:
+                resourceIds: { type: array, minItems: 1, maxItems: 20, items: { type: string } }
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+                excludeEventId: { oneOf: [{ type: string }, { type: 'null' }] }
+      responses:
+        '200':
+          description: Occupancy per visible resource
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ResourceOccupancy' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /resource-requests:
+    get:
+      tags: [Resources]
+      x-feature: resources
+      summary: Open booking requests the user may answer
+      description: Pending bookings of team resources with `approval` in teams the user manages.
+      responses:
+        '200':
+          description: Open requests
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ResourceRequest' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /resource-requests/decide:
+    post:
+      tags: [Resources]
+      x-feature: resources
+      summary: Confirm or decline a booking request
+      description: |
+        Confirms a pending booking or declines a pending or confirmed one. The person who booked gets the notification
+        `resourceConfirmed` or `resourceDeclined`. `404` with `resourceRequestNotFound` when there is nothing to decide.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceDecision' }
+      responses:
+        '204': { description: Decided }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /teams/{teamId}/resource-types:
+    parameters:
+      - { $ref: '#/components/parameters/TeamId' }
+    get:
+      tags: [Resources]
+      x-feature: resources
+      summary: Resource types of the team
+      responses:
+        '200':
+          description: Types
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ResourceType' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Resources]
+      x-feature: resources
+      summary: Create a resource type of the team
+      description: '`409` with `tooManyResourceTypes` above the limit.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceTypeInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResourceType' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /teams/{teamId}/resource-types/{typeId}:
+    parameters:
+      - { $ref: '#/components/parameters/TeamId' }
+      - { name: typeId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Resources]
+      x-feature: resources
+      summary: Change a resource type
+      description: Fields keep their values by `id`; removed fields and fields with another kind lose their values.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceTypeInput' }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResourceType' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Resources]
+      x-feature: resources
+      summary: Delete a resource type
+      description: '`409` with `resourceTypeInUse` while resources of the type exist.'
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /teams/{teamId}/resources:
+    parameters:
+      - { $ref: '#/components/parameters/TeamId' }
+    get:
+      tags: [Resources]
+      x-feature: resources
+      summary: Resources of the team
+      responses:
+        '200':
+          description: Resources
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ManagedResource' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Resources]
+      x-feature: resources
+      summary: Create a resource of the team
+      description: '`409` with `tooManyResources` above the limit, `400` with `resourceTypeNotFound` for a type of another owner.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedResource' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /teams/{teamId}/resources/{resourceId}:
+    parameters:
+      - { $ref: '#/components/parameters/TeamId' }
+      - { name: resourceId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Resources]
+      x-feature: resources
+      summary: Change a resource
+      description: Existing bookings stay, also when they no longer fit a smaller capacity or other hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceInput' }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedResource' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Resources]
+      x-feature: resources
+      summary: Delete a resource
+      description: Removes its bookings from all events, trash entries and booking pages.
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /host/resource-types:
+    get:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Resource types of the host
+      responses:
+        '200':
+          description: Types
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ResourceType' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Create a resource type of the host
+      description: '`409` with `tooManyResourceTypes` above the limit.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceTypeInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResourceType' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /host/resource-types/{typeId}:
+    parameters:
+      - { name: typeId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Change a resource type
+      description: Fields keep their values by `id`; removed fields and fields with another kind lose their values.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceTypeInput' }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResourceType' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Delete a resource type
+      description: '`409` with `resourceTypeInUse` while resources of the type exist.'
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /host/resources:
+    get:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Resources of the host
+      responses:
+        '200':
+          description: Resources
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ManagedResource' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Create a resource of the host
+      description: '`409` with `tooManyResources` above the limit, `400` with `resourceTypeNotFound` for a type of another owner.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedResource' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /host/resources/{resourceId}:
+    parameters:
+      - { name: resourceId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Change a resource
+      description: Existing bookings stay, also when they no longer fit a smaller capacity or other hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceInput' }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedResource' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Delete a resource
+      description: Removes its bookings from all events, trash entries and booking pages.
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /host/resource-requests:
+    get:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Open booking requests of host resources
+      responses:
+        '200':
+          description: Open requests
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ResourceRequest' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /host/resource-requests/decide:
+    post:
+      tags: [Resources]
+      x-feature: resources
+      security: [{ hostApiKey: [] }]
+      summary: Confirm or decline a booking of a host resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceDecision' }
+      responses:
+        '204': { description: Decided }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /absence:
     get:
       tags: [Absence]
@@ -4011,6 +4415,8 @@ components:
         message:
           type: string
           description: English description, shown when the component does not know the code.
+        resourceId: { type: string, description: 'With `resourceConflict` and `resourceUnavailable`: the resource' }
+        date: { type: string, format: date, description: 'With `resourceConflict` and `resourceUnavailable`: the first day with a problem' }
     StepUp:
       type: object
       description: |
@@ -4063,7 +4469,7 @@ components:
       properties:
         field:
           type: string
-          enum: [title, location, description, start, end, allDay, timeZone, color, calendar, recurrence, attendees, links, categories]
+          enum: [title, location, description, start, end, allDay, timeZone, color, calendar, recurrence, attendees, links, categories, resources]
         old: { oneOf: [{ type: string }, { type: 'null' }], description: '`null` for attendees, links, categories and recurrence' }
         new: { oneOf: [{ type: string }, { type: 'null' }] }
     HistoryEntry:
@@ -4161,7 +4567,7 @@ components:
       required: [id, kind, actor, event, team, invitationId, createdAt, readAt]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [teamInvitation, eventInvitation, eventChanged, eventCanceled, attendeeResponse, chatMessage, reminder, bookingCreated, bookingCanceled, calendarShareInvitation, eventRequested, eventRequestAccepted, eventRequestDeclined, eventRequestWithdrawn, taskAssigned, taskDueSoon, taskPlanConflict, pollInvitation] }
+        kind: { type: string, enum: [teamInvitation, eventInvitation, eventChanged, eventCanceled, attendeeResponse, chatMessage, reminder, bookingCreated, bookingCanceled, calendarShareInvitation, eventRequested, eventRequestAccepted, eventRequestDeclined, eventRequestWithdrawn, taskAssigned, taskDueSoon, taskPlanConflict, pollInvitation, resourceRequested, resourceConfirmed, resourceDeclined] }
         actor:
           oneOf: [{ type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }, { type: 'null' }]
         event:
@@ -4200,6 +4606,13 @@ components:
             leave it out. Open the poll with `GET /polls/{pollId}/invitation`; `null` once the poll is deleted.
           oneOf:
             - { type: object, required: [id, title], properties: { id: { type: string }, title: { type: string } } }
+            - { type: 'null' }
+        resource:
+          description: |
+            Set for `resourceRequested` (sent to the managers who may confirm, with `team`), `resourceConfirmed` and
+            `resourceDeclined` (sent to the person who booked). `null` once the resource is deleted.
+          oneOf:
+            - { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
             - { type: 'null' }
         createdAt: { type: string, format: date-time }
         readAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
@@ -4356,6 +4769,174 @@ components:
             `409 meetingUnsupported` or `meetingScopeMissing`, `502 meetingFailed`. A Teams meeting that no event and no
             trash entry uses any more is deleted at Microsoft; Google Meet spaces cannot be deleted and expire at Google.
             Disconnecting the account or deleting its user removes its meetings from all events.
+        resources:
+          type: array
+          maxItems: 10
+          description: |
+            x-feature resources. Resources the event books. Left out: the bookings stay as they are. A resource
+            already booked keeps its booking as long as the time does not change (a series may end earlier); new
+            resources and all resources of a changed time are checked again (`409` with `resourceConflict` or
+            `resourceUnavailable` plus `resourceId` and `date`). New resources must be bookable by the user (`404`
+            with `resourceNotFound` otherwise). Detached occurrences keep the bookings of the series when they keep
+            its time.
+          items:
+            type: object
+            required: [resourceId]
+            properties:
+              resourceId: { type: string }
+    ResourceOwner:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [team, host] }
+        teamId: { oneOf: [{ type: string }, { type: 'null' }] }
+        teamName: { oneOf: [{ type: string }, { type: 'null' }] }
+    ResourceField:
+      type: object
+      required: [id, name, kind]
+      properties:
+        id: { type: string }
+        name: { type: string, minLength: 1, maxLength: 40 }
+        kind: { type: string, enum: [text, number, boolean] }
+    ResourceTypeInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        icon: { type: string, enum: [room, desk, car, device, person, sport, tool, other], default: other }
+        fields:
+          type: array
+          maxItems: 10
+          description: Leave out `id` for new fields; the backend assigns it.
+          items:
+            type: object
+            required: [name, kind]
+            properties:
+              id: { type: string }
+              name: { type: string, minLength: 1, maxLength: 40 }
+              kind: { type: string, enum: [text, number, boolean] }
+    ResourceType:
+      type: object
+      required: [id, owner, name, icon, fields, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        owner: { $ref: '#/components/schemas/ResourceOwner' }
+        name: { type: string }
+        icon: { type: string, enum: [room, desk, car, device, person, sport, tool, other] }
+        fields: { type: array, items: { $ref: '#/components/schemas/ResourceField' } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ResourceInput:
+      type: object
+      description: Fields left out keep their value; `typeId` and `name` are required when creating.
+      properties:
+        typeId: { type: string }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        description: { type: string, maxLength: 1000 }
+        capacity: { type: integer, minimum: 1, maximum: 1000, default: 1, description: Bookings at the same time }
+        bufferMinutes: { type: integer, minimum: 0, maximum: 240, multipleOf: 5, default: 0 }
+        approval: { type: boolean, default: false, description: Bookings stay pending until they are confirmed }
+        timeZone: { type: string, description: 'IANA time zone of `hours`; defaults to the time zone of the manager (UTC for the host)' }
+        hours:
+          type: array
+          maxItems: 21
+          description: Times in which the resource can be booked; empty means always.
+          items: { $ref: '#/components/schemas/BookingHours' }
+        access: { type: string, enum: [all, teams], default: all, description: 'Host resources only: all users or members of `teamIds`' }
+        teamIds: { type: array, maxItems: 100, items: { type: string }, description: 'Host resources with `access: teams` only' }
+        values:
+          type: object
+          description: Values by field id of the type; `null` or an empty text removes a value.
+          additionalProperties: { oneOf: [{ type: string, maxLength: 200 }, { type: number }, { type: boolean }] }
+    ManagedResource:
+      type: object
+      required: [id, typeId, owner, name, description, capacity, bufferMinutes, approval, timeZone, hours, access, teamIds, values, type, createdAt, updatedAt, version]
+      properties:
+        id: { type: string }
+        typeId: { type: string }
+        owner: { $ref: '#/components/schemas/ResourceOwner' }
+        name: { type: string }
+        description: { type: string }
+        capacity: { type: integer }
+        bufferMinutes: { type: integer }
+        approval: { type: boolean }
+        timeZone: { type: string }
+        hours: { type: array, items: { $ref: '#/components/schemas/BookingHours' } }
+        access: { type: string, enum: [all, teams] }
+        teamIds: { type: array, items: { type: string } }
+        values: { type: object, additionalProperties: { oneOf: [{ type: string }, { type: number }, { type: boolean }] } }
+        type:
+          oneOf:
+            - type: object
+              required: [id, name, icon, fields]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                icon: { type: string }
+                fields: { type: array, items: { $ref: '#/components/schemas/ResourceField' } }
+            - { type: 'null' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer }
+    Resource:
+      description: A resource as a user sees it, with the rights of that user and without `teamIds`.
+      allOf:
+        - { $ref: '#/components/schemas/ManagedResource' }
+        - type: object
+          required: [canBook, canApprove, canManage]
+          properties:
+            canBook: { type: boolean }
+            canApprove: { type: boolean, description: May confirm and decline bookings }
+            canManage: { type: boolean }
+    ResourceOccupancy:
+      type: object
+      required: [resourceId, capacity, segments]
+      properties:
+        resourceId: { type: string }
+        capacity: { type: integer }
+        segments:
+          type: array
+          items:
+            type: object
+            required: [start, end, count]
+            properties:
+              start: { type: string, format: date-time }
+              end: { type: string, format: date-time }
+              count: { type: integer, description: Overlapping bookings including the buffer }
+    ResourceRequest:
+      type: object
+      required: [eventId, resourceId, resourceName, title, startDate, start, endDate, end, allDay, timeZone, recurring, bookedBy]
+      properties:
+        eventId: { type: string }
+        resourceId: { type: string }
+        resourceName: { type: string }
+        title: { type: string }
+        startDate: { type: string, format: date }
+        start: { type: string }
+        endDate: { type: string, format: date }
+        end: { type: string }
+        allDay: { type: boolean }
+        timeZone: { type: string }
+        recurring: { type: boolean }
+        bookedBy:
+          oneOf:
+            - { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+            - { type: 'null' }
+    ResourceDecision:
+      type: object
+      required: [eventId, resourceId, decision]
+      properties:
+        eventId: { type: string }
+        resourceId: { type: string }
+        decision: { type: string, enum: [confirmed, declined] }
+    EventResourceBooking:
+      type: object
+      required: [resourceId, name, icon, status]
+      properties:
+        resourceId: { type: string }
+        name: { type: string }
+        icon: { type: string, enum: [room, desk, car, device, person, sport, tool, other] }
+        status: { type: string, enum: [confirmed, pending, declined] }
     EventMeeting:
       type: object
       required: [provider, accountId, joinUrl]
@@ -4473,6 +5054,10 @@ components:
               minimum: 0
               default: 0
               description: Number of attachments of this event. Read-only, ignored on input. 0 in public links.
+            resources:
+              description: Booked resources with their state, empty in public links.
+              type: array
+              items: { $ref: '#/components/schemas/EventResourceBooking' }
             meeting:
               description: |
                 Online meeting of the event, `null` without one. Always `null` in public links. Feeds and invitation
@@ -4779,6 +5364,13 @@ components:
         stepMinutes: { type: integer, minimum: 5, maximum: 240, multipleOf: 5, description: Distance between offered start times }
         timeZone: { type: string, description: 'IANA time zone of the hours, required when creating' }
         hours: { type: array, maxItems: 21, items: { $ref: '#/components/schemas/BookingHours' } }
+        resourceIds:
+          type: array
+          maxItems: 10
+          items: { type: string }
+          description: |
+            x-feature resources. Resources every booking books too. Only resources the owner may book and without
+            `approval` (`409` with `resourceApprovalOnBookingPage`); slots are only offered while all of them are free.
         active: { type: boolean }
     BookingPage:
       allOf:

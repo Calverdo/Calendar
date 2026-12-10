@@ -46,6 +46,7 @@ import type { PushRepository } from '../../push/index.ts'
 import type { TemplateRepository } from '../../templates/index.ts'
 import type { AbsenceRepository } from '../../absence/index.ts'
 import type { HostEventRepository } from '../../hostEvents/index.ts'
+import type { ResourceRepository } from '../../resources/index.ts'
 import type {
   Poll,
   PollAnswerInput,
@@ -254,6 +255,7 @@ export type StorageRepositories = {
   templates?: TemplateRepository
   absence?: AbsenceRepository
   hostEvents?: HostEventRepository
+  resources?: ResourceRepository
 }
 
 export type StorageContextValue = StorageRepositories & {

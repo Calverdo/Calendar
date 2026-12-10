@@ -17,7 +17,13 @@ const setup = () => {
 }
 
 const edit = (overrides = {}) =>
-  eventInput({ title: 'Edited', startDate: '2026-11-04', endDate: '2026-11-04', recurrence: recurrence(), ...overrides })
+  eventInput({
+    title: 'Edited',
+    startDate: '2026-11-04',
+    endDate: '2026-11-04',
+    recurrence: recurrence(),
+    ...overrides,
+  })
 
 describe('series actions', () => {
   it('detaches a single occurrence', async () => {
@@ -38,7 +44,13 @@ describe('series actions', () => {
 
   it('treats following from the first occurrence as all', async () => {
     const { series, repository, calls } = setup()
-    await updateOccurrence(repository, series, '2026-11-02', edit({ startDate: '2026-11-02', endDate: '2026-11-02' }), 'following')
+    await updateOccurrence(
+      repository,
+      series,
+      '2026-11-02',
+      edit({ startDate: '2026-11-02', endDate: '2026-11-02' }),
+      'following',
+    )
     expect(calls).toEqual(['update s'])
   })
 

@@ -223,3 +223,71 @@
   overflow-y: auto;
   list-style: none;
 }
+
+.resourcePicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.resourceChosen,
+.resourceSuggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resourceChosenItem,
+.resourceSuggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.resourceChosenItem .resourceName,
+.resourceSuggestion .resourceName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resourceStatus {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.resourceAvailability {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.resourceAvailability.is-free {
+  background-color: var(--color-green);
+  color: var(--color-on-brand);
+}
+
+.resourceAvailability.is-busy {
+  background-color: var(--color-red);
+  color: var(--color-on-brand);
+}
+
+.resourceAvailability.is-closed {
+  background-color: var(--color-grey);
+  color: var(--color-on-brand);
+}
+
+.resourceMeta {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}

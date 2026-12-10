@@ -15,6 +15,7 @@ import { polls } from './polls.ts'
 import { timeStats } from './timeStats.ts'
 import { absence } from './absence.ts'
 import { hostEvents } from './hostEvents.ts'
+import { resources } from './resources.ts'
 import { calendar, views } from './calendar.ts'
 import { colors, common, errors, legal, recurrence, themes, validation } from './core.ts'
 
@@ -44,5 +45,6 @@ export const en = {
   timeStats,
   absence,
   hostEvents,
+  resources,
   legal,
 }

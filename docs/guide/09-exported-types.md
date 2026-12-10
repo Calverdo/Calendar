@@ -86,7 +86,7 @@ type DataRepositories = {
   push?: PushRepository
   templates?: TemplateRepository
   absence?: AbsenceRepository
-  // externalCalendars, history, notifications, appPasswords, caldav, bookings, polls and personalSharing are filled by restDataSource;
+  // externalCalendars, history, notifications, appPasswords, caldav, bookings, polls, personalSharing and resources are filled by restDataSource;
   // leave them out in your own adapter and the matching features stay hidden
 }
 

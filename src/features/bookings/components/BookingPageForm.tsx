@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Form } from '../../../components/Form.tsx'
 import { FormActions } from '../../../components/FormActions.tsx'
 import { FormField } from '../../../components/FormField.tsx'
@@ -24,6 +24,8 @@ import { TextArea } from '../../../components/Input.tsx'
 
 export type BookingFormValues = Omit<BookingPageSettings, 'active'>
 
+export type ResourceFieldRenderer = (value: readonly string[], onChange: (resourceIds: string[]) => void) => ReactNode
+
 type BookingPageFormProps = {
   initialValues: BookingFormValues
   submitLabel: string
@@ -32,6 +34,7 @@ type BookingPageFormProps = {
   resetOnSuccess?: boolean
   onSubmit: (values: BookingFormValues) => Promise<void>
   onCancel?: () => void
+  resourceField?: ResourceFieldRenderer
 }
 
 const STEP_CHOICES = [5, 10, 15, 20, 30, 45, 60, 90, 120]
@@ -54,7 +57,7 @@ const zoneOptions = (current: string): SelectOption<string>[] => {
   }))
 }
 
-function TimeZoneSelect({ value, onChange }: { value: string; onChange: (timeZone: string) => void }) {
+export function TimeZoneSelect({ value, onChange }: { value: string; onChange: (timeZone: string) => void }) {
   const { m } = useI18n()
   const options = useMemo(() => zoneOptions(value), [value])
   return (
@@ -74,6 +77,7 @@ export function BookingPageForm({
   pendingLabel,
   successText,
   resetOnSuccess,
+  resourceField,
   onSubmit,
   onCancel,
 }: BookingPageFormProps) {
@@ -214,6 +218,7 @@ export function BookingPageForm({
         error={form.errors.hours}
         onChange={(hours) => setField('hours', hours)}
       />
+      {resourceField?.(values.resourceIds, (resourceIds) => setField('resourceIds', resourceIds))}
       <ActionFeedback error={form.error} success={form.isSuccess && successText} />
       <FormActions
         isPending={form.isPending}

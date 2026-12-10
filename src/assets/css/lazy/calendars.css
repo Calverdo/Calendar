@@ -450,3 +450,48 @@ button.stepContent:hover .stepLabel {
   color: var(--color-accent);
   border-color: var(--color-accent);
 }
+
+.resourceListItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.resourceListItem .resourceName {
+  font-weight: 600;
+}
+
+.resourceListItem .resourceMeta {
+  flex: 1;
+}
+
+.resourceFields,
+.resourceChoices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.resourceFieldRow {
+  align-items: flex-end;
+}
+
+.resourceChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.resourceRequests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.resourceRequestTitle {
+  margin: 0;
+}

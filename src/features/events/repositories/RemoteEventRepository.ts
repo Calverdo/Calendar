@@ -11,9 +11,10 @@ const EVENTS_PATH = '/events'
 const ifMatch = (version: number | undefined): HeadersInit | undefined =>
   version === undefined || version < 1 ? undefined : { 'If-Match': `"${version}"` }
 
-const toBody = ({ meeting, ...input }: EventInput) => ({
+const toBody = ({ meeting, resources, ...input }: EventInput) => ({
   ...input,
   ...(meeting === undefined ? {} : { meeting: meeting && { accountId: meeting.accountId } }),
+  ...(resources === undefined ? {} : { resources: resources.map(({ resourceId }) => ({ resourceId })) }),
 })
 
 const parseEvents = (values: unknown) => parseList(values, parseCalendarEvent)

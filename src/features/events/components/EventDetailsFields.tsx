@@ -16,17 +16,29 @@ import type { EventFieldSetter } from '../hooks/useEventForm.ts'
 import { LinksField } from './LinksField.tsx'
 import { MeetingField, type MeetingOptions } from './MeetingField.tsx'
 import { TextArea } from '../../../components/Input.tsx'
+import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
+import type { EventResourceBooking } from '../../../domain/resource.ts'
+import { ResourcePicker, windowOf } from '../../resources/index.ts'
 
 type EventDetailsFieldsProps = {
   values: EventInput
   errors: EventValidationErrors
   isRequest: boolean
   meeting?: MeetingOptions & { saved: EventMeeting | null }
+  resources?: { saved: readonly EventResourceBooking[]; excludeEventId: string | null }
   setField: EventFieldSetter
 }
 
-export function EventDetailsFields({ values, errors, isRequest, meeting, setField }: EventDetailsFieldsProps) {
+export function EventDetailsFields({
+  values,
+  errors,
+  isRequest,
+  meeting,
+  resources,
+  setField,
+}: EventDetailsFieldsProps) {
   const { m } = useI18n()
+  const viewerZone = useViewerTimeZone()
   const features = useFeatures()
   const locationUrl = useLocationUrl()(values.location)
 
@@ -51,6 +63,16 @@ export function EventDetailsFields({ values, errors, isRequest, meeting, setFiel
 
       {meeting && !isRequest && (
         <MeetingField {...meeting} value={values.meeting} onChange={(next) => setField('meeting', next)} />
+      )}
+
+      {resources && !isRequest && (
+        <ResourcePicker
+          value={values.resources ?? []}
+          saved={resources.saved}
+          window={windowOf(values, viewerZone)}
+          excludeEventId={resources.excludeEventId}
+          onChange={(next) => setField('resources', next)}
+        />
       )}
 
       {features.links && !isRequest && (

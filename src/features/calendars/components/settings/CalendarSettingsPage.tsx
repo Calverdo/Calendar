@@ -26,6 +26,7 @@ import { compact } from '../../../../utils/list.ts'
 import { BookingPagesSection } from '../../../bookings/index.ts'
 import { useStorage } from '../../../storage/index.ts'
 import { SharingSection } from '../../../peers/index.ts'
+import { ResourceChoices, ResourcesSection } from '../../../resources/index.ts'
 
 function DisplaySection({ calendar }: { calendar: CalendarSummary }) {
   const { m } = useI18n()
@@ -36,14 +37,14 @@ function DisplaySection({ calendar }: { calendar: CalendarSummary }) {
   )
 }
 
-type TeamTab = 'general' | 'members' | 'invitations' | 'booking' | 'exchange' | 'trash' | 'danger'
+type TeamTab = 'general' | 'members' | 'invitations' | 'resources' | 'booking' | 'exchange' | 'trash' | 'danger'
 type PersonalTab = 'general' | 'sharing' | 'booking' | 'exchange' | 'trash'
 
 function useCommonTabs(calendar: CalendarSummary) {
   const { m } = useI18n()
   const { settings } = m.calendars
   const { subscriptions, importExport } = useFeatures()
-  const { bookings } = useStorage()
+  const { bookings, resources } = useStorage()
   const available = useCalendarSettingsTabs(calendar)
   return {
     available,
@@ -51,7 +52,15 @@ function useCommonTabs(calendar: CalendarSummary) {
       bookings && {
         value: 'booking' as const,
         label: settings.tabs.booking,
-        content: <BookingPagesSection calendarId={calendar.id} repository={bookings} />,
+        content: (
+          <BookingPagesSection
+            calendarId={calendar.id}
+            repository={bookings}
+            resourceField={
+              resources ? (value, onChange) => <ResourceChoices value={value} onChange={onChange} /> : undefined
+            }
+          />
+        ),
       },
     exchange: available.exchange && {
       value: 'exchange' as const,
@@ -78,6 +87,7 @@ function TeamSettings({ calendar }: { calendar: CalendarSummary }) {
   const { user } = useAuth()
   const team = useTeam(calendar)
   const { publicLinks } = useFeatures()
+  const { resources } = useStorage()
   const common = useCommonTabs(calendar)
   const canManage = hasPermission(calendar, 'manage_calendars')
   const tabs = compact<TabDefinition<TeamTab>>([
@@ -122,6 +132,12 @@ function TeamSettings({ calendar }: { calendar: CalendarSummary }) {
         />
       ),
     },
+    canManage &&
+      resources && {
+        value: 'resources',
+        label: m.resources.settings.tab,
+        content: <ResourcesSection teamId={calendar.teamId} />,
+      },
     common.booking,
     common.exchange,
     common.trash,

@@ -108,6 +108,16 @@ export const errors: Messages['errors'] = {
     'Met dit account kunnen geen onlinevergaderingen worden gemaakt. Teams-vergaderingen zijn alleen beschikbaar voor werk- of schoolaccounts.',
   meetingScopeMissing: 'Schakel eerst onlinevergaderingen voor dit account in bij de instellingen.',
   meetingFailed: 'De onlinevergadering kon niet worden gemaakt. Probeer het opnieuw.',
+  resourceConflict: 'Een gekozen middel is op dit moment al geboekt.',
+  resourceUnavailable: 'Een gekozen middel kan op dit moment niet worden geboekt.',
+  resourceNotFound: 'Het middel bestaat niet meer of je mag het niet boeken.',
+  resourceTypeNotFound: 'De soort middel bestaat niet meer.',
+  resourceTypeInUse: 'Er zijn nog middelen van deze soort. Verwijder die eerst.',
+  resourceApprovalOnBookingPage:
+    'Middelen die een bevestiging nodig hebben, kunnen niet op boekingspagina’s worden geboekt.',
+  resourceRequestNotFound: 'Deze aanvraag is al beantwoord.',
+  tooManyResourceTypes: 'Dit team heeft al het maximale aantal soorten.',
+  tooManyResources: 'Dit team heeft al het maximale aantal middelen.',
   oauthAccountExists:
     'Er bestaat al een account met dit e-mailadres. Log in met je wachtwoord en koppel het account in de instellingen onder ‘Beveiliging’.',
   oauthEmailUnverified:

@@ -946,3 +946,31 @@ button.miniDay:disabled {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
 }
+
+.eventResources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventResource {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.eventResource.is-declined {
+  text-decoration: line-through;
+  color: var(--color-muted);
+}
+
+.eventResourceStatus {
+  color: var(--color-muted);
+}

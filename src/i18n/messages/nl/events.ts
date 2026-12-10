@@ -201,6 +201,7 @@ export const events: Messages['events'] = {
       attendees: 'Deelnemers',
       links: 'Links',
       categories: 'Categorieën',
+      resources: 'Middelen',
     },
   },
   planConflict: (tasks) =>

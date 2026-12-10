@@ -83,6 +83,7 @@ import { TaskDeadlineConfirm } from './TaskDeadlineConfirm.tsx'
 import { TimeGridView } from './TimeGridView.tsx'
 import { UndoNotice } from './UndoNotice.tsx'
 import { lazyComponent } from '../../../utils/lazyComponent.ts'
+import { LazyResourcesView } from '../../resources/index.ts'
 
 const AgendaView = lazyComponent(async () => (await import('./AgendaView.tsx')).AgendaView)
 const YearView = lazyComponent(async () => (await import('./YearView.tsx')).YearView)
@@ -98,6 +99,7 @@ const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = 
   year: YearView,
   agenda: AgendaView,
   tasks: LazyTasksView,
+  resources: LazyResourcesView,
 }
 
 type CalendarProps = {

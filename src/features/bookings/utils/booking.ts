@@ -44,6 +44,7 @@ export type BookingPageSettings = {
   stepMinutes: number
   timeZone: string
   hours: BookingHours[]
+  resourceIds: string[]
   active: boolean
 }
 
@@ -97,6 +98,7 @@ export const defaultBookingSettings = (timeZone: string): BookingPageSettings =>
   stepMinutes: 30,
   timeZone,
   hours: WORKDAYS.map((weekday) => ({ weekday, start: '09:00', end: '17:00' })),
+  resourceIds: [],
   active: true,
 })
 
@@ -145,6 +147,7 @@ export const parseBookingPage = (value: unknown): BookingPage | null => {
     stepMinutes: record.stepMinutes as number,
     timeZone: record.timeZone,
     hours: parseList(record.hours, parseHours),
+    resourceIds: parseList(record.resourceIds, (id) => (typeof id === 'string' ? id : null)),
     active: record.active !== false,
     createdAt: textOrEmpty(record.createdAt),
     updatedAt: textOrEmpty(record.updatedAt),

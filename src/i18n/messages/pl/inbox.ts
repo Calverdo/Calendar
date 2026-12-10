@@ -28,5 +28,8 @@ export const inbox: Messages['inbox'] = {
     taskDueSoon: (title) => `Termin zadania „${title}” wkrótce mija, a nie jest ono jeszcze w pełni zaplanowane`,
     taskPlanConflict: (actor, event, task) => `„${event}” od ${actor} nakłada się na zaplanowany czas dla „${task}”`,
     pollInvitation: (actor, title) => `${actor} pyta, kiedy pasuje ci „${title}”`,
+    resourceRequested: (actor, title, resource) => `${actor} chce zarezerwować „${resource}” na „${title}”`,
+    resourceConfirmed: (actor, title, resource) => `${actor} potwierdza „${resource}” na „${title}”`,
+    resourceDeclined: (actor, title, resource) => `${actor} odrzuca „${resource}” na „${title}”`,
   },
 }

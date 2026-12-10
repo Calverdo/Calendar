@@ -2,7 +2,7 @@ type IconProps = {
   size?: number
 }
 
-function IconBase({ size = 22, path, strokeWidth = 3 }: IconProps & { path: string; strokeWidth?: number }) {
+export function IconBase({ size = 22, path, strokeWidth = 3 }: IconProps & { path: string; strokeWidth?: number }) {
   return (
     <svg
       width={size}
@@ -32,6 +32,10 @@ export const TeamIcon = (props: IconProps) => (
     strokeWidth={2.5}
     path="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"
   />
+)
+
+export const PencilIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
 )
 
 export const PlusIcon = (props: IconProps) => <IconBase {...props} path="M12 5v14M5 12h14" />

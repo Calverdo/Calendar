@@ -109,6 +109,16 @@ export const errors: Messages['errors'] = {
     'Ce compte ne peut pas créer de réunions en ligne. Les réunions Teams ne sont disponibles que pour les comptes professionnels ou scolaires.',
   meetingScopeMissing: 'Veuillez d’abord activer les réunions en ligne pour ce compte dans les paramètres.',
   meetingFailed: 'La réunion en ligne n’a pas pu être créée. Veuillez réessayer.',
+  resourceConflict: 'Une ressource choisie est déjà réservée à cette heure.',
+  resourceUnavailable: 'Une ressource choisie ne peut pas être réservée à cette heure.',
+  resourceNotFound: 'La ressource n’existe plus ou vous ne pouvez pas la réserver.',
+  resourceTypeNotFound: 'Le type de ressource n’existe plus.',
+  resourceTypeInUse: 'Des ressources de ce type existent encore. Supprimez-les d’abord.',
+  resourceApprovalOnBookingPage:
+    'Les ressources qui nécessitent une confirmation ne peuvent pas être réservées sur les pages de réservation.',
+  resourceRequestNotFound: 'Cette demande a déjà reçu une réponse.',
+  tooManyResourceTypes: 'Cette équipe a déjà le nombre maximal de types.',
+  tooManyResources: 'Cette équipe a déjà le nombre maximal de ressources.',
   oauthAccountExists:
     'Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec votre mot de passe et associez le compte dans les paramètres, sous «\u00a0Sécurité\u00a0».',
   oauthEmailUnverified:

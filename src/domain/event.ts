@@ -26,6 +26,7 @@ import {
 } from './recurrence.ts'
 import { asRecord, isRecord, parseList, textOrEmpty } from '../utils/parse.ts'
 import { isOAuthProvider, type OAuthProvider } from '../utils/oauth.ts'
+import { parseEventResources, type EventResourceBooking } from './resource.ts'
 
 export const PRESET_EVENT_COLORS = ['blue', 'red', 'green', 'yellow'] as const
 
@@ -95,6 +96,7 @@ export type CalendarEvent = {
   taskId?: string | null
   request?: EventRequest | null
   meeting?: EventMeeting | null
+  resources?: EventResourceBooking[]
   attachmentCount: number
   version: number
   createdBy: string | null
@@ -126,6 +128,7 @@ const EVENT_INPUT_KEYS = [
   'builtinCategories',
   'taskId',
   'meeting',
+  'resources',
 ] as const satisfies readonly (keyof CalendarEvent)[]
 
 export type EventInput = Pick<CalendarEvent, (typeof EVENT_INPUT_KEYS)[number]>
@@ -335,6 +338,7 @@ export const parseCalendarEvent = (value: unknown): CalendarEvent | null => {
     taskId: typeof rest.taskId === 'string' && rest.taskId !== '' && !recurrence ? rest.taskId : null,
     request: parseRequest(rest.request),
     meeting: parseMeeting(rest.meeting),
+    resources: parseEventResources(rest.resources),
     version: Number.isInteger(rest.version) && (rest.version as number) > 0 ? (rest.version as number) : 0,
     createdBy: typeof rest.createdBy === 'string' && rest.createdBy !== '' ? rest.createdBy : null,
     attachmentCount:
@@ -374,6 +378,7 @@ export const createEventInputForSlots = (first: HourSlot, last: HourSlot, timeZo
     builtinCategories: [],
     taskId: null,
     meeting: null,
+    resources: [],
   }
 }
 

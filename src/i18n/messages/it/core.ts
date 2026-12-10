@@ -108,6 +108,16 @@ export const errors: Messages['errors'] = {
     'Con questo account non è possibile creare riunioni online. Le riunioni Teams sono disponibili solo per account aziendali o scolastici.',
   meetingScopeMissing: 'Attiva prima le riunioni online per questo account nelle impostazioni.',
   meetingFailed: 'Non è stato possibile creare la riunione online. Riprova.',
+  resourceConflict: 'Una risorsa scelta è già prenotata in questo orario.',
+  resourceUnavailable: 'Una risorsa scelta non si può prenotare in questo orario.',
+  resourceNotFound: 'La risorsa non esiste più o non puoi prenotarla.',
+  resourceTypeNotFound: 'Il tipo di risorsa non esiste più.',
+  resourceTypeInUse: 'Esistono ancora risorse di questo tipo. Eliminale prima.',
+  resourceApprovalOnBookingPage:
+    'Le risorse che richiedono una conferma non si possono prenotare sulle pagine di prenotazione.',
+  resourceRequestNotFound: 'A questa richiesta è già stata data una risposta.',
+  tooManyResourceTypes: 'Questo team ha già il numero massimo di tipi.',
+  tooManyResources: 'Questo team ha già il numero massimo di risorse.',
   oauthAccountExists:
     'Esiste già un account con questo indirizzo email. Accedi con la tua password e collega l’account nelle impostazioni, in «Sicurezza».',
   oauthEmailUnverified: 'Il provider non ha confermato questo indirizzo email. Registrati con email e password.',

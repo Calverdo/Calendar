@@ -43,3 +43,4 @@ Everything you need to put `@rokoyfa/calendar` on your page: embedding, all opti
 37. [Host events](docs/guide/37-host-events.md)
 38. [Sign-in with Google and Microsoft](docs/guide/38-sign-in-with-google-and-microsoft.md)
 39. [Online meetings](docs/guide/39-online-meetings.md)
+40. [Resources](docs/guide/40-resources.md)

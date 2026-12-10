@@ -30,5 +30,11 @@ export const inbox: Messages['inbox'] = {
     taskPlanConflict: (actor, event, task) =>
       `«\u00a0${event}\u00a0» de ${actor} chevauche le temps planifié pour «\u00a0${task}\u00a0»`,
     pollInvitation: (actor, title) => `${actor} demande quand «\u00a0${title}\u00a0» vous convient`,
+    resourceRequested: (actor, title, resource) =>
+      `${actor} souhaite réserver «\u00a0${resource}\u00a0» pour «\u00a0${title}\u00a0»`,
+    resourceConfirmed: (actor, title, resource) =>
+      `${actor} a confirmé «\u00a0${resource}\u00a0» pour «\u00a0${title}\u00a0»`,
+    resourceDeclined: (actor, title, resource) =>
+      `${actor} a refusé «\u00a0${resource}\u00a0» pour «\u00a0${title}\u00a0»`,
   },
 }

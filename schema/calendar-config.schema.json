@@ -272,6 +272,11 @@
           "type": "boolean",
           "default": true,
           "description": "Events the host announces for all users, for example a livestream or a sales launch. They appear read-only in the personal calendar, can be hidden in the settings and added to an own calendar. Remote mode only, needs GET /host-events."
+        },
+        "resources": {
+          "type": "boolean",
+          "default": true,
+          "description": "Bookable resources such as rooms, vehicles or devices, defined by team managers and by the host: booking in the event dialog with conflict check and optional confirmation, the resources view, resources on booking pages and in finding a common time. Remote mode only, needs the endpoints tagged Resources."
         }
       }
     },
@@ -285,7 +290,8 @@
           "month",
           "year",
           "agenda",
-          "tasks"
+          "tasks",
+          "resources"
         ]
       },
       "minItems": 1,

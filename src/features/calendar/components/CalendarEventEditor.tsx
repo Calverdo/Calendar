@@ -92,7 +92,7 @@ export function CalendarEventEditor({
 }: CalendarEventEditorProps) {
   const i18n = useI18n()
   const { features } = useHost()
-  const { invalidate, personalSharing } = useStorage()
+  const { invalidate, personalSharing, resources: resourceRepository } = useStorage()
   const peers = usePeerCalendars()
   const caldav = useCaldav()
   const closeEditor = editor.close
@@ -162,6 +162,12 @@ export function CalendarEventEditor({
           canUnlock: caldav.accounts.some((account) => account.meetings === 'available'),
         }
       : undefined
+  const bookResources =
+    Boolean(resourceRepository) &&
+    !isForeign &&
+    !peerShareId &&
+    !isCaldavCalendarId(calendarId) &&
+    calendarId !== HOST_EVENTS_CALENDAR_ID
   const requesterNotice =
     !isPeer && request?.status === 'accepted' && request.requester
       ? i18n.m.peers.decision.acceptedBy(request.requester.name)
@@ -204,6 +210,7 @@ export function CalendarEventEditor({
         requestTo={peerOwner}
         showVisibility={features.personalSharing && Boolean(personalSharing) && canSetVisibility(calendarId)}
         meetings={meetings}
+        bookResources={bookResources}
         decision={decision}
         onSwitchToTask={
           onSwitchToTask && !occurrence && !isPeer && !isCaldavCalendarId(calendarId) ? onSwitchToTask : undefined
