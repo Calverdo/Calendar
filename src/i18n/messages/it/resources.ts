@@ -97,6 +97,8 @@ export const resources: Messages['resources'] = {
     hintCreate: 'I tuoi eventi sono nascosti. Fai clic su un orario libero per prenotare la risorsa.',
     hintPick: 'I tuoi eventi sono nascosti. Fai clic su un orario libero per usarlo per l’evento.',
     back: 'Torna all’evento',
+    slotBook: (day, time) => `Prenota la risorsa: ${day}, ${time}`,
+    slotPick: (day, time) => `Usa questo orario: ${day}, ${time}`,
     show: (name) => `Vedi l’occupazione di ${name}`,
     busy: 'Occupata',
     occupied: (count, capacity) => `${count} di ${capacity} occupate`,

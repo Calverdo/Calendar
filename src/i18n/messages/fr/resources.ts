@@ -99,6 +99,8 @@ export const resources: Messages['resources'] = {
     hintCreate: 'Vos événements sont masqués. Cliquez sur un créneau libre pour réserver la ressource.',
     hintPick: 'Vos événements sont masqués. Cliquez sur un créneau libre pour l’utiliser pour l’événement.',
     back: 'Retour à l’événement',
+    slotBook: (day, time) => `Réserver la ressource\u00a0: ${day}, ${time}`,
+    slotPick: (day, time) => `Utiliser cet horaire\u00a0: ${day}, ${time}`,
     show: (name) => `Voir l’occupation de ${name}`,
     busy: 'Occupé',
     occupied: (count, capacity) => `${count} sur ${capacity} occupés`,

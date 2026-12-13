@@ -98,6 +98,8 @@ export const resources: Messages['resources'] = {
     hintCreate: 'Je afspraken zijn verborgen. Klik op een vrije tijd om het middel te boeken.',
     hintPick: 'Je afspraken zijn verborgen. Klik op een vrije tijd om die voor de afspraak te gebruiken.',
     back: 'Terug naar de afspraak',
+    slotBook: (day, time) => `Middel boeken: ${day}, ${time}`,
+    slotPick: (day, time) => `Deze tijd gebruiken: ${day}, ${time}`,
     show: (name) => `Bezetting van ${name} bekijken`,
     busy: 'Bezet',
     occupied: (count, capacity) => `${count} van ${capacity} bezet`,

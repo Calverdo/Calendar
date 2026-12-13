@@ -98,6 +98,8 @@ export const resources: Messages['resources'] = {
     hintCreate: 'Deine Termine sind ausgeblendet. Klicke auf eine freie Zeit, um die Ressource zu buchen.',
     hintPick: 'Deine Termine sind ausgeblendet. Klicke auf eine freie Zeit, um sie für den Termin zu übernehmen.',
     back: 'Zurück zum Termin',
+    slotBook: (day, time) => `Ressource buchen: ${day}, ${time}`,
+    slotPick: (day, time) => `Zeit übernehmen: ${day}, ${time}`,
     show: (name) => `Belegung von ${name} ansehen`,
     busy: 'Belegt',
     occupied: (count, capacity) => `${count} von ${capacity} belegt`,

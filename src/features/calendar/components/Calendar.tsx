@@ -59,6 +59,7 @@ import { CurrentUserEmailContext } from '../context/CurrentUserContext.ts'
 import { DraggingEventContext } from '../context/DragContext.ts'
 import { EventSourcesContext, NO_EVENT_SOURCES } from '../context/EventSourcesContext.ts'
 import { HolidaysContext } from '../context/HolidaysContext.ts'
+import { SlotLabelContext } from '../context/SlotLabelContext.ts'
 import { useAttendeeCandidates, type AttendeeCandidateLoader } from '../hooks/useAttendeeCandidates.ts'
 import { useCalendarController } from '../hooks/useCalendarController.ts'
 import { useCalendarShortcuts } from '../hooks/useCalendarShortcuts.ts'
@@ -532,311 +533,320 @@ export function Calendar({
         'resources',
       )
     : placement.menuItems
+  const slotLabel = usage.isActive
+    ? usage.pick
+      ? i18n.m.resources.usage.slotPick
+      : i18n.m.resources.usage.slotBook
+    : null
   const canCreateInView = (canCreate || usage.pick !== null) && !planPreview.preview
 
   const ViewComponent = VIEW_COMPONENTS[view]
 
   return (
     <HolidaysContext value={holidays}>
-      <ChatProvider access={chat} calendarIds={calendarIds}>
-        <EventSourcesContext value={eventSources}>
-          <CurrentUserEmailContext value={currentUserEmail}>
-            <DraggingEventContext value={dragPreview?.occurrenceKey ?? null}>
-              <CalendarHeader
-                view={view}
-                views={usage.views}
-                title={title}
-                subtitle={subtitle}
-                onViewChange={setView}
-                navigation={definition.isFixed ? undefined : { onPrevious: previous, onNext: next, onToday: goToToday }}
-                onSearch={openSearch}
-                onPrint={printView}
-                onFilter={usage.isActive ? undefined : openFilter}
-                isFiltered={activeFilter !== null}
-                onCreate={canCreateInView && !isTaskView ? createNow : undefined}
-                context={headerContext}
-                jump={
-                  definition.isFixed
-                    ? undefined
-                    : { anchor, today, range: { from: dates[0], to: dates[dates.length - 1] }, onSelect: goToDate }
-                }
-                accessory={
-                  planPreview.preview ? (
-                    <TaskPlanPreviewActions
-                      isSaving={planPreview.isSaving}
-                      onSave={() => void planPreview.save()}
-                      onCancel={planPreview.end}
-                    />
-                  ) : (
-                    headerAccessory
-                  )
-                }
-                menuItems={usageMenuItems}
-                onShortcuts={shortcuts.openHelp}
-                onTour={tourState.isAvailable ? tourState.restart : undefined}
-              />
-
-              {placement.pendingPlacement && (
-                <TaskDeadlineConfirm
-                  placement={placement.pendingPlacement}
-                  onConfirm={placement.confirmPending}
-                  onClose={placement.cancelPending}
+      <SlotLabelContext value={slotLabel}>
+        <ChatProvider access={chat} calendarIds={calendarIds}>
+          <EventSourcesContext value={eventSources}>
+            <CurrentUserEmailContext value={currentUserEmail}>
+              <DraggingEventContext value={dragPreview?.occurrenceKey ?? null}>
+                <CalendarHeader
+                  view={view}
+                  views={usage.views}
+                  title={title}
+                  subtitle={subtitle}
+                  onViewChange={setView}
+                  navigation={
+                    definition.isFixed ? undefined : { onPrevious: previous, onNext: next, onToday: goToToday }
+                  }
+                  onSearch={openSearch}
+                  onPrint={printView}
+                  onFilter={usage.isActive ? undefined : openFilter}
+                  isFiltered={activeFilter !== null}
+                  onCreate={canCreateInView && !isTaskView ? createNow : undefined}
+                  context={headerContext}
+                  jump={
+                    definition.isFixed
+                      ? undefined
+                      : { anchor, today, range: { from: dates[0], to: dates[dates.length - 1] }, onSelect: goToDate }
+                  }
+                  accessory={
+                    planPreview.preview ? (
+                      <TaskPlanPreviewActions
+                        isSaving={planPreview.isSaving}
+                        onSave={() => void planPreview.save()}
+                        onCancel={planPreview.end}
+                      />
+                    ) : (
+                      headerAccessory
+                    )
+                  }
+                  menuItems={usageMenuItems}
+                  onShortcuts={shortcuts.openHelp}
+                  onTour={tourState.isAvailable ? tourState.restart : undefined}
                 />
-              )}
 
-              {planPreview.preview && (
-                <TaskPlanPreviewBar
-                  preview={planPreview.preview}
-                  isSaving={planPreview.isSaving}
-                  onBack={planPreview.back}
-                />
-              )}
-              {usage.resource && (
-                <LazyResourceUsageBar
-                  resources={usage.resources}
-                  resource={usage.resource}
-                  isPicking={usage.pick !== null}
-                  onSelect={(resourceId) => usage.start(resourceId)}
-                  onClose={usage.end}
-                />
-              )}
-              <ErrorMessage message={error} className="textCenter" />
-              <ErrorMessage message={actionError} className="textCenter" />
+                {placement.pendingPlacement && (
+                  <TaskDeadlineConfirm
+                    placement={placement.pendingPlacement}
+                    onConfirm={placement.confirmPending}
+                    onClose={placement.cancelPending}
+                  />
+                )}
 
-              <TasksProvider
-                setup={taskSetup}
-                range={range}
-                today={today}
-                categories={hasCategories ? categories : undefined}
-                onCreateCategory={hasCategories && !readOnly ? createCategory : undefined}
-                includeList={isTaskView || placement.showTray}
-                editor={taskEditor}
-                onSwitchToEvent={canCreate ? switchToEvent : undefined}
-                onPlanPreview={views.includes('week') || views.includes('day') ? planPreview.start : undefined}
-                onUnsupported={markUnsupported}
-                onError={setActionError}
-              >
-                {placement.showTray && (
+                {planPreview.preview && (
+                  <TaskPlanPreviewBar
+                    preview={planPreview.preview}
+                    isSaving={planPreview.isSaving}
+                    onBack={planPreview.back}
+                  />
+                )}
+                {usage.resource && (
+                  <LazyResourceUsageBar
+                    resources={usage.resources}
+                    resource={usage.resource}
+                    isPicking={usage.pick !== null}
+                    onSelect={(resourceId) => usage.start(resourceId)}
+                    onClose={usage.end}
+                  />
+                )}
+                <ErrorMessage message={error} className="textCenter" />
+                <ErrorMessage message={actionError} className="textCenter" />
+
+                <TasksProvider
+                  setup={taskSetup}
+                  range={range}
+                  today={today}
+                  categories={hasCategories ? categories : undefined}
+                  onCreateCategory={hasCategories && !readOnly ? createCategory : undefined}
+                  includeList={isTaskView || placement.showTray}
+                  editor={taskEditor}
+                  onSwitchToEvent={canCreate ? switchToEvent : undefined}
+                  onPlanPreview={views.includes('week') || views.includes('day') ? planPreview.start : undefined}
+                  onUnsupported={markUnsupported}
+                  onError={setActionError}
+                >
+                  {placement.showTray && (
+                    <Suspense fallback={null}>
+                      <CalendarTaskTray
+                        scrollerRef={mainRef}
+                        blockCalendarIds={placement.blockCalendarIds}
+                        placing={placement.placing?.task ?? null}
+                        isSaving={placement.isPlacing}
+                        isPaused={placement.pendingPlacement !== null}
+                        onPick={placement.pick}
+                        onPreview={placement.previewDrop}
+                        onDrop={placement.drop}
+                        onCancelDrag={placement.cancelDrag}
+                        onClose={placement.toggleTray}
+                      />
+                    </Suspense>
+                  )}
+                  <main
+                    ref={mainRef}
+                    className="main scrollArea"
+                    data-view={view}
+                    data-placing={placement.placing ? 'task' : undefined}
+                    aria-busy={actions.isDropping || undefined}
+                  >
+                    <Suspense fallback={null}>
+                      <ViewComponent
+                        anchor={anchor}
+                        dates={dates}
+                        today={today}
+                        currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
+                        segmentsByDate={segmentsByDate}
+                        canCreate={canCreateInView}
+                        onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
+                        onCreateRange={({ first, last }) =>
+                          startCreate(
+                            createEventInputForSlots(first, last, viewerTimeZone),
+                            first.date === last.date && first.hour === last.hour,
+                          )
+                        }
+                        onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
+                        onEventSelect={selectEvent}
+                        onShowDay={(date) => showView('day', date)}
+                        onShowMonth={(date) => showView('month', date)}
+                      />
+                    </Suspense>
+                  </main>
+                </TasksProvider>
+
+                {peek && (
+                  <CalendarEventPeek
+                    occurrence={peek.occurrence}
+                    anchor={peek.anchor}
+                    {...eventAccess}
+                    onOpen={() => {
+                      setPeek(null)
+                      editor.openEdit(peek.occurrence)
+                    }}
+                    onDuplicate={() => {
+                      setPeek(null)
+                      duplicate(toOccurrenceInput(peek.occurrence), isExternalEvent(peek.occurrence))
+                    }}
+                    onDelete={() => {
+                      setPeek(null)
+                      void actions.requestDelete(peek.occurrence)
+                    }}
+                    onClose={() => setPeek(null)}
+                  />
+                )}
+
+                {quickDraft && (
+                  <QuickCreate
+                    draft={quickDraft.input}
+                    anchor={quickDraft.anchor}
+                    calendarName={calendarIds.length > 1 ? calendarName(targetCalendarId) : undefined}
+                    onTitleChange={(title) =>
+                      setQuickDraft((current) => current && { ...current, input: { ...current.input, title } })
+                    }
+                    onApplyTemplate={(template) =>
+                      setQuickDraft(
+                        (current) =>
+                          current && { ...current, input: applyEventTemplate(current.input, template.content) },
+                      )
+                    }
+                    onSave={(title) => saveQuickDraft({ ...quickDraft.input, title })}
+                    onMore={(title) => {
+                      setQuickDraft(null)
+                      editor.openDraft({ ...quickDraft.input, title })
+                    }}
+                    onClose={() => setQuickDraft(null)}
+                  />
+                )}
+
+                {shownEditor && editorCalendarId && (
+                  <CalendarEventEditor
+                    key={shownEditor.occurrence?.occurrenceKey ?? 'new'}
+                    editor={editor}
+                    shown={shownEditor}
+                    calendarId={editorCalendarId}
+                    readOnly={readOnly}
+                    canCreate={canCreate}
+                    supportsMove={moveEvent !== undefined}
+                    canEditEvent={canEditEvent}
+                    canMoveEvent={canMoveEvent}
+                    calendarChoices={calendarChoices}
+                    calendarNames={calendarNames}
+                    eventSources={eventSources}
+                    categories={categories}
+                    hasCategories={hasCategories}
+                    canManageCategories={canManageCategories}
+                    createCategory={createCategory}
+                    checkOverlaps={checkOverlaps}
+                    planConflicts={{
+                      calendarIds: planCalendarIds,
+                      check: checkPlanConflicts,
+                      onReplan: (taskId) => void replanTask(taskId),
+                    }}
+                    attendeeCandidates={attendeeCandidates}
+                    currentUserEmail={currentUserEmail}
+                    respond={respond}
+                    setReminders={setReminders}
+                    canSetVisibility={canSetVisibility}
+                    isHistoryAvailable={isHistoryAvailable}
+                    chat={chat}
+                    onSwitchToTask={canCreateTasks ? switchToTask : undefined}
+                    onSave={(...args) => actions.save(editorCalendarId, ...args)}
+                    onDelete={actions.requestDelete}
+                    onDuplicate={duplicate}
+                    resourceScopes={resourceScopes}
+                    hidden={usage.pick !== null}
+                    onShowResourceUsage={usage.canShow ? usage.start : undefined}
+                  />
+                )}
+
+                {usage.isChoosing && (
+                  <LazyResourceUsageChooser
+                    resources={usage.choices}
+                    onSelect={(resourceId) => usage.start(resourceId)}
+                    onClose={usage.closeChooser}
+                  />
+                )}
+
+                {isFilterOpen && (
+                  <CategoryFilterModal
+                    categories={categories}
+                    calendarNames={calendarNames}
+                    value={activeFilter}
+                    onChange={setCategoryFilter}
+                    onClose={() => setIsFilterOpen(false)}
+                  />
+                )}
+
+                {shortcuts.help && features.shortcuts && (
                   <Suspense fallback={null}>
-                    <CalendarTaskTray
-                      scrollerRef={mainRef}
-                      blockCalendarIds={placement.blockCalendarIds}
-                      placing={placement.placing?.task ?? null}
-                      isSaving={placement.isPlacing}
-                      isPaused={placement.pendingPlacement !== null}
-                      onPick={placement.pick}
-                      onPreview={placement.previewDrop}
-                      onDrop={placement.drop}
-                      onCancelDrag={placement.cancelDrag}
-                      onClose={placement.toggleTray}
+                    <ShortcutHelp
+                      views={views}
+                      canNavigate={!definition.isFixed}
+                      canCreate={canCreateHere}
+                      hasSearch={features.search}
+                      hasUndo={features.undo}
+                      hasFilter={hasCategories && !isTaskView}
+                      hasPrint={features.print && !isTaskView}
+                      canSwitchCalendar={shortcuts.help.canSwitchCalendar}
+                      hasDuplicate={features.duplicate && canCreate}
+                      canPlanTasks={placement.canPlace}
+                      hasResources={usage.isAvailable}
+                      onClose={shortcuts.closeHelp}
                     />
                   </Suspense>
                 )}
-                <main
-                  ref={mainRef}
-                  className="main scrollArea"
-                  data-view={view}
-                  data-placing={placement.placing ? 'task' : undefined}
-                  aria-busy={actions.isDropping || undefined}
-                >
+
+                {tourState.start && (
                   <Suspense fallback={null}>
-                    <ViewComponent
-                      anchor={anchor}
-                      dates={dates}
-                      today={today}
-                      currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
-                      segmentsByDate={segmentsByDate}
-                      canCreate={canCreateInView}
-                      onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
-                      onCreateRange={({ first, last }) =>
-                        startCreate(
-                          createEventInputForSlots(first, last, viewerTimeZone),
-                          first.date === last.date && first.hour === last.hour,
-                        )
-                      }
-                      onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
-                      onEventSelect={selectEvent}
-                      onShowDay={(date) => showView('day', date)}
-                      onShowMonth={(date) => showView('month', date)}
+                    <OnboardingTour
+                      options={tourState.options}
+                      focusOnStart={tourState.start === 'manual'}
+                      onClose={tourState.close}
                     />
                   </Suspense>
-                </main>
-              </TasksProvider>
+                )}
 
-              {peek && (
-                <CalendarEventPeek
-                  occurrence={peek.occurrence}
-                  anchor={peek.anchor}
-                  {...eventAccess}
-                  onOpen={() => {
-                    setPeek(null)
-                    editor.openEdit(peek.occurrence)
-                  }}
-                  onDuplicate={() => {
-                    setPeek(null)
-                    duplicate(toOccurrenceInput(peek.occurrence), isExternalEvent(peek.occurrence))
-                  }}
-                  onDelete={() => {
-                    setPeek(null)
-                    void actions.requestDelete(peek.occurrence)
-                  }}
-                  onClose={() => setPeek(null)}
-                />
-              )}
+                {isSearchOpen && features.search && (
+                  <Suspense fallback={null}>
+                    <EventSearchModal
+                      calendarIds={calendarIds}
+                      today={today}
+                      onSelect={openSearchResult}
+                      onClose={() => setIsSearchOpen(false)}
+                    />
+                  </Suspense>
+                )}
 
-              {quickDraft && (
-                <QuickCreate
-                  draft={quickDraft.input}
-                  anchor={quickDraft.anchor}
-                  calendarName={calendarIds.length > 1 ? calendarName(targetCalendarId) : undefined}
-                  onTitleChange={(title) =>
-                    setQuickDraft((current) => current && { ...current, input: { ...current.input, title } })
-                  }
-                  onApplyTemplate={(template) =>
-                    setQuickDraft(
-                      (current) =>
-                        current && { ...current, input: applyEventTemplate(current.input, template.content) },
-                    )
-                  }
-                  onSave={(title) => saveQuickDraft({ ...quickDraft.input, title })}
-                  onMore={(title) => {
-                    setQuickDraft(null)
-                    editor.openDraft({ ...quickDraft.input, title })
-                  }}
-                  onClose={() => setQuickDraft(null)}
-                />
-              )}
-
-              {shownEditor && editorCalendarId && (
-                <CalendarEventEditor
-                  key={shownEditor.occurrence?.occurrenceKey ?? 'new'}
-                  editor={editor}
-                  shown={shownEditor}
-                  calendarId={editorCalendarId}
-                  readOnly={readOnly}
-                  canCreate={canCreate}
-                  supportsMove={moveEvent !== undefined}
-                  canEditEvent={canEditEvent}
-                  canMoveEvent={canMoveEvent}
-                  calendarChoices={calendarChoices}
-                  calendarNames={calendarNames}
-                  eventSources={eventSources}
-                  categories={categories}
-                  hasCategories={hasCategories}
-                  canManageCategories={canManageCategories}
-                  createCategory={createCategory}
-                  checkOverlaps={checkOverlaps}
-                  planConflicts={{
-                    calendarIds: planCalendarIds,
-                    check: checkPlanConflicts,
-                    onReplan: (taskId) => void replanTask(taskId),
-                  }}
-                  attendeeCandidates={attendeeCandidates}
-                  currentUserEmail={currentUserEmail}
-                  respond={respond}
-                  setReminders={setReminders}
-                  canSetVisibility={canSetVisibility}
-                  isHistoryAvailable={isHistoryAvailable}
-                  chat={chat}
-                  onSwitchToTask={canCreateTasks ? switchToTask : undefined}
-                  onSave={(...args) => actions.save(editorCalendarId, ...args)}
-                  onDelete={actions.requestDelete}
-                  onDuplicate={duplicate}
-                  resourceScopes={resourceScopes}
-                  hidden={usage.pick !== null}
-                  onShowResourceUsage={usage.canShow ? usage.start : undefined}
-                />
-              )}
-
-              {usage.isChoosing && (
-                <LazyResourceUsageChooser
-                  resources={usage.choices}
-                  onSelect={(resourceId) => usage.start(resourceId)}
-                  onClose={usage.closeChooser}
-                />
-              )}
-
-              {isFilterOpen && (
-                <CategoryFilterModal
-                  categories={categories}
-                  calendarNames={calendarNames}
-                  value={activeFilter}
-                  onChange={setCategoryFilter}
-                  onClose={() => setIsFilterOpen(false)}
-                />
-              )}
-
-              {shortcuts.help && features.shortcuts && (
-                <Suspense fallback={null}>
-                  <ShortcutHelp
-                    views={views}
-                    canNavigate={!definition.isFixed}
-                    canCreate={canCreateHere}
-                    hasSearch={features.search}
-                    hasUndo={features.undo}
-                    hasFilter={hasCategories && !isTaskView}
-                    hasPrint={features.print && !isTaskView}
-                    canSwitchCalendar={shortcuts.help.canSwitchCalendar}
-                    hasDuplicate={features.duplicate && canCreate}
-                    canPlanTasks={placement.canPlace}
-                    hasResources={usage.isAvailable}
-                    onClose={shortcuts.closeHelp}
+                {actions.pendingDrop && (
+                  <RecurrenceScopeModal
+                    options={actions.pendingDrop.options}
+                    onSelect={(scope) => {
+                      const { occurrence, period } = actions.pendingDrop!
+                      void actions.saveDrop(occurrence, period, scope)
+                    }}
+                    onClose={actions.cancelDrop}
                   />
-                </Suspense>
-              )}
+                )}
 
-              {tourState.start && (
-                <Suspense fallback={null}>
-                  <OnboardingTour
-                    options={tourState.options}
-                    focusOnStart={tourState.start === 'manual'}
-                    onClose={tourState.close}
+                {actions.eventToDelete && (
+                  <DeleteEventModal
+                    occurrence={actions.eventToDelete}
+                    onConfirm={(scope) => actions.removeEvent(actions.eventToDelete!, scope)}
+                    onClose={actions.cancelDelete}
+                    movesToTrash={features.trash && Boolean(eventRepository.restore)}
                   />
-                </Suspense>
-              )}
-
-              {isSearchOpen && features.search && (
-                <Suspense fallback={null}>
-                  <EventSearchModal
-                    calendarIds={calendarIds}
-                    today={today}
-                    onSelect={openSearchResult}
-                    onClose={() => setIsSearchOpen(false)}
+                )}
+                {undo.offer && (
+                  <UndoNotice
+                    key={undo.offer.id}
+                    message={undo.offer.message}
+                    onUndo={() => void undo.run()}
+                    onDismiss={undo.dismiss}
                   />
-                </Suspense>
-              )}
-
-              {actions.pendingDrop && (
-                <RecurrenceScopeModal
-                  options={actions.pendingDrop.options}
-                  onSelect={(scope) => {
-                    const { occurrence, period } = actions.pendingDrop!
-                    void actions.saveDrop(occurrence, period, scope)
-                  }}
-                  onClose={actions.cancelDrop}
-                />
-              )}
-
-              {actions.eventToDelete && (
-                <DeleteEventModal
-                  occurrence={actions.eventToDelete}
-                  onConfirm={(scope) => actions.removeEvent(actions.eventToDelete!, scope)}
-                  onClose={actions.cancelDelete}
-                  movesToTrash={features.trash && Boolean(eventRepository.restore)}
-                />
-              )}
-              {undo.offer && (
-                <UndoNotice
-                  key={undo.offer.id}
-                  message={undo.offer.message}
-                  onUndo={() => void undo.run()}
-                  onDismiss={undo.dismiss}
-                />
-              )}
-            </DraggingEventContext>
-          </CurrentUserEmailContext>
-        </EventSourcesContext>
-      </ChatProvider>
+                )}
+              </DraggingEventContext>
+            </CurrentUserEmailContext>
+          </EventSourcesContext>
+        </ChatProvider>
+      </SlotLabelContext>
     </HolidaysContext>
   )
 }

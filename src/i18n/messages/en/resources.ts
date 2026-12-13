@@ -95,6 +95,8 @@ export const resources = {
     hintCreate: 'Your events are hidden. Click a free time to book the resource.',
     hintPick: 'Your events are hidden. Click a free time to use it for the event.',
     back: 'Back to the event',
+    slotBook: (day: string, time: string) => `Book the resource: ${day}, ${time}`,
+    slotPick: (day: string, time: string) => `Use this time: ${day}, ${time}`,
     show: (name: string) => `Show the bookings of ${name}`,
     busy: 'Booked',
     occupied: (count: number, capacity: number) => `${count} of ${capacity} booked`,
