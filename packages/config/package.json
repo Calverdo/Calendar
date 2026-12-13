@@ -1,0 +1,37 @@
+{
+  "name": "@calverdo/config",
+  "version": "0.1.0",
+  "description": "Shared ESLint, Prettier and TypeScript settings of the Calverdo projects.",
+  "license": "MIT",
+  "author": "Rokoyfa",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calverdo/calendar.git",
+    "directory": "packages/config"
+  },
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint.js",
+    "./prettier": "./prettier.json",
+    "./tsconfig/app.json": "./tsconfig/app.json",
+    "./tsconfig/node.json": "./tsconfig/node.json"
+  },
+  "files": [
+    "eslint.js",
+    "prettier.json",
+    "tsconfig"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "typescript-eslint": "^8.72.0"
+  },
+  "peerDependencies": {
+    "eslint": "^10.13.0"
+  }
+}

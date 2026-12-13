@@ -17,6 +17,8 @@ scripts/collect-types.mjs      Öffentliche Typdefinitionen für das npm-Paket e
 scripts/check-imports.mjs      Modulgrenzen prüfen (Teil von npm run lint, siehe „Schichten“)
 vite.lib.config.ts             Library-Build (npm und Script-Datei)
 tsconfig.lib.json              Typdefinitionen der Bibliothek erzeugen
+packages/                      npm-Workspaces: eigene Pakete neben dem Widget, einzeln veröffentlicht, nicht im Widget-Paket
+└─ config/                     @calverdo/config: ESLint-, Prettier- und tsconfig-Regeln für alle Calverdo-Projekte
 src/
 ├─ data/                       Daten-Adapter: CalendarDataSource, localDataSource, restDataSource, tenantDataSource
 │                              (setzen die Repositories der Features zu StorageRepositories zusammen)

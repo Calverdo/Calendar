@@ -35,3 +35,13 @@ npm pack                       # erzeugt rokoyfa-calendar-3.0.0.tgz
 ---
 
 [← Zurück](03-browser-tests.md) · [Inhalt](../../DEVELOPMENT.md) · [Weiter →](05-configuration-env.md)
+
+## Pakete unter `packages/`
+
+Die Pakete in `packages/` (z. B. `@calverdo/config`) sind npm-Workspaces. Im Calendar werden sie über einen Link im eigenen `node_modules` genutzt, Änderungen wirken also sofort, ohne Veröffentlichung. Für andere Projekte werden sie einzeln veröffentlicht; dafür braucht es die npm-Organisation `calverdo`.
+
+1. Version im `package.json` des Pakets anheben (Semver).
+2. `npm publish --workspace @calverdo/config` im Hauptordner.
+3. Commit taggen, z. B. `git tag config-v0.1.0 && git push --tags`.
+
+Das Widget-Paket `@rokoyfa/calendar` enthält `packages/` nicht.
