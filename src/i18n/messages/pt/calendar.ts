@@ -15,7 +15,6 @@ export const views: Messages['views'] = {
     empty: 'Nenhum evento nestes 30 dias.',
   },
   tasks: { label: 'Tarefas' },
-  resources: { label: 'Recursos', previous: 'Dia anterior', next: 'Próximo dia' },
   weekNumber: (week) => `Sem. ${week}`,
   weekNumberLong: (week) => `Semana ${week}`,
 }

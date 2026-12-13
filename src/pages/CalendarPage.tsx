@@ -1,3 +1,4 @@
+import { PERSONAL_SCOPE } from '../features/resources/index.ts'
 import { useCallback, useMemo, useState } from 'react'
 import { AccountMenu, EmailVerificationBanner, useAuth } from '../features/authorization/index.ts'
 import { Calendar } from '../features/calendar/index.ts'
@@ -101,19 +102,30 @@ export function CalendarPage() {
     () => new Map(caldav.calendars.map((calendar) => [caldavCalendarId(calendar.id), calendar])),
     [caldav.calendars],
   )
+  const resourceScopes = useMemo(
+    () =>
+      new Map(
+        calendars.map((calendar) => [calendar.id, isPersonalCalendar(calendar) ? PERSONAL_SCOPE : calendar.teamId]),
+      ),
+    [calendars],
+  )
   const showsPeers = isPersonalCalendar(activeCalendar)
   const shownPeers = useMemo(
     () => (showsPeers ? peers.calendars.filter((calendar) => calendar.shown) : []),
     [showsPeers, peers.calendars],
   )
+  const shownCaldav = useMemo(
+    () => (showsPeers ? caldav.calendars.filter((calendar) => calendar.shown) : []),
+    [showsPeers, caldav.calendars],
+  )
   const calendarIds = useMemo(() => {
     const shown = [
-      ...caldav.calendars.filter((calendar) => calendar.shown).map(({ id }) => caldavCalendarId(id)),
+      ...shownCaldav.map(({ id }) => caldavCalendarId(id)),
       ...shownPeers.map(({ id }) => peerCalendarId(id)),
     ]
     if (activePeer) return [peerCalendarId(activePeer.id)]
     return shown.length > 0 ? [...visibleCalendarIds, ...shown] : visibleCalendarIds
-  }, [visibleCalendarIds, caldav.calendars, shownPeers, activePeer])
+  }, [visibleCalendarIds, shownCaldav, shownPeers, activePeer])
   const eventSources = useMemo(
     () =>
       new Map([
@@ -129,10 +141,10 @@ export function CalendarPage() {
   )
 
   const showsHostEvents = showsPeers && !activePeer && preferences.showHostEvents && hostEvents.events.length > 0
-  const shownExternalEvents = useMemo(
-    () => (showsHostEvents ? [...external.events, ...hostEvents.events] : external.events),
-    [showsHostEvents, external.events, hostEvents.events],
-  )
+  const shownExternalEvents = useMemo(() => {
+    if (!showsPeers || activePeer) return []
+    return showsHostEvents ? [...external.events, ...hostEvents.events] : external.events
+  }, [showsPeers, activePeer, showsHostEvents, external.events, hostEvents.events])
 
   const initialView =
     host.initialView ?? nearestView(getStartView(preferences, isCompactWidth(root.clientWidth)), host.views)
@@ -170,8 +182,8 @@ export function CalendarPage() {
     [calendars, activeCalendar],
   )
   const calendarChoices = useMemo(() => {
-    const remote = caldav.calendars
-      .filter((calendar) => calendar.shown && !calendar.readOnly)
+    const remote = shownCaldav
+      .filter((calendar) => !calendar.readOnly)
       .map((calendar) => ({ id: caldavCalendarId(calendar.id), name: `${calendar.name} (${calendar.accountName})` }))
     const requests = shownPeers.map((calendar) => ({
       id: peerCalendarId(calendar.id),
@@ -179,7 +191,7 @@ export function CalendarPage() {
     }))
     if (activePeer) return [{ id: peerCalendarId(activePeer.id), name: m.peers.requestChoice(activePeer.ownerName) }]
     return [...ownChoices, ...remote, ...requests]
-  }, [ownChoices, caldav.calendars, shownPeers, activePeer, m])
+  }, [ownChoices, shownCaldav, shownPeers, activePeer, m])
   const canSetVisibility = useCallback(
     (calendarId: string) => {
       const calendar = calendarById.get(calendarId)
@@ -212,6 +224,7 @@ export function CalendarPage() {
       <EmailVerificationBanner />
       <AbsenceBanner />
       <Calendar
+        resourceScopes={resourceScopes}
         calendarIds={calendarIds}
         targetCalendarId={activePeer ? peerCalendarId(activePeer.id) : activeCalendar.id}
         canCreate={activePeer !== null || hasPermission(activeCalendar, 'create_entry')}

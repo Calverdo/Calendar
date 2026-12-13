@@ -786,6 +786,31 @@ button.miniDay:disabled {
   );
 }
 
+.event.eventUsage,
+.eventChip.eventUsage {
+  border-color: transparent;
+  background-color: var(--color-grey);
+  color: var(--color-on-brand);
+  cursor: default;
+}
+
+.event.eventUsage--busy,
+.eventChip.eventUsage--busy {
+  background-color: color-mix(in srgb, var(--color-grey) 45%, var(--color-surface));
+  color: var(--color-text);
+}
+
+.event.eventUsage--closed,
+.eventChip.eventUsage--closed {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--color-grey) 25%, transparent) 6px 12px
+  );
+  color: var(--color-muted);
+}
+
 .holidayLabel {
   overflow: hidden;
   white-space: nowrap;

@@ -451,6 +451,10 @@ button.stepContent:hover .stepLabel {
   border-color: var(--color-accent);
 }
 
+.resourcesSwitch {
+  margin-block: var(--space-3) 1rem;
+}
+
 .resourceListItem {
   display: flex;
   flex-wrap: wrap;

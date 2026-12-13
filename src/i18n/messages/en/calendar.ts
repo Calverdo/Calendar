@@ -13,7 +13,6 @@ export const views = {
     empty: 'No events in these 30 days.',
   },
   tasks: { label: 'Tasks' },
-  resources: { label: 'Resources', previous: 'Previous day', next: 'Next day' },
   weekNumber: (week: number) => `Wk ${week}`,
   weekNumberLong: (week: number) => `Week ${week}`,
 }

@@ -115,6 +115,7 @@ export const errors: Messages['errors'] = {
   resourceTypeNotFound: 'El tipo de recurso ya no existe.',
   resourceTypeInUse: 'Todavía hay recursos de este tipo. Elimínalos primero.',
   resourceApprovalOnBookingPage: 'Los recursos que necesitan confirmación no se pueden reservar en páginas de reserva.',
+  resourceTeamMismatch: 'El evento reserva recursos que este calendario no puede reservar. Quítalos primero.',
   resourceRequestNotFound: 'Esta solicitud ya se ha respondido.',
   tooManyResourceTypes: 'Este equipo ya tiene el número máximo de tipos.',
   tooManyResources: 'Este equipo ya tiene el número máximo de recursos.',

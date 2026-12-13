@@ -121,6 +121,7 @@ export const errors: Record<ErrorCode, string> & {
   resourceTypeNotFound: 'The resource type no longer exists.',
   resourceTypeInUse: 'Resources of this type still exist. Delete them first.',
   resourceApprovalOnBookingPage: 'Resources that need a confirmation cannot be booked on booking pages.',
+  resourceTeamMismatch: 'The event books resources that this calendar cannot book. Remove them first.',
   resourceRequestNotFound: 'This request has already been answered.',
   tooManyResourceTypes: 'This team already has the most types possible.',
   tooManyResources: 'This team already has the most resources possible.',

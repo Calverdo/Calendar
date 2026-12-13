@@ -154,6 +154,7 @@ info:
     | `resourceUnavailable` | 409 | The time is outside the bookable hours of the resource; `resourceId` and `date` name the first problem |
     | `resourceApprovalOnBookingPage` | 409 | Booking pages cannot book resources that need a confirmation |
     | `resourceRequestNotFound` | 404 | There is no booking of the resource in the event to decide |
+    | `resourceTeamMismatch` | 409 | The event books resources that the target calendar cannot book |
     | `tooManyResourceTypes` | 409 | The owner already has the maximum of 50 resource types |
     | `tooManyResources` | 409 | The owner already has the maximum of 500 resources |
     | `oauthAccountExists` | 409 | A sign-in with Google or Microsoft found an account with the same email address that is not linked |
@@ -335,8 +336,11 @@ tags:
       Bookable resources (feature `resources`): rooms, vehicles, devices or anything else. The component does not
       define what a resource is: a manager creates resource types (name, symbol, up to 10 fields of the kinds `text`,
       `number` and `boolean`) and resources of these types. Resources belong to a team (managed by its owners, admins
-      and managers under `/teams/{teamId}/…`, bookable by members who may create events in that team) or to the host
-      (managed with the host API key under `/host/…`, bookable by all users or only by members of chosen teams).
+      and managers under `/teams/{teamId}/…`, bookable in the calendars of that team) or to the host (managed with
+      the host API key under `/host/…`, bookable in the calendars of all teams or only of chosen teams). Team resources
+      are only booked by events in the calendars of their team. Host resources with `personalBooking` can also be
+      booked in personal calendars, by every user (`access: all`) or by the members of the chosen teams. The user must
+      always be allowed to create events in that calendar.
 
       Every resource has a `capacity` (bookings at the same time), a `bufferMinutes` kept free before and after every
       booking, optional bookable `hours` in its `timeZone`, and optionally needs a confirmation (`approval`). Events
@@ -984,7 +988,9 @@ paths:
         Moves a single event or a whole series with its detached events. Needs the right to delete the event in its
         calendar and `create_entry` in the target. Categories are removed because they belong to the old calendar;
         attachments, chat and history stay with the event. `400` for a detached event, `409` with `uidTaken` when the
-        target already has the `uid`, `412` with `eventChanged` when `If-Match` names an older `version`.
+        target already has the `uid`, `409` with `resourceTeamMismatch` when the event books resources that the
+        target calendar cannot book (feature `resources`), `412` with `eventChanged` when `If-Match` names an older
+        `version`.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       requestBody:
@@ -4776,8 +4782,10 @@ components:
             x-feature resources. Resources the event books. Left out: the bookings stay as they are. A resource
             already booked keeps its booking as long as the time does not change (a series may end earlier); new
             resources and all resources of a changed time are checked again (`409` with `resourceConflict` or
-            `resourceUnavailable` plus `resourceId` and `date`). New resources must be bookable by the user (`404`
-            with `resourceNotFound` otherwise). Detached occurrences keep the bookings of the series when they keep
+            `resourceUnavailable` plus `resourceId` and `date`). New resources must be offered to the event's calendar
+            (team resources to the calendars of their team, host resources to the chosen teams and, with
+            `personalBooking`, to personal calendars) and the user must be allowed to create events there (`404` with
+            `resourceNotFound` otherwise). Detached occurrences keep the bookings of the series when they keep
             its time.
           items:
             type: object
@@ -4844,13 +4852,17 @@ components:
           items: { $ref: '#/components/schemas/BookingHours' }
         access: { type: string, enum: [all, teams], default: all, description: 'Host resources only: all users or members of `teamIds`' }
         teamIds: { type: array, maxItems: 100, items: { type: string }, description: 'Host resources with `access: teams` only' }
+        personalBooking:
+          type: boolean
+          default: false
+          description: 'Host resources only: can also be booked in personal calendars by the users that `access` allows'
         values:
           type: object
           description: Values by field id of the type; `null` or an empty text removes a value.
           additionalProperties: { oneOf: [{ type: string, maxLength: 200 }, { type: number }, { type: boolean }] }
     ManagedResource:
       type: object
-      required: [id, typeId, owner, name, description, capacity, bufferMinutes, approval, timeZone, hours, access, teamIds, values, type, createdAt, updatedAt, version]
+      required: [id, typeId, owner, name, description, capacity, bufferMinutes, approval, timeZone, hours, access, teamIds, personalBooking, values, type, createdAt, updatedAt, version]
       properties:
         id: { type: string }
         typeId: { type: string }
@@ -4864,6 +4876,7 @@ components:
         hours: { type: array, items: { $ref: '#/components/schemas/BookingHours' } }
         access: { type: string, enum: [all, teams] }
         teamIds: { type: array, items: { type: string } }
+        personalBooking: { type: boolean }
         values: { type: object, additionalProperties: { oneOf: [{ type: string }, { type: number }, { type: boolean }] } }
         type:
           oneOf:
@@ -4883,9 +4896,14 @@ components:
       allOf:
         - { $ref: '#/components/schemas/ManagedResource' }
         - type: object
-          required: [canBook, canApprove, canManage]
+          required: [canBook, bookableTeamIds, bookablePersonally, canApprove, canManage]
           properties:
-            canBook: { type: boolean }
+            canBook: { type: boolean, description: The user may book it in at least one calendar }
+            bookableTeamIds:
+              type: array
+              items: { type: string }
+              description: Teams of the user in whose calendars the user may book it
+            bookablePersonally: { type: boolean, description: The user may book it in the personal calendar }
             canApprove: { type: boolean, description: May confirm and decline bookings }
             canManage: { type: boolean }
     ResourceOccupancy:
@@ -5369,7 +5387,8 @@ components:
           maxItems: 10
           items: { type: string }
           description: |
-            x-feature resources. Resources every booking books too. Only resources the owner may book and without
+            x-feature resources. Resources every booking books too. Only resources the editing user may book in that calendar
+            (in personal calendars only host resources with `personalBooking`) and without
             `approval` (`409` with `resourceApprovalOnBookingPage`); slots are only offered while all of them are free.
         active: { type: boolean }
     BookingPage:

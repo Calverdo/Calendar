@@ -9,6 +9,7 @@ import {
   expect,
   openAs,
   openEvent,
+  showCalendar,
   showView,
   test,
   today,
@@ -160,18 +161,31 @@ test('the settings pages are accessible', async ({ browser }) => {
   )
   await page.goto(`/calendars/${team}/settings?tab=resources`)
   await expect(page.locator('.resourceRequest')).toBeVisible()
-  await page.getByRole('button', { name: 'Typ hinzufügen' }).click()
   await page.getByRole('button', { name: 'Ressource hinzufügen' }).click()
   await audit(page, 'resources settings')
+  await page.locator('.resourcesSwitch').getByRole('button', { name: 'Typen' }).click()
+  await page.getByRole('button', { name: 'Typ hinzufügen' }).click()
+  await audit(page, 'resource types settings')
   await page.goto(`/?date=${date}`)
+  await showCalendar(page, 'Vereinsheim')
+  await expect(page.locator('.eventOpen[aria-label^="Probe,"]').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Menü öffnen' }).click()
+  await page
+    .getByRole('dialog', { name: 'Menü' })
+    .getByRole('button', { name: /Ressourcen-Belegung/ })
+    .click()
+  const chooser = page.getByRole('dialog', { name: 'Belegung einer Ressource ansehen' })
+  await expect(chooser.getByRole('button', { name: /Saal/ })).toBeVisible()
+  await audit(page, 'resource chooser')
+  await chooser.getByRole('button', { name: /Saal/ }).click()
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
-    await page.locator('.segment', { hasText: 'Ressourcen' }).click()
-    await expect(page.locator('.resourcesEvent', { hasText: 'Probe' })).toBeVisible()
-    await audit(page, `${scheme} resources view`)
+    await expect(page.locator(`.day[data-date="${date}"] .eventUsage--full`)).toBeVisible()
+    await audit(page, `${scheme} resource bookings`)
   }
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.locator('.resourcesEvent', { hasText: 'Probe' }).click()
+  await page.getByRole('region', { name: 'Belegung von Saal' }).getByRole('button', { name: 'Schließen' }).click()
+  await page.locator('.eventOpen[aria-label^="Probe,"]').first().click()
   await page.locator('.eventPeekOpen').click()
   await page.locator('dialog[open]').getByRole('tab', { name: 'Details' }).click()
   await expect(page.locator('.resourcePicker')).toBeVisible()

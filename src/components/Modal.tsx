@@ -14,6 +14,7 @@ type ModalProps = {
   variant?: 'default' | 'danger'
   size?: 'default' | 'large'
   placement?: 'center' | 'start'
+  hidden?: boolean
 }
 
 export function Modal({
@@ -23,6 +24,7 @@ export function Modal({
   variant = 'default',
   size = 'default',
   placement = 'center',
+  hidden = false,
 }: ModalProps) {
   const { m } = useI18n()
   const root = useRootElement()
@@ -46,6 +48,13 @@ export function Modal({
       if (previous?.isConnected) previous.focus({ preventScroll: true })
     }
   }, [])
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (hidden && dialog.open) dialog.close()
+    else if (!hidden && !dialog.open) dialog.showModal()
+  }, [hidden])
 
   return createPortal(
     <dialog

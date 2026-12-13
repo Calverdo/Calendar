@@ -115,6 +115,7 @@ export const errors: Messages['errors'] = {
   resourceTypeInUse: 'Er zijn nog middelen van deze soort. Verwijder die eerst.',
   resourceApprovalOnBookingPage:
     'Middelen die een bevestiging nodig hebben, kunnen niet op boekingspagina’s worden geboekt.',
+  resourceTeamMismatch: 'De afspraak boekt middelen die deze agenda niet kan boeken. Verwijder ze eerst.',
   resourceRequestNotFound: 'Deze aanvraag is al beantwoord.',
   tooManyResourceTypes: 'Dit team heeft al het maximale aantal soorten.',
   tooManyResources: 'Dit team heeft al het maximale aantal middelen.',

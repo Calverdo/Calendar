@@ -15,7 +15,6 @@ export const views: Messages['views'] = {
     empty: 'Geen afspraken in deze 30 dagen.',
   },
   tasks: { label: 'Taken' },
-  resources: { label: 'Middelen', previous: 'Vorige dag', next: 'Volgende dag' },
   weekNumber: (week) => `Wk ${week}`,
   weekNumberLong: (week) => `Week ${week}`,
 }

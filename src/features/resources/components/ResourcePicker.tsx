@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FormField } from '../../../components/FormField.tsx'
 import { IconButton } from '../../../components/IconButton.tsx'
-import { PlusIcon } from '../../../components/Icons.tsx'
+import { CalendarIcon, PlusIcon } from '../../../components/Icons.tsx'
 import { Input } from '../../../components/Input.tsx'
 import { RemoveButton } from '../../../components/RemoveButton.tsx'
 import type { EventResourceBooking } from '../../../domain/resource.ts'
@@ -9,6 +9,7 @@ import { useI18n } from '../../../i18n/index.ts'
 import { classNames } from '../../../utils/classNames.ts'
 import { useResources } from '../hooks/useResources.ts'
 import { useStorage } from '../../storage/index.ts'
+import { isBookableIn, PERSONAL_SCOPE } from '../utils/access.ts'
 import { availabilityOf, type Availability, type Resource, type ResourceOccupancy } from '../utils/resources.ts'
 import { ResourceIcon } from './ResourceIcon.tsx'
 
@@ -23,6 +24,8 @@ type ResourcePickerProps = {
   window: ResourceWindow
   excludeEventId: string | null
   onChange: (resources: EventResourceBooking[]) => void
+  onShowUsage?: (booking: EventResourceBooking) => void
+  scope: string | null
 }
 
 const useOccupancy = (resourceIds: readonly string[], window: ResourceWindow, excludeEventId: string | null) => {
@@ -55,12 +58,36 @@ function AvailabilityBadge({ availability }: { availability: Availability }) {
   return label ? <span className={classNames('resourceAvailability', `is-${availability}`)}>{label}</span> : null
 }
 
-export function ResourcePicker({ value, saved, window, excludeEventId, onChange }: ResourcePickerProps) {
+const toBooking = (resource: Resource): EventResourceBooking => ({
+  resourceId: resource.id,
+  name: resource.name,
+  icon: resource.type?.icon ?? 'other',
+  status: null,
+})
+
+function UsageButton({ name, onClick }: { name: string; onClick: () => void }) {
+  const { m } = useI18n()
+  return (
+    <IconButton label={m.resources.usage.show(name)} plain onClick={onClick}>
+      <CalendarIcon size={16} />
+    </IconButton>
+  )
+}
+
+export function ResourcePicker({
+  scope,
+  value,
+  saved,
+  window,
+  excludeEventId,
+  onChange,
+  onShowUsage,
+}: ResourcePickerProps) {
   const { m } = useI18n()
   const text = m.resources
   const { resources } = useResources()
   const [query, setQuery] = useState('')
-  const bookable = useMemo(() => resources.filter((resource) => resource.canBook), [resources])
+  const bookable = useMemo(() => resources.filter((resource) => isBookableIn(resource, scope)), [resources, scope])
   const selected = new Set(value.map(({ resourceId }) => resourceId))
   const needle = query.trim().toLocaleLowerCase()
   const candidates = bookable
@@ -74,17 +101,19 @@ export function ResourcePicker({ value, saved, window, excludeEventId, onChange 
   const occupancy = useOccupancy(ids, window, excludeEventId)
   const byId = new Map(resources.map((resource) => [resource.id, resource]))
 
-  if (bookable.length === 0 && value.length === 0) return <p className="formHint">{text.field.empty}</p>
+  if (bookable.length === 0 && value.length === 0)
+    return scope === PERSONAL_SCOPE ? null : <p className="formHint">{text.field.empty}</p>
 
-  const add = (resource: Resource) =>
-    onChange([
-      ...value,
-      { resourceId: resource.id, name: resource.name, icon: resource.type?.icon ?? 'other', status: null },
-    ])
+  const add = (resource: Resource) => onChange([...value, toBooking(resource)])
 
   const availability = (resourceId: string) => {
     const resource = byId.get(resourceId)
     return resource ? availabilityOf(resource, occupancy.get(resourceId), window.start, window.end) : 'unknown'
+  }
+
+  const isElsewhere = (resourceId: string) => {
+    const resource = byId.get(resourceId)
+    return resource !== undefined && !isBookableIn(resource, scope)
   }
 
   const statusOf = (booking: EventResourceBooking) => {
@@ -102,9 +131,14 @@ export function ResourcePicker({ value, saved, window, excludeEventId, onChange 
                 <ResourceIcon name={booking.icon} />
                 <span className="resourceName">{booking.name}</span>
                 <span className="resourceStatus">{statusOf(booking)}</span>
-                {!saved.some(({ resourceId }) => resourceId === booking.resourceId) && (
-                  <AvailabilityBadge availability={availability(booking.resourceId)} />
+                {isElsewhere(booking.resourceId) ? (
+                  <span className="resourceAvailability is-closed">{text.field.otherCalendar}</span>
+                ) : (
+                  !saved.some(({ resourceId }) => resourceId === booking.resourceId) && (
+                    <AvailabilityBadge availability={availability(booking.resourceId)} />
+                  )
                 )}
+                {onShowUsage && <UsageButton name={booking.name} onClick={() => onShowUsage(booking)} />}
                 <RemoveButton
                   label={text.field.remove(booking.name)}
                   onClick={() => onChange(value.filter(({ resourceId }) => resourceId !== booking.resourceId))}
@@ -139,6 +173,9 @@ export function ResourcePicker({ value, saved, window, excludeEventId, onChange 
                       </span>
                     </span>
                     <AvailabilityBadge availability={availability(resource.id)} />
+                    {onShowUsage && (
+                      <UsageButton name={resource.name} onClick={() => onShowUsage(toBooking(resource))} />
+                    )}
                     <IconButton label={text.field.add(resource.name)} plain onClick={() => add(resource)}>
                       <PlusIcon size={16} />
                     </IconButton>

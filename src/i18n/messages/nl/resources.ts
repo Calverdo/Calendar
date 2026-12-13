@@ -28,12 +28,15 @@ export const resources: Messages['resources'] = {
     empty: 'Hier kunnen geen middelen worden geboekt.',
     noMatch: 'Geen middel past.',
     needsApproval: 'Bevestiging nodig',
+    otherCalendar: 'Niet te boeken in deze agenda',
     capacity: (count) => `${count} boekingen tegelijk`,
   },
   settings: {
     tab: 'Middelen',
+    manage: 'Middelen beheren',
     description:
       'Ruimtes, voertuigen, apparaten of iets anders dat de leden voor afspraken kunnen boeken. Jij bepaalt wat een middel is.',
+    show: 'Tonen',
     types: 'Soorten',
     typesDescription:
       'Een soort groepeert middelen en legt hun velden vast, bijvoorbeeld ‘Vergaderruimte’ met ‘Zitplaatsen’.',
@@ -86,14 +89,19 @@ export const resources: Messages['resources'] = {
     by: (name) => `Aangevraagd door ${name}`,
     recurring: 'Herhaalt zich',
   },
-  view: {
+  usage: {
+    menu: 'Bezetting van middelen',
+    choose: 'Bezetting van een middel bekijken',
     empty: 'Er kunnen geen middelen worden geboekt.',
-    filter: 'Soort',
-    allTypes: 'Alle soorten',
+    resource: 'Middel',
+    title: (name) => `Bezetting van ${name}`,
+    hintCreate: 'Je afspraken zijn verborgen. Klik op een vrije tijd om het middel te boeken.',
+    hintPick: 'Je afspraken zijn verborgen. Klik op een vrije tijd om die voor de afspraak te gebruiken.',
+    back: 'Terug naar de afspraak',
+    show: (name) => `Bezetting van ${name} bekijken`,
     busy: 'Bezet',
     occupied: (count, capacity) => `${count} van ${capacity} bezet`,
     closed: 'Niet te boeken',
-    grid: (name) => `Boekingen van ${name}`,
   },
   bookingPage: {
     label: 'Ook middelen boeken',

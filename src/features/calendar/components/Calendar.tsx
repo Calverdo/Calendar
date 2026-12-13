@@ -18,7 +18,7 @@ import {
 } from '../../../domain/event.ts'
 import { useActionError } from '../../../hooks/useActionError.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { addDaysToISODate, MINUTES_PER_HOUR, toISODate } from '../../../utils/date.ts'
+import { addDaysToISODate, MINUTES_PER_HOUR, timeToMinutes, toISODate } from '../../../utils/date.ts'
 import { isCaldavCalendarId } from '../../caldav/index.ts'
 import { isExternalEvent } from '../../external/index.ts'
 import { CategoryFilterModal, useCategories } from '../../categories/index.ts'
@@ -33,6 +33,15 @@ import {
 import { useHolidays } from '../../holidays/index.ts'
 import { isPeerCalendarId } from '../../peers/index.ts'
 import { usePreferences } from '../../preferences/index.ts'
+import {
+  isResourceUsageEvent,
+  LazyResourceUsageBar,
+  LazyResourceUsageChooser,
+  ResourceIcon,
+  resourceUsageKindOf,
+  usagePeriodAt,
+  useResourceUsageEvents,
+} from '../../resources/index.ts'
 import { useStorage } from '../../storage/index.ts'
 import {
   isPlanPreviewEvent,
@@ -67,6 +76,8 @@ import { useShowView } from '../hooks/useShowView.ts'
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation.ts'
 import { usePointerAnchor } from '../hooks/usePointerAnchor.ts'
 import { useOverlapChecks } from '../hooks/useOverlapChecks.ts'
+import { useResourceUsage } from '../hooks/useResourceUsage.ts'
+import { insertBefore } from '../utils/menuItems.ts'
 import { usePlanPreview } from '../hooks/usePlanPreview.ts'
 import { useUndo } from '../hooks/useUndo.ts'
 import { useTaskPlacement } from '../hooks/useTaskPlacement.tsx'
@@ -83,7 +94,6 @@ import { TaskDeadlineConfirm } from './TaskDeadlineConfirm.tsx'
 import { TimeGridView } from './TimeGridView.tsx'
 import { UndoNotice } from './UndoNotice.tsx'
 import { lazyComponent } from '../../../utils/lazyComponent.ts'
-import { LazyResourcesView } from '../../resources/index.ts'
 
 const AgendaView = lazyComponent(async () => (await import('./AgendaView.tsx')).AgendaView)
 const YearView = lazyComponent(async () => (await import('./YearView.tsx')).YearView)
@@ -92,6 +102,8 @@ const EventSearchModal = lazyComponent(async () => (await import('./EventSearchM
 const OnboardingTour = lazyComponent(async () => (await import('./OnboardingTour.tsx')).OnboardingTour)
 const ShortcutHelp = lazyComponent(async () => (await import('./ShortcutHelp.tsx')).ShortcutHelp)
 
+const NO_RESOURCE_SCOPES: ReadonlyMap<string, string> = new Map()
+
 const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = {
   day: TimeGridView,
   week: TimeGridView,
@@ -99,7 +111,6 @@ const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = 
   year: YearView,
   agenda: AgendaView,
   tasks: LazyTasksView,
-  resources: LazyResourcesView,
 }
 
 type CalendarProps = {
@@ -119,6 +130,7 @@ type CalendarProps = {
   tour?: { scope: string }
   headerAccessory?: ReactNode
   menuItems?: readonly CalendarMenuItem[]
+  resourceScopes?: ReadonlyMap<string, string>
   currentUserEmail?: string | null
   loadAttendeeCandidates?: AttendeeCandidateLoader
   chat?: ChatAccess
@@ -155,6 +167,7 @@ export function Calendar({
   tour,
   headerAccessory,
   menuItems,
+  resourceScopes = NO_RESOURCE_SCOPES,
   currentUserEmail = null,
   loadAttendeeCandidates,
   chat,
@@ -198,6 +211,7 @@ export function Calendar({
   })
   const tourState = useCalendarTour({ tour, readOnly, canCreateTasks, hasTasks, hasPlanner })
   const showView = useShowView({ views, view, show, goToDate, openDate, onOpenDateDone })
+  const usage = useResourceUsage({ views, view, anchor, show, scope: resourceScopes.get(targetCalendarId) ?? null })
   const taskEditor = useTaskEditor()
   const isTaskView = view === 'tasks'
   const eventData = useEvents({
@@ -208,6 +222,12 @@ export function Calendar({
   const { events, error, moveEvent, respond, setReminders } = eventData
   const holidays = useHolidays(range)
   const viewerTimeZone = useViewerTimeZone()
+  const allUsageEvents = useResourceUsageEvents(usage.resource, range, viewerTimeZone)
+  const usageEvents = useMemo(
+    () =>
+      view === 'month' ? allUsageEvents.filter((event) => resourceUsageKindOf(event) !== 'closed') : allUsageEvents,
+    [view, allUsageEvents],
+  )
   const categoryCalendarIds = useMemo(
     () => calendarIds.filter((id) => !isCaldavCalendarId(id) && !isPeerCalendarId(id)),
     [calendarIds],
@@ -264,12 +284,12 @@ export function Calendar({
     [quickDraft, shownPlacement, targetCalendarId, placement.blockCalendarId, viewerTimeZone, i18n],
   )
   const { occurrences, draggableByKey, segmentsByDate } = useCalendarOccurrences({
-    events,
-    externalEvents,
+    events: usage.isActive ? usageEvents : events,
+    externalEvents: usage.isActive ? NO_EXTERNAL_EVENTS : externalEvents,
     range,
     viewerTimeZone,
     categories,
-    filter: activeFilter,
+    filter: usage.isActive ? null : activeFilter,
     planPreview: planPreview.preview,
     draft: draftEvent,
     dragPreview,
@@ -410,7 +430,7 @@ export function Calendar({
 
   useEventDrag({
     containerRef: mainRef,
-    enabled: canCreate && !planPreview.preview && !actions.isDropping,
+    enabled: canCreate && !planPreview.preview && !usage.isActive && !actions.isDropping,
     occurrences: draggableByKey,
     onPreview: setDragPreview,
     onDrop: actions.drop,
@@ -427,7 +447,7 @@ export function Calendar({
     canMoveEvent,
   }
   const shortcuts = useCalendarShortcuts({
-    views,
+    views: usage.views,
     setView,
     canNavigate: !definition.isFixed,
     previous,
@@ -444,7 +464,8 @@ export function Calendar({
     filter: openFilter,
     print: printView,
     refresh: invalidate,
-    escape: planPreview.preview ? planPreview.end : placement.stopPlacing,
+    escape: usage.isActive ? usage.end : planPreview.preview ? planPreview.end : placement.stopPlacing,
+    resources: usage.choose,
     planTasks: placement.canPlace ? placement.toggleTray : undefined,
     undo: undo.offer ? () => void undo.run() : undefined,
   })
@@ -470,16 +491,48 @@ export function Calendar({
   useSwipeNavigation(mainRef, !definition.isFixed && !planPreview.preview, previous, next)
 
   const selectEvent = (occurrence: EventOccurrence) => {
-    if (!isPlanPreviewEvent(occurrence) && !isDraftEvent(occurrence)) setPeek({ occurrence, anchor: pointerAnchor() })
+    if (!isPlanPreviewEvent(occurrence) && !isDraftEvent(occurrence) && !isResourceUsageEvent(occurrence))
+      setPeek({ occurrence, anchor: pointerAnchor() })
+  }
+  const applyUsageSlot = (input: EventInput) => {
+    const { pick, resource } = usage
+    if (!resource) return
+    if (input.allDay && view === 'month' && (!pick || pick.durationMinutes > 0)) return showView('day', input.startDate)
+    if (pick) {
+      if (input.allDay && pick.durationMinutes > 0) return
+      pick.apply(usagePeriodAt(input.startDate, input.allDay ? 0 : timeToMinutes(input.start), pick.durationMinutes))
+      return usage.end()
+    }
+    if (!canCreate) return
+    usage.finish()
+    editor.openDraft({
+      ...input,
+      resources: [{ resourceId: resource.id, name: resource.name, icon: resource.type?.icon ?? 'other', status: null }],
+    })
   }
   const startCreate = (input: EventInput, isSingleSlot = false) => {
+    if (usage.isActive) return applyUsageSlot(input)
     if (!canCreate) return
     if (placement.placing) return placement.placeAt(input, isSingleSlot)
     if (isPeerCalendarId(targetCalendarId)) editor.openDraft(input)
     else setQuickDraft({ input, anchor: pointerAnchor() })
   }
   const saveQuickDraft = (input: EventInput) => attempt(() => eventData.createEvent(input, targetCalendarId))
-  const canCreateInView = canCreate && !planPreview.preview
+  const usageMenuItems = usage.choose
+    ? insertBefore(
+        placement.menuItems ?? [],
+        {
+          key: 'resourceUsage',
+          group: placement.menuItems?.find((item) => item.group)?.group,
+          label: i18n.m.resources.usage.menu,
+          icon: <ResourceIcon name="room" size={18} />,
+          shortcut: features.shortcuts ? 'O' : undefined,
+          onSelect: usage.choose,
+        },
+        'resources',
+      )
+    : placement.menuItems
+  const canCreateInView = (canCreate || usage.pick !== null) && !planPreview.preview
 
   const ViewComponent = VIEW_COMPONENTS[view]
 
@@ -491,14 +544,14 @@ export function Calendar({
             <DraggingEventContext value={dragPreview?.occurrenceKey ?? null}>
               <CalendarHeader
                 view={view}
-                views={views}
+                views={usage.views}
                 title={title}
                 subtitle={subtitle}
                 onViewChange={setView}
                 navigation={definition.isFixed ? undefined : { onPrevious: previous, onNext: next, onToday: goToToday }}
                 onSearch={openSearch}
                 onPrint={printView}
-                onFilter={openFilter}
+                onFilter={usage.isActive ? undefined : openFilter}
                 isFiltered={activeFilter !== null}
                 onCreate={canCreateInView && !isTaskView ? createNow : undefined}
                 context={headerContext}
@@ -518,7 +571,7 @@ export function Calendar({
                     headerAccessory
                   )
                 }
-                menuItems={placement.menuItems}
+                menuItems={usageMenuItems}
                 onShortcuts={shortcuts.openHelp}
                 onTour={tourState.isAvailable ? tourState.restart : undefined}
               />
@@ -536,6 +589,15 @@ export function Calendar({
                   preview={planPreview.preview}
                   isSaving={planPreview.isSaving}
                   onBack={planPreview.back}
+                />
+              )}
+              {usage.resource && (
+                <LazyResourceUsageBar
+                  resources={usage.resources}
+                  resource={usage.resource}
+                  isPicking={usage.pick !== null}
+                  onSelect={(resourceId) => usage.start(resourceId)}
+                  onClose={usage.end}
                 />
               )}
               <ErrorMessage message={error} className="textCenter" />
@@ -680,6 +742,17 @@ export function Calendar({
                   onSave={(...args) => actions.save(editorCalendarId, ...args)}
                   onDelete={actions.requestDelete}
                   onDuplicate={duplicate}
+                  resourceScopes={resourceScopes}
+                  hidden={usage.pick !== null}
+                  onShowResourceUsage={usage.canShow ? usage.start : undefined}
+                />
+              )}
+
+              {usage.isChoosing && (
+                <LazyResourceUsageChooser
+                  resources={usage.choices}
+                  onSelect={(resourceId) => usage.start(resourceId)}
+                  onClose={usage.closeChooser}
                 />
               )}
 
@@ -706,6 +779,7 @@ export function Calendar({
                     canSwitchCalendar={shortcuts.help.canSwitchCalendar}
                     hasDuplicate={features.duplicate && canCreate}
                     canPlanTasks={placement.canPlace}
+                    hasResources={usage.isAvailable}
                     onClose={shortcuts.closeHelp}
                   />
                 </Suspense>

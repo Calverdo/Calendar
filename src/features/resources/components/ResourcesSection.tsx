@@ -6,6 +6,7 @@ import { PencilIcon } from '../../../components/Icons.tsx'
 import { ItemList } from '../../../components/ItemList.tsx'
 import { PageSection } from '../../../components/PageSection.tsx'
 import { RemoveButton } from '../../../components/RemoveButton.tsx'
+import { SegmentedControl } from '../../../components/SegmentedControl.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
@@ -26,6 +27,9 @@ import { ResourceRequests } from './ResourceRequests.tsx'
 import { ResourceTypeForm } from './ResourceTypeForm.tsx'
 
 type Editing<T> = { kind: 'new' } | { kind: 'edit'; item: T } | null
+
+const PANELS = ['resources', 'types'] as const
+type Panel = (typeof PANELS)[number]
 
 const EMPTY: { types: ResourceType[]; resources: Resource[]; requests: ResourceRequest[] } = {
   types: [],
@@ -74,6 +78,8 @@ function TeamResources({ repository, teamId }: { repository: ResourceRepository;
   const [resource, setResource] = useState<Editing<Resource>>(null)
   const removeType = useConfirm<ResourceType>()
   const removeResource = useConfirm<Resource>()
+  const [chosenPanel, setPanel] = useState<Panel | null>(null)
+  const panel = chosenPanel ?? (data.types.length > 0 ? 'resources' : 'types')
 
   const after = async (action: Promise<unknown>) => {
     await action
@@ -89,98 +95,126 @@ function TeamResources({ repository, teamId }: { repository: ResourceRepository;
           onDecide={(request, decision) => after(repository.decide(request.eventId, request.resourceId, decision))}
         />
       )}
-      <PageSection title={text.types} description={text.typesDescription}>
-        <ItemList items={data.types} empty={text.noTypes} className="resourceTypeList">
-          {(item) => (
-            <li key={item.id} className="resourceListItem">
-              <ResourceIcon name={item.icon} />
-              <span className="resourceName">{item.name}</span>
-              <span className="resourceMeta">{item.fields.map(({ name }) => name).join(', ')}</span>
-              <IconButton label={text.editType(item.name)} plain onClick={() => setType({ kind: 'edit', item })}>
-                <PencilIcon size={16} />
-              </IconButton>
-              <RemoveButton label={text.deleteType(item.name)} onClick={() => removeType.ask(item)} />
-            </li>
-          )}
-        </ItemList>
-        {type ? (
-          <ResourceTypeForm
-            key={type.kind === 'edit' ? type.item.id : 'new'}
-            initialValues={type.kind === 'edit' ? type.item : EMPTY_TYPE}
-            submitLabel={type.kind === 'edit' ? text.save : text.create}
-            pendingLabel={type.kind === 'edit' ? text.saving : text.creating}
-            onCancel={() => setType(null)}
-            onSubmit={async (values) => {
-              await after(
-                type.kind === 'edit'
-                  ? repository.updateType(teamId, type.item.id, values)
-                  : repository.createType(teamId, values),
-              )
-              setType(null)
-            }}
-          />
-        ) : (
-          <Button variant="outline" onClick={() => setType({ kind: 'new' })}>
-            {text.addType}
-          </Button>
-        )}
-      </PageSection>
-      {data.types.length > 0 && (
-        <PageSection title={text.list} description={text.description}>
-          <ItemList items={data.resources} empty={text.noResources} className="resourceList">
+      <div className="resourcesSwitch">
+        <SegmentedControl
+          label={text.show}
+          value={panel}
+          options={PANELS.map((value) => ({ value, label: value === 'types' ? text.types : text.list }))}
+          onChange={setPanel}
+        />
+      </div>
+      {panel === 'types' && (
+        <PageSection title={text.types} description={text.typesDescription}>
+          <ItemList items={data.types} empty={text.noTypes} className="resourceTypeList">
             {(item) => (
               <li key={item.id} className="resourceListItem">
-                <ResourceIcon name={item.type?.icon ?? 'other'} />
+                <ResourceIcon name={item.icon} />
                 <span className="resourceName">{item.name}</span>
-                <span className="resourceMeta">
-                  {[item.type?.name, text.summary(item.capacity, item.approval)].filter(Boolean).join(' · ')}
-                </span>
-                <IconButton
-                  label={text.editResource(item.name)}
-                  plain
-                  onClick={() => setResource({ kind: 'edit', item })}
-                >
+                <span className="resourceMeta">{item.fields.map(({ name }) => name).join(', ')}</span>
+                <IconButton label={text.editType(item.name)} plain onClick={() => setType({ kind: 'edit', item })}>
                   <PencilIcon size={16} />
                 </IconButton>
-                <RemoveButton label={text.deleteResource(item.name)} onClick={() => removeResource.ask(item)} />
+                <RemoveButton label={text.deleteType(item.name)} onClick={() => removeType.ask(item)} />
               </li>
             )}
           </ItemList>
-          {resource ? (
-            <ResourceForm
-              key={resource.kind === 'edit' ? resource.item.id : 'new'}
-              types={data.types}
-              initialValues={
-                resource.kind === 'edit'
-                  ? toInput(resource.item)
-                  : {
-                      typeId: data.types[0].id,
-                      name: '',
-                      description: '',
-                      capacity: 1,
-                      bufferMinutes: 0,
-                      approval: false,
-                      timeZone: zone,
-                      hours: [],
-                      values: {},
-                    }
-              }
-              submitLabel={resource.kind === 'edit' ? text.save : text.create}
-              pendingLabel={resource.kind === 'edit' ? text.saving : text.creating}
-              onCancel={() => setResource(null)}
+          {type ? (
+            <ResourceTypeForm
+              key={type.kind === 'edit' ? type.item.id : 'new'}
+              initialValues={type.kind === 'edit' ? type.item : EMPTY_TYPE}
+              submitLabel={type.kind === 'edit' ? text.save : text.create}
+              pendingLabel={type.kind === 'edit' ? text.saving : text.creating}
+              onCancel={() => setType(null)}
               onSubmit={async (values) => {
                 await after(
-                  resource.kind === 'edit'
-                    ? repository.updateResource(teamId, resource.item.id, values)
-                    : repository.createResource(teamId, values),
+                  type.kind === 'edit'
+                    ? repository.updateType(teamId, type.item.id, values)
+                    : repository.createType(teamId, values),
                 )
-                setResource(null)
+                setType(null)
+                setPanel('types')
               }}
             />
           ) : (
-            <Button variant="outline" onClick={() => setResource({ kind: 'new' })}>
-              {text.addResource}
+            <Button variant="outline" onClick={() => setType({ kind: 'new' })}>
+              {text.addType}
             </Button>
+          )}
+        </PageSection>
+      )}
+      {panel === 'resources' && (
+        <PageSection title={text.list} description={text.description}>
+          {data.types.length === 0 ? (
+            <>
+              <p className="emptyHint">{text.noTypes}</p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setPanel('types')
+                  setType({ kind: 'new' })
+                }}
+              >
+                {text.addType}
+              </Button>
+            </>
+          ) : (
+            <>
+              <ItemList items={data.resources} empty={text.noResources} className="resourceList">
+                {(item) => (
+                  <li key={item.id} className="resourceListItem">
+                    <ResourceIcon name={item.type?.icon ?? 'other'} />
+                    <span className="resourceName">{item.name}</span>
+                    <span className="resourceMeta">
+                      {[item.type?.name, text.summary(item.capacity, item.approval)].filter(Boolean).join(' · ')}
+                    </span>
+                    <IconButton
+                      label={text.editResource(item.name)}
+                      plain
+                      onClick={() => setResource({ kind: 'edit', item })}
+                    >
+                      <PencilIcon size={16} />
+                    </IconButton>
+                    <RemoveButton label={text.deleteResource(item.name)} onClick={() => removeResource.ask(item)} />
+                  </li>
+                )}
+              </ItemList>
+              {resource ? (
+                <ResourceForm
+                  key={resource.kind === 'edit' ? resource.item.id : 'new'}
+                  types={data.types}
+                  initialValues={
+                    resource.kind === 'edit'
+                      ? toInput(resource.item)
+                      : {
+                          typeId: data.types[0].id,
+                          name: '',
+                          description: '',
+                          capacity: 1,
+                          bufferMinutes: 0,
+                          approval: false,
+                          timeZone: zone,
+                          hours: [],
+                          values: {},
+                        }
+                  }
+                  submitLabel={resource.kind === 'edit' ? text.save : text.create}
+                  pendingLabel={resource.kind === 'edit' ? text.saving : text.creating}
+                  onCancel={() => setResource(null)}
+                  onSubmit={async (values) => {
+                    await after(
+                      resource.kind === 'edit'
+                        ? repository.updateResource(teamId, resource.item.id, values)
+                        : repository.createResource(teamId, values),
+                    )
+                    setResource(null)
+                  }}
+                />
+              ) : (
+                <Button variant="outline" onClick={() => setResource({ kind: 'new' })}>
+                  {text.addResource}
+                </Button>
+              )}
+            </>
           )}
         </PageSection>
       )}

@@ -25,7 +25,12 @@ type EventDetailsFieldsProps = {
   errors: EventValidationErrors
   isRequest: boolean
   meeting?: MeetingOptions & { saved: EventMeeting | null }
-  resources?: { saved: readonly EventResourceBooking[]; excludeEventId: string | null }
+  resources?: {
+    saved: readonly EventResourceBooking[]
+    excludeEventId: string | null
+    scope: string | null
+    onShowUsage?: (booking: EventResourceBooking) => void
+  }
   setField: EventFieldSetter
 }
 
@@ -71,6 +76,8 @@ export function EventDetailsFields({
           saved={resources.saved}
           window={windowOf(values, viewerZone)}
           excludeEventId={resources.excludeEventId}
+          scope={resources.scope}
+          onShowUsage={resources.onShowUsage}
           onChange={(next) => setField('resources', next)}
         />
       )}

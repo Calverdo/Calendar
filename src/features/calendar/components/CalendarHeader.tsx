@@ -22,6 +22,7 @@ import { CalendarMenu, type CalendarMenuItem } from './CalendarMenu.tsx'
 import { DateJump } from './DateJump.tsx'
 import { useHeaderFit } from '../hooks/useHeaderFit.ts'
 import { classNames } from '../../../utils/classNames.ts'
+import { ResourceIcon } from '../../resources/index.ts'
 
 type CalendarHeaderProps = {
   view: CalendarView
@@ -34,6 +35,7 @@ type CalendarHeaderProps = {
   onSearch?: () => void
   onFilter?: () => void
   onPrint?: () => void
+  onResources?: () => void
   onShortcuts?: () => void
   onTour?: () => void
   isFiltered?: boolean
@@ -54,6 +56,7 @@ export function CalendarHeader({
   onSearch,
   onFilter,
   onPrint,
+  onResources,
   onShortcuts,
   onTour,
   isFiltered = false,
@@ -85,6 +88,13 @@ export function CalendarHeader({
       badge: isFiltered ? m.calendar.menu.active : undefined,
       shortcut: features.shortcuts ? 'F' : undefined,
       onSelect: onFilter,
+    },
+    onResources && {
+      key: 'resources',
+      label: m.resources.usage.menu,
+      icon: <ResourceIcon name="room" size={18} />,
+      shortcut: features.shortcuts ? 'O' : undefined,
+      onSelect: onResources,
     },
     onPrint && {
       key: 'print',

@@ -1,6 +1,6 @@
 import { isOneOf } from '../utils/object.ts'
 
-export const CALENDAR_VIEWS = ['day', 'week', 'month', 'year', 'agenda', 'tasks', 'resources'] as const
+export const CALENDAR_VIEWS = ['day', 'week', 'month', 'year', 'agenda', 'tasks'] as const
 
 export type CalendarView = (typeof CALENDAR_VIEWS)[number]
 

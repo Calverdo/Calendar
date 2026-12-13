@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useHost } from '../../../context/HostContext.ts'
 import { nearestView } from '../../../domain/calendarView.ts'
 import { useStorage } from '../../storage/index.ts'
-import { useResources } from '../../resources/index.ts'
 import type { TaskAccess, TaskSetup } from '../../tasks/index.ts'
 import type { CalendarView } from '../types/view.ts'
 
@@ -31,12 +30,7 @@ export function useCalendarTasks({ tasks, readOnly, view, setView }: UseCalendar
     hasTasks &&
     (taskSetup.access.canCreateIn(taskSetup.targetCalendarId) ||
       taskSetup.choices.some((choice) => taskSetup.access.canCreateIn(choice.id)))
-  const { repository: resourceRepository, resources, isLoading: isLoadingResources } = useResources()
-  const hasResources = resourceRepository !== null && (resources.length > 0 || isLoadingResources)
-  const views = useMemo(
-    () => hostViews.filter((name) => (name !== 'tasks' || hasTasks) && (name !== 'resources' || hasResources)),
-    [hasTasks, hasResources, hostViews],
-  )
+  const views = useMemo(() => hostViews.filter((name) => name !== 'tasks' || hasTasks), [hasTasks, hostViews])
   useEffect(() => {
     if (views.length > 0 && !views.includes(view)) setView(nearestView(view, views))
   }, [views, view, setView])

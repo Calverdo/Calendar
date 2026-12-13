@@ -31,7 +31,7 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 - Team calendars with roles, invitations, attendees, a chat per event, change history and notifications
 - Live updates between all open windows
 - Booking pages where others book a free time, confirmed by email
-- Bookable rooms, vehicles, devices and other resources of teams or of the host, with fields you define, capacity, buffer, bookable hours, optional confirmation and an own view with one column per resource
+- Bookable rooms, vehicles, devices and other resources of teams or of the host, with fields you define, capacity, buffer, bookable hours, optional confirmation and a quick look at when a resource is booked, right from the menu or the event dialog
 - Scheduling polls, finding a common time from the busy times of a team, and sharing the personal calendar with chosen people, who see busy time or the events you mark as visible
 - Read-only mode and public links
 - Announcements of the host for all users, such as a livestream, shown read-only in every calendar

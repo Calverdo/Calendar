@@ -7,12 +7,14 @@ import { getEventDetails, getEventLabel, getSegmentAttributes } from '../utils/e
 import { useEventSource } from './useEventSource.ts'
 import { isPlanPreviewEvent } from '../../tasks/index.ts'
 import { isDraftEvent } from '../utils/draftEvent.ts'
+import { resourceUsageKindOf } from '../../resources/index.ts'
 
 export function useSegmentAttributes(segment: EventSegment, ...classNames: ClassNameValue[]) {
   const i18n = useI18n()
   const source = useEventSource(segment.event)
   const isDragging = useIsDragging(segment.event.occurrenceKey)
   const attendance = useOwnAttendance(segment.event)
+  const usage = resourceUsageKindOf(segment.event)
   const { style, ...attributes } = getSegmentAttributes(
     segment,
     source,
@@ -22,6 +24,7 @@ export function useSegmentAttributes(segment: EventSegment, ...classNames: Class
     attendance === 'declined' && 'eventDeclined',
     attendance === 'needsAction' && 'eventUnanswered',
     (isPlanPreviewEvent(segment.event) || isDraftEvent(segment.event)) && 'eventPlanned',
+    usage && `eventUsage eventUsage--${usage}`,
   )
   const label = getEventLabel(segment.event, source, attendance, i18n)
   const details = getEventDetails(segment.event, source, attendance, i18n)

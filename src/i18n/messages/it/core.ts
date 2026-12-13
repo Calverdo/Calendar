@@ -115,6 +115,7 @@ export const errors: Messages['errors'] = {
   resourceTypeInUse: 'Esistono ancora risorse di questo tipo. Eliminale prima.',
   resourceApprovalOnBookingPage:
     'Le risorse che richiedono una conferma non si possono prenotare sulle pagine di prenotazione.',
+  resourceTeamMismatch: 'L’evento prenota risorse che questo calendario non può prenotare. Rimuovile prima.',
   resourceRequestNotFound: 'A questa richiesta è già stata data una risposta.',
   tooManyResourceTypes: 'Questo team ha già il numero massimo di tipi.',
   tooManyResources: 'Questo team ha già il numero massimo di risorse.',

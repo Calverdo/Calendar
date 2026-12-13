@@ -34,6 +34,9 @@ export type Resource = {
   values: Record<string, ResourceFieldValue>
   type: Pick<ResourceType, 'id' | 'name' | 'icon' | 'fields'> | null
   canBook: boolean
+  bookableTeamIds: readonly string[]
+  bookablePersonally: boolean
+  personalBooking: boolean
   canApprove: boolean
   canManage: boolean
   version: number
@@ -129,6 +132,11 @@ export const parseResource = (value: unknown): Resource | null => {
     values: parseValues(record.values),
     type: parseTypeSummary(record.type),
     canBook: record.canBook === true,
+    bookableTeamIds: Array.isArray(record.bookableTeamIds)
+      ? record.bookableTeamIds.filter((id): id is string => typeof id === 'string')
+      : [],
+    bookablePersonally: record.bookablePersonally === true,
+    personalBooking: record.personalBooking === true,
     canApprove: record.canApprove === true,
     canManage: record.canManage === true,
     version: typeof record.version === 'number' ? record.version : 1,

@@ -28,12 +28,15 @@ export const resources: Messages['resources'] = {
     empty: 'Aucune ressource ne peut être réservée ici.',
     noMatch: 'Aucune ressource ne correspond.',
     needsApproval: 'Nécessite une confirmation',
+    otherCalendar: 'Non réservable dans ce calendrier',
     capacity: (count) => `${count} réservations en même temps`,
   },
   settings: {
     tab: 'Ressources',
+    manage: 'Gérer les ressources',
     description:
       'Salles, véhicules, appareils ou tout ce que les membres peuvent réserver pour des événements. Vous décidez de ce qu’est une ressource.',
+    show: 'Afficher',
     types: 'Types',
     typesDescription:
       'Un type regroupe des ressources et définit leurs champs, par exemple «\u00a0Salle de réunion\u00a0» avec «\u00a0Places\u00a0».',
@@ -87,14 +90,19 @@ export const resources: Messages['resources'] = {
     by: (name) => `Demandé par ${name}`,
     recurring: 'Se répète',
   },
-  view: {
+  usage: {
+    menu: 'Occupation des ressources',
+    choose: 'Voir l’occupation d’une ressource',
     empty: 'Aucune ressource ne peut être réservée.',
-    filter: 'Type',
-    allTypes: 'Tous les types',
+    resource: 'Ressource',
+    title: (name) => `Occupation de ${name}`,
+    hintCreate: 'Vos événements sont masqués. Cliquez sur un créneau libre pour réserver la ressource.',
+    hintPick: 'Vos événements sont masqués. Cliquez sur un créneau libre pour l’utiliser pour l’événement.',
+    back: 'Retour à l’événement',
+    show: (name) => `Voir l’occupation de ${name}`,
     busy: 'Occupé',
     occupied: (count, capacity) => `${count} sur ${capacity} occupés`,
     closed: 'Non réservable',
-    grid: (name) => `Réservations de ${name}`,
   },
   bookingPage: {
     label: 'Réserver aussi des ressources',

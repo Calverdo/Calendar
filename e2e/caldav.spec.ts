@@ -1,6 +1,17 @@
 import { API_URL } from './env.ts'
 import type { Page } from '@playwright/test'
-import { api, createUser, eventInput, expect, openAs, openEvent, test, type TestUser } from './helpers.ts'
+import {
+  api,
+  createTeamCalendar,
+  createUser,
+  eventInput,
+  expect,
+  openAs,
+  openEvent,
+  showCalendar,
+  test,
+  type TestUser,
+} from './helpers.ts'
 
 const propfind = (user: TestUser, password: string) =>
   fetch(`${API_URL}/dav/`, {
@@ -49,8 +60,14 @@ test('shows and edits the events of a connected CalDAV account', async ({ browse
     password: appPassword.password,
   })
   expect(connected.status).toBe(201)
+  await createTeamCalendar(guest, 'Verein')
 
   const page = await openAs(browser, guest)
+  await expect(page.locator('.eventOpen[aria-label^="Fremdtermin,"]').first()).toBeVisible()
+  await showCalendar(page, 'Verein')
+  await expect(page.locator('.headerTitle')).toBeVisible()
+  await expect(page.locator('.eventOpen[aria-label^="Fremdtermin,"]')).toHaveCount(0)
+  await showCalendar(page, 'Persönlich')
   const dialog = await openEvent(page, 'Fremdtermin')
   await expect(dialog).toContainText('Aus dem verbundenen Kalender „Persönlich“. Änderungen werden dort gespeichert.')
   await dialog.locator('input[name=title]').fill('Fremdtermin geändert')

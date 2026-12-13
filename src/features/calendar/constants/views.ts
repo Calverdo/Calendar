@@ -63,11 +63,6 @@ export const VIEW_DEFINITIONS: Record<CalendarView, ViewDefinition> = {
     getTitle: (_anchor, { m }) => m.views.tasks.label,
     isFixed: true,
   },
-  resources: {
-    getRange: (anchor) => ({ from: anchor, to: anchor }),
-    step: (anchor, direction) => addDaysToISODate(anchor, direction),
-    getTitle: (anchor, { format }) => format.longDate(anchor),
-  },
 }
 
 export const VIEW_SHORTCUTS: Record<CalendarView, string> = {
@@ -77,7 +72,6 @@ export const VIEW_SHORTCUTS: Record<CalendarView, string> = {
   year: 'y',
   agenda: 'a',
   tasks: 'k',
-  resources: 'o',
 }
 
 export { withShortcut }

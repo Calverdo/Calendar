@@ -27,7 +27,7 @@ import { useEventForm } from '../hooks/useEventForm.ts'
 import { hasTabErrors, isValidPeriod, LIVE_TABS, periodMinutes } from '../utils/eventForm.ts'
 import { EventDetailsFields } from './EventDetailsFields.tsx'
 import type { MeetingOptions } from './MeetingField.tsx'
-import { useResourceBusy } from '../../resources/index.ts'
+import { useResourceBusy, type ResourceUsagePick } from '../../resources/index.ts'
 import { EventGeneralFields } from './EventGeneralFields.tsx'
 import { EventSaveConflict } from './EventSaveConflict.tsx'
 import { getScopeOptions } from '../utils/scopeOptions.ts'
@@ -36,6 +36,7 @@ import { RecurrenceFields } from './RecurrenceFields.tsx'
 import { RecurrenceScopeModal } from './RecurrenceScopeModal.tsx'
 import { AttendeesField, type AttendeeCandidate } from './AttendeesField.tsx'
 import type { Category } from '../../../domain/category.ts'
+import type { EventResourceBooking } from '../../../domain/resource.ts'
 import { isEventChanged } from '../utils/conflict.ts'
 import type { SaveOptions } from '../hooks/useEvents.ts'
 import { AttachmentsField, useAttachmentRepository } from '../../attachments/index.ts'
@@ -101,6 +102,9 @@ type EventModalProps = {
   showVisibility?: boolean
   meetings?: MeetingOptions
   bookResources?: boolean
+  resourceScope?: string | null
+  hidden?: boolean
+  onShowResourceUsage?: (resourceId: string, pick: ResourceUsagePick) => void
   decision?: RequestDecisionOptions
   onSwitchToTask?: (draft: { title: string; date: string | null }) => void
   onClose: () => void
@@ -138,6 +142,9 @@ export function EventModal({
   showVisibility = false,
   meetings,
   bookResources = false,
+  resourceScope = null,
+  hidden = false,
+  onShowResourceUsage,
   decision,
   onSwitchToTask,
   onClose,
@@ -212,6 +219,24 @@ export function EventModal({
     setFindingTime(false)
     setActiveTab('general')
   }
+
+  const showResourceUsage =
+    onShowResourceUsage && !readOnly && resourceScope
+      ? (booking: EventResourceBooking) =>
+          onShowResourceUsage(booking.resourceId, {
+            scope: resourceScope,
+            date: values.startDate,
+            durationMinutes: values.allDay || !isValidPeriod(values) ? 0 : periodMinutes(values, eventTimeZone),
+            apply: (period) => {
+              if (values.allDay) changeStartDate(period.startDate)
+              else applyFoundTime(period)
+              const chosen = values.resources ?? []
+              if (!chosen.some(({ resourceId }) => resourceId === booking.resourceId))
+                setField('resources', [...chosen, booking])
+              setActiveTab('details')
+            },
+          })
+      : undefined
 
   const findTimeButton = canFindTime && (
     <Button variant="outline" onClick={() => setFindingTime(true)}>
@@ -330,7 +355,14 @@ export function EventModal({
           isRequest={isRequest}
           meeting={meetings && { ...meetings, saved: occurrence?.meeting ?? null }}
           resources={
-            bookResources ? { saved: occurrence?.resources ?? [], excludeEventId: occurrence?.id ?? null } : undefined
+            bookResources
+              ? {
+                  saved: occurrence?.resources ?? [],
+                  excludeEventId: occurrence?.id ?? null,
+                  scope: resourceScope,
+                  onShowUsage: showResourceUsage,
+                }
+              : undefined
           }
           setField={setField}
         />
@@ -392,6 +424,7 @@ export function EventModal({
                 ? m.events.createTitle
                 : m.events.editTitle
         }
+        hidden={hidden}
         onClose={onClose}
       >
         <Form className="eventForm" onSubmit={handleSubmit}>

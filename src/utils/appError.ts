@@ -84,6 +84,7 @@ const ERROR_CODES = [
   'resourceTypeInUse',
   'resourceApprovalOnBookingPage',
   'resourceRequestNotFound',
+  'resourceTeamMismatch',
   'tooManyResourceTypes',
   'tooManyResources',
   'oauthAccountExists',

@@ -1,6 +1,17 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
-import { api, createUser, eventInput, expect, openAs, showView, test, type TestUser } from './helpers.ts'
+import {
+  api,
+  createTeamCalendar,
+  createUser,
+  eventInput,
+  expect,
+  openAs,
+  showCalendar,
+  showView,
+  test,
+  type TestUser,
+} from './helpers.ts'
 
 const linkField = (page: Page, label: string) => page.getByRole('textbox', { name: label, exact: true })
 
@@ -70,6 +81,11 @@ test('offers a subscription link that another calendar can subscribe to', async 
   await benPage.goto('/')
   await showView(benPage, 'Woche')
   await expect(benPage.locator('.eventOpen[aria-label^="Konzert,"]')).toHaveCount(1)
+  await createTeamCalendar(ben, 'Verein')
+  await benPage.reload()
+  await showCalendar(benPage, 'Verein')
+  await expect(benPage.locator('.headerTitle')).toBeVisible()
+  await expect(benPage.locator('.eventOpen[aria-label^="Konzert,"]')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Abo beenden' }).click()
   await expect(linkField(page, 'Abo-Link')).toHaveCount(0)

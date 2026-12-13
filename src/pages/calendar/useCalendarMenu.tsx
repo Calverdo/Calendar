@@ -12,6 +12,7 @@ import {
 import { calendarSettingsPath, ROUTES, SETTINGS_ABSENCE_PATH } from '../../config/routes.ts'
 import { useAbsence } from '../../features/absence/index.ts'
 import { useCanSetAbsence } from '../useCanSetAbsence.ts'
+import { ResourceIcon } from '../../features/resources/index.ts'
 import type { CalendarMenuItem } from '../../features/calendar/index.ts'
 import { useCalendarSettingsTabs, type CalendarSummary } from '../../features/calendars/index.ts'
 import { useI18n } from '../../i18n/index.ts'
@@ -87,6 +88,13 @@ export function useCalendarMenu({
       label: tabs.booking,
       icon: <BookingIcon size={18} />,
       to: tab('booking'),
+    },
+    settingsTabs.resources && {
+      key: 'resources',
+      group,
+      label: m.resources.settings.manage,
+      icon: <ResourceIcon name="room" size={18} />,
+      to: tab('resources'),
     },
     onOpenPolls && {
       key: 'polls',

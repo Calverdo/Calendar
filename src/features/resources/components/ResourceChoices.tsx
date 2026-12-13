@@ -1,14 +1,19 @@
 import { useI18n } from '../../../i18n/index.ts'
 import { useResources } from '../hooks/useResources.ts'
+import { isBookableIn } from '../utils/access.ts'
 import { ResourceIcon } from './ResourceIcon.tsx'
 
-type ResourceChoicesProps = { value: readonly string[]; onChange: (resourceIds: string[]) => void }
+type ResourceChoicesProps = {
+  scope: string
+  value: readonly string[]
+  onChange: (resourceIds: string[]) => void
+}
 
-export function ResourceChoices({ value, onChange }: ResourceChoicesProps) {
+export function ResourceChoices({ scope, value, onChange }: ResourceChoicesProps) {
   const { m } = useI18n()
   const text = m.resources.bookingPage
   const { resources } = useResources()
-  const choices = resources.filter((resource) => resource.canBook && !resource.approval)
+  const choices = resources.filter((resource) => isBookableIn(resource, scope) && !resource.approval)
   if (choices.length === 0) return null
   const chosen = new Set(value)
   return (

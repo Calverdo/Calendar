@@ -39,6 +39,7 @@ type UseCalendarShortcutsOptions = {
   refresh: () => void
   escape: Action
   planTasks: Action
+  resources: Action
   undo: Action
 }
 
@@ -62,6 +63,7 @@ export function useCalendarShortcuts({
   refresh,
   escape,
   planTasks,
+  resources,
   undo,
 }: UseCalendarShortcutsOptions) {
   const { features } = useHost()
@@ -117,6 +119,7 @@ export function useCalendarShortcuts({
           Backspace: onFocusedEvent('remove'),
           Escape: escape,
           p: planTasks,
+          o: resources,
           [VIEW_SHORTCUTS.day]: selectView('day'),
           [VIEW_SHORTCUTS.week]: selectView('week'),
           [VIEW_SHORTCUTS.month]: selectView('month'),
@@ -124,7 +127,6 @@ export function useCalendarShortcuts({
           j: selectView('year'),
           [VIEW_SHORTCUTS.agenda]: selectView('agenda'),
           [VIEW_SHORTCUTS.tasks]: selectView('tasks'),
-          [VIEW_SHORTCUTS.resources]: selectView('resources'),
           'mod+z': undo,
           '?': openHelp,
         }

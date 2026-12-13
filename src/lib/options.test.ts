@@ -87,20 +87,13 @@ describe('features and views', () => {
 
   it('keeps the views in their fixed order', () => {
     expect(resolveViews(['month', 'day'])).toEqual(['day', 'month'])
-    expect(resolveViews([])).toEqual(['day', 'week', 'month', 'year', 'agenda', 'tasks', 'resources'])
-    expect(resolveViews(undefined)).toHaveLength(7)
+    expect(resolveViews([])).toEqual(['day', 'week', 'month', 'year', 'agenda', 'tasks'])
+    expect(resolveViews(undefined)).toHaveLength(6)
   })
 
-  it('drops the task list and the resources when their features are off', () => {
-    expect(resolveViews(['week', 'tasks'], { tasks: false, resources: true })).toEqual(['week'])
-    expect(resolveViews(['tasks'], { tasks: false, resources: false })).toEqual([
-      'day',
-      'week',
-      'month',
-      'year',
-      'agenda',
-    ])
-    expect(resolveViews(['resources', 'day'], { tasks: true, resources: false })).toEqual(['day'])
+  it('drops the task list when tasks are off', () => {
+    expect(resolveViews(['week', 'tasks'], { tasks: false })).toEqual(['week'])
+    expect(resolveViews(['tasks'], { tasks: false })).toEqual(['day', 'week', 'month', 'year', 'agenda'])
   })
 
   it('finds the closest enabled view', () => {

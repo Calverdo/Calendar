@@ -28,12 +28,15 @@ export const resources: Messages['resources'] = {
     empty: 'Hier lassen sich keine Ressourcen buchen.',
     noMatch: 'Keine Ressource passt.',
     needsApproval: 'Braucht Bestätigung',
+    otherCalendar: 'In diesem Kalender nicht buchbar',
     capacity: (count) => `${count} Buchungen gleichzeitig`,
   },
   settings: {
     tab: 'Ressourcen',
+    manage: 'Ressourcen verwalten',
     description:
       'Räume, Fahrzeuge, Geräte oder alles andere, was die Mitglieder für Termine buchen können. Was eine Ressource ist, legst du fest.',
+    show: 'Anzeigen',
     types: 'Typen',
     typesDescription:
       'Ein Typ fasst Ressourcen zusammen und legt ihre Felder fest, zum Beispiel „Besprechungsraum“ mit „Sitzplätze“.',
@@ -86,14 +89,19 @@ export const resources: Messages['resources'] = {
     by: (name) => `Angefragt von ${name}`,
     recurring: 'Wiederholt sich',
   },
-  view: {
+  usage: {
+    menu: 'Ressourcen-Belegung',
+    choose: 'Belegung einer Ressource ansehen',
     empty: 'Es lassen sich keine Ressourcen buchen.',
-    filter: 'Typ',
-    allTypes: 'Alle Typen',
+    resource: 'Ressource',
+    title: (name) => `Belegung von ${name}`,
+    hintCreate: 'Deine Termine sind ausgeblendet. Klicke auf eine freie Zeit, um die Ressource zu buchen.',
+    hintPick: 'Deine Termine sind ausgeblendet. Klicke auf eine freie Zeit, um sie für den Termin zu übernehmen.',
+    back: 'Zurück zum Termin',
+    show: (name) => `Belegung von ${name} ansehen`,
     busy: 'Belegt',
     occupied: (count, capacity) => `${count} von ${capacity} belegt`,
     closed: 'Nicht buchbar',
-    grid: (name) => `Buchungen von ${name}`,
   },
   bookingPage: {
     label: 'Ressourcen mitbuchen',

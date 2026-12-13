@@ -1,3 +1,4 @@
+import type { ResourceUsagePick } from '../../resources/index.ts'
 import { Suspense } from 'react'
 import { useHost } from '../../../context/HostContext.ts'
 import type { Category } from '../../../domain/category.ts'
@@ -58,6 +59,9 @@ type CalendarEventEditorProps = {
   onSave: (input: EventInput, scope: EditScope, attachments: readonly File[], options?: SaveOptions) => Promise<void>
   onDelete: (occurrence: EventOccurrence) => void | Promise<void>
   onDuplicate: (input: EventInput, adopted?: boolean) => void
+  resourceScopes: ReadonlyMap<string, string>
+  hidden?: boolean
+  onShowResourceUsage?: (resourceId: string, pick: ResourceUsagePick) => void
 }
 
 export function CalendarEventEditor({
@@ -89,6 +93,9 @@ export function CalendarEventEditor({
   onSave,
   onDelete,
   onDuplicate,
+  resourceScopes,
+  hidden = false,
+  onShowResourceUsage,
 }: CalendarEventEditorProps) {
   const i18n = useI18n()
   const { features } = useHost()
@@ -162,12 +169,12 @@ export function CalendarEventEditor({
           canUnlock: caldav.accounts.some((account) => account.meetings === 'available'),
         }
       : undefined
+  const resourceScope = resourceScopes.get(calendarId) ?? null
   const bookResources =
     Boolean(resourceRepository) &&
     !isForeign &&
     !peerShareId &&
-    !isCaldavCalendarId(calendarId) &&
-    calendarId !== HOST_EVENTS_CALENDAR_ID
+    (resourceScope !== null || (occurrence?.resources?.length ?? 0) > 0)
   const requesterNotice =
     !isPeer && request?.status === 'accepted' && request.requester
       ? i18n.m.peers.decision.acceptedBy(request.requester.name)
@@ -211,6 +218,9 @@ export function CalendarEventEditor({
         showVisibility={features.personalSharing && Boolean(personalSharing) && canSetVisibility(calendarId)}
         meetings={meetings}
         bookResources={bookResources}
+        resourceScope={resourceScope}
+        hidden={hidden}
+        onShowResourceUsage={bookResources ? onShowResourceUsage : undefined}
         decision={decision}
         onSwitchToTask={
           onSwitchToTask && !occurrence && !isPeer && !isCaldavCalendarId(calendarId) ? onSwitchToTask : undefined

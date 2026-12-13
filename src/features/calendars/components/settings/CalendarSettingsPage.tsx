@@ -26,7 +26,7 @@ import { compact } from '../../../../utils/list.ts'
 import { BookingPagesSection } from '../../../bookings/index.ts'
 import { useStorage } from '../../../storage/index.ts'
 import { SharingSection } from '../../../peers/index.ts'
-import { ResourceChoices, ResourcesSection } from '../../../resources/index.ts'
+import { PERSONAL_SCOPE, ResourceChoices, ResourcesSection } from '../../../resources/index.ts'
 
 function DisplaySection({ calendar }: { calendar: CalendarSummary }) {
   const { m } = useI18n()
@@ -57,7 +57,15 @@ function useCommonTabs(calendar: CalendarSummary) {
             calendarId={calendar.id}
             repository={bookings}
             resourceField={
-              resources ? (value, onChange) => <ResourceChoices value={value} onChange={onChange} /> : undefined
+              resources
+                ? (value, onChange) => (
+                    <ResourceChoices
+                      scope={isPersonalCalendar(calendar) ? PERSONAL_SCOPE : calendar.teamId}
+                      value={value}
+                      onChange={onChange}
+                    />
+                  )
+                : undefined
             }
           />
         ),
@@ -87,7 +95,6 @@ function TeamSettings({ calendar }: { calendar: CalendarSummary }) {
   const { user } = useAuth()
   const team = useTeam(calendar)
   const { publicLinks } = useFeatures()
-  const { resources } = useStorage()
   const common = useCommonTabs(calendar)
   const canManage = hasPermission(calendar, 'manage_calendars')
   const tabs = compact<TabDefinition<TeamTab>>([
@@ -132,12 +139,11 @@ function TeamSettings({ calendar }: { calendar: CalendarSummary }) {
         />
       ),
     },
-    canManage &&
-      resources && {
-        value: 'resources',
-        label: m.resources.settings.tab,
-        content: <ResourcesSection teamId={calendar.teamId} />,
-      },
+    common.available.resources && {
+      value: 'resources',
+      label: m.resources.settings.tab,
+      content: <ResourcesSection teamId={calendar.teamId} />,
+    },
     common.booking,
     common.exchange,
     common.trash,

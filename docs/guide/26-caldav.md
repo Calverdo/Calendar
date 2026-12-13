@@ -14,7 +14,7 @@
 **This calendar uses other services** (feature `caldavAccounts`). Users connect up to 5 calendar accounts: Google and Microsoft (Outlook.com, Microsoft 365 for work and school) with a sign-in at the provider, Nextcloud, iCloud, mailbox.org, Fastmail or any other CalDAV server with server address, user name and password (for iCloud an app-specific password):
 
 - The backend finds the calendars itself, keeps a copy and synchronizes every 15 minutes or when the user asks. The browser never talks to the other server.
-- The calendars appear next to the own ones with their name and color; each one can be hidden, renamed and recolored here without changing the other server.
+- The calendars appear in the personal calendar next to the own ones with their name and color, never in team calendars; each one can be hidden, renamed and recolored here without changing the other server.
 - Events can be edited, moved, repeated, detached and deleted like own events, including undo. Every change goes to the other server at once with `If-Match`; when the event changed there in the meantime, the user sees `eventChanged` and the dialog offers to reload.
 - When the component writes an event, it changes only what it knows (title, place, description, times, repetition, exceptions, attendees and their answers, links, reminders, color) and keeps everything else of the original, for example the organizer, categories, attachments or properties of other programs.
 - Calendars the other server marks read-only open in a view-only dialog.

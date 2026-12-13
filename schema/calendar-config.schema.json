@@ -276,7 +276,7 @@
         "resources": {
           "type": "boolean",
           "default": true,
-          "description": "Bookable resources such as rooms, vehicles or devices, defined by team managers and by the host: booking in the event dialog with conflict check and optional confirmation, the resources view, resources on booking pages and in finding a common time. Remote mode only, needs the endpoints tagged Resources."
+          "description": "Bookable resources such as rooms, vehicles or devices, defined by team managers and by the host: booking in the event dialog with conflict check and optional confirmation, a view of when a resource is booked, resources on booking pages and in finding a common time. Remote mode only, needs the endpoints tagged Resources."
         }
       }
     },
@@ -290,8 +290,7 @@
           "month",
           "year",
           "agenda",
-          "tasks",
-          "resources"
+          "tasks"
         ]
       },
       "minItems": 1,
