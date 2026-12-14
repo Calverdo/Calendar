@@ -3,7 +3,7 @@
 Where the data comes from is decided by a `CalendarDataSource`. Without the `dataSource` option the calendar picks a built-in one from `storageMode`, `apiBaseUrl`, `tenant` and the `auth` feature.
 
 ```tsx
-import { Calendar, localDataSource, restDataSource, tenantDataSource } from '@rokoyfa/calendar'
+import { Calendar, localDataSource, restDataSource, tenantDataSource } from '@calverdo/calendar'
 
 <Calendar dataSource={localDataSource()} />
 <Calendar dataSource={restDataSource({ baseUrl: 'https://api.example.com' })} />
@@ -40,7 +40,7 @@ Note that `restDataSource` defaults to `auth: true`, while the `auth` feature of
 For any other data source, implement the interfaces yourself. All types are exported.
 
 ```ts
-import type { CalendarDataSource } from '@rokoyfa/calendar'
+import type { CalendarDataSource } from '@calverdo/calendar'
 
 const myDataSource: CalendarDataSource = {
   createAuthRepository: ({ getLanguage }) => myAuth,

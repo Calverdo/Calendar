@@ -7,7 +7,7 @@ There are two ways to embed the calendar. Both render the same component and tak
 One script, no build step. React is bundled.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@rokoyfa/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
 
 <calendar-widget style="height: 700px"></calendar-widget>
 ```
@@ -25,7 +25,7 @@ When hosting the script yourself, copy the whole `dist-lib/cdn` folder. Language
 To register the element under another name, or to control when it is registered, use the npm package:
 
 ```js
-import { defineCalendarElement, CalendarElement } from '@rokoyfa/calendar'
+import { defineCalendarElement, CalendarElement } from '@calverdo/calendar'
 
 defineCalendarElement('team-calendar')
 console.log(CalendarElement.version)
@@ -36,11 +36,11 @@ console.log(CalendarElement.version)
 Needs React 19.
 
 ```bash
-npm install @rokoyfa/calendar
+npm install @calverdo/calendar
 ```
 
 ```tsx
-import { Calendar } from '@rokoyfa/calendar'
+import { Calendar } from '@calverdo/calendar'
 
 <Calendar style={{ height: 700 }} />
 ```

@@ -1,4 +1,4 @@
-# @rokoyfa/calendar
+# @calverdo/calendar
 
 An embeddable calendar for React apps and any other website. It runs in three ways:
 
@@ -57,7 +57,7 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 **Any website**, React is bundled:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@rokoyfa/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
 
 <calendar-widget style="height: 700px"></calendar-widget>
 ```
@@ -65,11 +65,11 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 **React 19:**
 
 ```bash
-npm install @rokoyfa/calendar
+npm install @calverdo/calendar
 ```
 
 ```tsx
-import { Calendar } from '@rokoyfa/calendar'
+import { Calendar } from '@calverdo/calendar'
 
 <Calendar style={{ height: 700 }} />
 ```
@@ -135,22 +135,23 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 | Version | What changes |
 | --- | --- |
+| 3.4 | Resources (`resources`): resource types, resources, bookings on events and booking pages, confirmations, host resources. The package is now `@calverdo/calendar` |
 | 3.3 | Online meetings (`meetingLinks`): `meeting` on events, meeting permission for Google and Microsoft accounts |
 | 3.2 | Host events (`hostEvents`), sign-in with Google and Microsoft (`socialSignIn`). For your page: with `tenant` and without `apiBaseUrl` the calendar talks to `https://api.calverdo.com/v3`, own backends for several tenants set `apiBaseUrl`. For own auth adapters: `startTwoFactorSetup` and `renewRecoveryCodes` take `{ password? }` |
 | 3.1 | Away (`absence`), Google and Outlook calendar accounts, a second time zone in the preferences |
 
 **From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
 
-**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@rokoyfa/calendar@3.3.1`, and with npm use `npm install @rokoyfa/calendar@3.3.1`.
+**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.4.0`, and with npm use `npm install @calverdo/calendar@3.4.0`.
 
 ## Documentation
 
 | | |
 | --- | --- |
 | [Developer Guide](DEVELOPER_GUIDE.md) | One chapter per topic in [`docs/guide/`](docs/guide/01-embedding.md): embedding, all options and features, the configuration file, languages, sign-in and tenants, data adapters, exported types, what your backend has to provide, and one chapter per larger feature |
-| [`api/openapi.yaml`](api/openapi.yaml) | The REST contract for your own backend (OpenAPI 3.1), also shipped as `@rokoyfa/calendar/openapi.yaml` |
+| [`api/openapi.yaml`](api/openapi.yaml) | The REST contract for your own backend (OpenAPI 3.1), also shipped as `@calverdo/calendar/openapi.yaml` |
 | [`api/caldav.md`](api/caldav.md) | What a backend's CalDAV server has to support, for the `caldav` feature |
-| [`schema/calendar-config.schema.json`](schema/calendar-config.schema.json) | JSON Schema for configuration files, also shipped as `@rokoyfa/calendar/config.schema.json` |
+| [`schema/calendar-config.schema.json`](schema/calendar-config.schema.json) | JSON Schema for configuration files, also shipped as `@calverdo/calendar/config.schema.json` |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Working on the calendar itself, chapters in [`docs/development/`](docs/development/01-quick-start.md): building, the test backend, the tests and internals (in German) |
 

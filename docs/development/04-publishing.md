@@ -1,17 +1,17 @@
 # Veröffentlichen
 
-Das Paket heißt **`@rokoyfa/calendar`** und erscheint öffentlich auf npm unter MIT-Lizenz. Über npm ist die Script-Datei automatisch auch per CDN erreichbar.
+Das Paket heißt **`@calverdo/calendar`** und erscheint öffentlich auf npm unter MIT-Lizenz. Über npm ist die Script-Datei automatisch auch per CDN erreichbar.
 
-**Einmalig:** ein npm-Konto mit dem Namen `rokoyfa` anlegen (oder eine Organisation `rokoyfa`, dann darf der Scope mehreren gehören) und auf dem Rechner `npm login` ausführen.
+**Einmalig:** Mitglied der npm-Organisation `calverdo` sein (sie gehört dem Konto `rokoyfa`) und auf dem Rechner `npm login` ausführen. Bis 3.3.1 hieß das Paket `@rokoyfa/calendar`; es ist mit dem Hinweis auf den neuen Namen als veraltet markiert.
 
 **Vor dem Veröffentlichen lokal testen:**
 
 ```bash
 npm run build:lib
-npm pack                       # erzeugt rokoyfa-calendar-3.0.0.tgz
+npm pack                       # erzeugt calverdo-calendar-3.4.0.tgz
 ```
 
-- In einem anderen Projekt: `npm install ../Calendar/rokoyfa-calendar-3.0.0.tgz`, dann `import { Calendar } from '@rokoyfa/calendar'`.
+- In einem anderen Projekt: `npm install ../Calendar/calverdo-calendar-3.4.0.tgz`, dann `import { Calendar } from '@calverdo/calendar'`.
 - Ohne npm: `demo/local.html` über einen beliebigen statischen Server öffnen (z. B. `npx serve .` im Projektordner), sie lädt `dist-lib/cdn/calendar-widget.js`.
 
 **Veröffentlichen:**
@@ -24,9 +24,9 @@ npm pack                       # erzeugt rokoyfa-calendar-3.0.0.tgz
 
 | Weg | Adresse |
 | --- | --- |
-| npm | `npm install @rokoyfa/calendar` |
-| jsDelivr | `https://cdn.jsdelivr.net/npm/@rokoyfa/calendar@3/dist-lib/cdn/calendar-widget.js` |
-| unpkg | `https://unpkg.com/@rokoyfa/calendar@3/dist-lib/cdn/calendar-widget.js` |
+| npm | `npm install @calverdo/calendar` |
+| jsDelivr | `https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js` |
+| unpkg | `https://unpkg.com/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js` |
 
 `demo/cdn.html` bindet die veröffentlichte Version über jsDelivr ein und zeigt alle Einbindungsarten (lokal, mit Backend, Ereignisse, Theme). `@3` holt immer die neueste `3.x`, für feste Stände die volle Version angeben (z. B. `@3.0.0`).
 
@@ -44,4 +44,4 @@ Die Pakete in `packages/` (z. B. `@calverdo/config`) sind npm-Workspaces. Im Cal
 2. `npm publish --workspace @calverdo/config` im Hauptordner.
 3. Commit taggen, z. B. `git tag config-v0.1.0 && git push --tags`.
 
-Das Widget-Paket `@rokoyfa/calendar` enthält `packages/` nicht.
+Das Widget-Paket `@calverdo/calendar` enthält `packages/` nicht.

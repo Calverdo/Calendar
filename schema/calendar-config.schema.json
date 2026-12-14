@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://unpkg.com/@rokoyfa/calendar/schema/calendar-config.schema.json",
-  "title": "@rokoyfa/calendar configuration",
+  "$id": "https://unpkg.com/@calverdo/calendar/schema/calendar-config.schema.json",
+  "title": "@calverdo/calendar configuration",
   "type": "object",
   "additionalProperties": false,
   "properties": {

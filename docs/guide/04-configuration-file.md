@@ -63,14 +63,14 @@ All options from [Options](02-options.md) under their prop names, except those t
 
 ## Editor support
 
-A JSON Schema ships with the package as `@rokoyfa/calendar/config.schema.json`. With it, editors complete field names and flag wrong values.
+A JSON Schema ships with the package as `@calverdo/calendar/config.schema.json`. With it, editors complete field names and flag wrong values.
 
 ```json
-{ "$schema": "https://unpkg.com/@rokoyfa/calendar/schema/calendar-config.schema.json" }
+{ "$schema": "https://unpkg.com/@calverdo/calendar/schema/calendar-config.schema.json" }
 ```
 
 ```yaml
-# yaml-language-server: $schema=https://unpkg.com/@rokoyfa/calendar/schema/calendar-config.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@calverdo/calendar/schema/calendar-config.schema.json
 ```
 
 ## Checking a configuration yourself
@@ -78,7 +78,7 @@ A JSON Schema ships with the package as `@rokoyfa/calendar/config.schema.json`. 
 `parseCalendarOptions` is the function the calendar uses. It returns the valid options and a list of problems, useful in a build step or an admin page:
 
 ```ts
-import { parseCalendarOptions } from '@rokoyfa/calendar'
+import { parseCalendarOptions } from '@calverdo/calendar'
 
 const { options, issues } = parseCalendarOptions(JSON.parse(text))
 if (issues.length > 0) console.warn(issues)

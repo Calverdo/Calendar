@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://unpkg.com/@rokoyfa/calendar/schema/calendar-config.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@calverdo/calendar/schema/calendar-config.schema.json
 #
-# Example configuration for @rokoyfa/calendar.
+# Example configuration for @calverdo/calendar.
 #
 #   <calendar-widget config="/calendar.config.yaml"></calendar-widget>
 #   <Calendar config="/calendar.config.yaml" />

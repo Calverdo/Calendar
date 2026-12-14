@@ -1,6 +1,6 @@
 # Kalender – Entwicklung
 
-Einbettbarer Kalender (`@rokoyfa/calendar`), gebaut mit React, TypeScript und Vite. Diese Datei beschreibt Aufbau, Konfiguration und Verhalten im Detail. Die öffentliche Dokumentation für Nutzer des Pakets steht auf Englisch in der [README.md](README.md) (Überblick) und im [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) (Einbindung, Konfiguration, Typen, Backend), Änderungen je Version im [CHANGELOG.md](CHANGELOG.md).
+Einbettbarer Kalender (`@calverdo/calendar`), gebaut mit React, TypeScript und Vite. Diese Datei beschreibt Aufbau, Konfiguration und Verhalten im Detail. Die öffentliche Dokumentation für Nutzer des Pakets steht auf Englisch in der [README.md](README.md) (Überblick) und im [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) (Einbindung, Konfiguration, Typen, Backend), Änderungen je Version im [CHANGELOG.md](CHANGELOG.md).
 
 - **Ohne Anmeldung:** Termine werden im Browser gespeichert (localStorage).
 - **Mit Anmeldung:** Termine, Einstellungen und Farben liegen auf einem Server, der [`api/openapi.yaml`](api/openapi.yaml) umsetzt.

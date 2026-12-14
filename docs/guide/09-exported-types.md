@@ -1,6 +1,6 @@
 # 9. Exported types
 
-Everything below is exported from `@rokoyfa/calendar`.
+Everything below is exported from `@calverdo/calendar`.
 
 ## Component and configuration
 

@@ -1,6 +1,6 @@
 # Developer Guide
 
-Everything you need to put `@rokoyfa/calendar` on your page: embedding, all options, the configuration file, the types the package exports, and what a backend has to provide. For a first look see the [README](README.md).
+Everything you need to put `@calverdo/calendar` on your page: embedding, all options, the configuration file, the types the package exports, and what a backend has to provide. For a first look see the [README](README.md).
 
 **Contents**
 

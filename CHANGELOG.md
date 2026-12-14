@@ -1,12 +1,14 @@
 # Changelog
 
-All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
+All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
-## Unreleased
+## 3.4.0 – 2026-12-14
 
 ### Upgrading from 3.3
 
+- **The package is now `@calverdo/calendar`.** Install it with `npm install @calverdo/calendar`, import from `@calverdo/calendar` and load the script from `https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js`. Nothing else changes. `@rokoyfa/calendar` stays installable up to 3.3.1 but gets no further versions.
 - The new feature `resources` is on by default and needs `GET /resources`, `POST /resources/occupancy`, `GET /resource-requests`, `POST /resource-requests/decide`, the team routes `/teams/{teamId}/resource-types` and `/teams/{teamId}/resources`, `resources` in `POST /events` and `PUT /events/:id` and in the returned events, `resourceIds` in the booking page settings, the notification kinds `resourceRequested`, `resourceConfirmed` and `resourceDeclined` and the error codes `resourceNotFound`, `resourceTypeNotFound`, `resourceTypeInUse`, `resourceConflict`, `resourceUnavailable`, `resourceApprovalOnBookingPage`, `resourceRequestNotFound`, `resourceTeamMismatch`, `tooManyResourceTypes` and `tooManyResources`, `bookableTeamIds` and `bookablePersonally` on every resource for the calendars it can be booked in, and `personalBooking` on host resources. A backend without the endpoints shows no field, no menu entry and no settings tab. The host API (`/host/resource-types`, `/host/resources`, `/host/resource-requests`) is only needed for resources of the host.
+- The REST contract is version 3.4.
 - `CalendarEvent` and `EventInput` gain an optional `resources`, `BookingPageSettings` a `resourceIds`, `DataRepositories` an optional `resources` repository (filled by `restDataSource`).
 
 ### Added

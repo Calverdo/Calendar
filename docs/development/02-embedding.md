@@ -7,7 +7,7 @@ Der Kalender ist eine einbettbare Komponente. Diese Website ist selbst nur ein G
 **React-Projekte (npm-Paket):**
 
 ```tsx
-import { Calendar } from '@rokoyfa/calendar'
+import { Calendar } from '@calverdo/calendar'
 
 <Calendar storageMode="remote" apiBaseUrl="https://api.example.com" features={{ auth: true }} style={{ height: 700 }} />
 ```
@@ -15,7 +15,7 @@ import { Calendar } from '@rokoyfa/calendar'
 **Alle anderen Seiten (Script-Tag):**
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@rokoyfa/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
 <calendar-widget storage-mode="remote" api-base-url="https://api.example.com" auth style="height: 700px"></calendar-widget>
 ```
 

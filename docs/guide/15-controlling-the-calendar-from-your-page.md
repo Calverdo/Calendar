@@ -12,7 +12,7 @@ calendar.addEventListener('view-change', (e) => console.log(e.detail))
 
 ```tsx
 import { useRef } from 'react'
-import { Calendar, type CalendarHandle } from '@rokoyfa/calendar'
+import { Calendar, type CalendarHandle } from '@calverdo/calendar'
 
 function Page() {
   const calendar = useRef<CalendarHandle>(null)

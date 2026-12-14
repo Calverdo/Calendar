@@ -1,6 +1,6 @@
 # 10. Backend
 
-The full contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1, also shipped as `@rokoyfa/calendar/openapi.yaml`). The essentials:
+The full contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1, also shipped as `@calverdo/calendar/openapi.yaml`). The essentials:
 
 **Only what you turned on.** Your own backend needs the core endpoints and the endpoints of the features you switch on in your options or configuration file, nothing else. Every operation in the OpenAPI file carries `x-feature` with the feature it belongs to; the table in [Features](03-features.md) lists the same per feature.
 
