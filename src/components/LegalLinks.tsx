@@ -39,6 +39,11 @@ export function LegalLinks({ variant = 'page' }: { variant?: 'page' | 'menu' }) 
           <LinkPair links={provider} />
         </span>
       )}
+      {provider?.aboutUrl && (
+        <span className="legalGroup">
+          <ExternalLink href={provider.aboutUrl}>{m.legal.about(provider.name)}</ExternalLink>
+        </span>
+      )}
     </nav>
   )
 }

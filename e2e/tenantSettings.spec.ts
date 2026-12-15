@@ -26,6 +26,10 @@ test('shows the links of the tenant and of the operator in tenant mode', async (
     const nav = legalNav(page)
     await expect(nav.getByRole('link', { name: 'Impressum' }).first()).toHaveAttribute('href', HOST_LEGAL.imprintUrl)
     await expect(providerGroup(page)).toContainText('Calverdo')
+    await expect(nav.getByRole('link', { name: 'Über Calverdo' })).toHaveAttribute(
+      'href',
+      'https://calverdo.example/about',
+    )
     await expect(page.getByText('Fake')).toHaveCount(0)
   })
 })
@@ -60,7 +64,11 @@ test('shows the links only once when the tenant uses the pages of the operator',
         'href',
         'https://calverdo.example/imprint',
       )
-      await expect(nav.getByRole('link')).toHaveCount(2)
+      await expect(nav.getByRole('link')).toHaveCount(3)
+      await expect(nav.getByRole('link', { name: 'Über Calverdo' })).toHaveAttribute(
+        'href',
+        'https://calverdo.example/about',
+      )
       await expect(nav.getByRole('group')).toHaveCount(0)
     },
   )

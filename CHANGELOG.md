@@ -2,6 +2,16 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.5.0 – 2026-12-15
+
+### Upgrading from 3.4
+
+- The REST contract is version 3.5. `GET /provider` may return an optional `aboutUrl`; nothing else changes, a backend without it works as before.
+
+### Added
+
+- **About the operator.** `GET /provider` may return an `aboutUrl`. The calendar then links it as "About {name}" below the legal links, in the menu and on the sign-in pages, also on the pages of hosts.
+
 ## 3.4.0 – 2026-12-14
 
 ### Upgrading from 3.3

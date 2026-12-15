@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { isRecord } from '../utils/parse.ts'
 import { isLegalUrl, type LegalLinks } from './options.ts'
 
-export type ServiceProvider = LegalLinks & { name: string }
+export type ServiceProvider = LegalLinks & { name: string; aboutUrl?: string }
+
+const PROVIDER_LINK_NAMES = ['imprintUrl', 'privacyUrl', 'aboutUrl'] as const
 
 const PREFIX = '[calendar]'
 const MAX_PROVIDER_NAME = 100
@@ -14,7 +16,7 @@ export const toProvider = (value: unknown, issues: string[]): ServiceProvider | 
     return null
   }
   const provider: ServiceProvider = { name }
-  for (const key of ['imprintUrl', 'privacyUrl'] as const) {
+  for (const key of PROVIDER_LINK_NAMES) {
     const url = value[key]
     if (isLegalUrl(url)) provider[key] = url.trim()
     else if (url !== undefined) issues.push(`The service provider link "${key}" is not an https address.`)
@@ -31,12 +33,12 @@ export const withoutSharedLinks = (provider: ServiceProvider, own: LegalLinks): 
   const ownUrls = new Set(
     [own.imprintUrl, own.privacyUrl].filter((url): url is string => isLegalUrl(url)).map(normalizeUrl),
   )
-  const rest: ServiceProvider = { name: provider.name }
+  const rest: ServiceProvider = { name: provider.name, ...(provider.aboutUrl ? { aboutUrl: provider.aboutUrl } : {}) }
   for (const key of ['imprintUrl', 'privacyUrl'] as const) {
     const url = provider[key]
     if (url && !ownUrls.has(normalizeUrl(url))) rest[key] = url
   }
-  return rest.imprintUrl || rest.privacyUrl ? rest : null
+  return rest.imprintUrl || rest.privacyUrl || rest.aboutUrl ? rest : null
 }
 
 export const serviceProviderUrl = (apiBaseUrl: string) => `${apiBaseUrl.replace(/\/+$/, '')}/provider`

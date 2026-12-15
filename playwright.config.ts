@@ -62,6 +62,7 @@ export default defineConfig({
         PROVIDER_NAME: 'Calverdo',
         PROVIDER_IMPRINT_URL: 'https://calverdo.example/imprint',
         PROVIDER_PRIVACY_URL: 'https://calverdo.example/privacy',
+        PROVIDER_ABOUT_URL: 'https://calverdo.example/about',
         TZ: 'UTC',
       },
     },

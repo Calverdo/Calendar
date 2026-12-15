@@ -12,6 +12,13 @@ describe('toProvider', () => {
     expect(issues).toHaveLength(1)
   })
 
+  it('keeps the about page of the provider', () => {
+    expect(toProvider({ name: 'Calverdo', aboutUrl: 'https://calverdo.example/about' }, [])).toEqual({
+      name: 'Calverdo',
+      aboutUrl: 'https://calverdo.example/about',
+    })
+  })
+
   it('ignores a provider without a name', () => {
     expect(toProvider({ imprintUrl: 'https://calverdo.example/imprint' }, [])).toBeNull()
     expect(toProvider({ name: 'x'.repeat(101) }, [])).toBeNull()
@@ -49,6 +56,14 @@ describe('withoutSharedLinks', () => {
     imprintUrl: 'https://calverdo.example/impressum',
     privacyUrl: 'https://calverdo.example/datenschutz',
   }
+
+  it('keeps the about page when the host uses the same legal pages', () => {
+    const own = { imprintUrl: calverdo.imprintUrl, privacyUrl: calverdo.privacyUrl }
+    expect(withoutSharedLinks({ ...calverdo, aboutUrl: 'https://calverdo.example/about' }, own)).toEqual({
+      name: 'Calverdo',
+      aboutUrl: 'https://calverdo.example/about',
+    })
+  })
 
   it('hides the provider when the host uses the same pages', () => {
     const own = {

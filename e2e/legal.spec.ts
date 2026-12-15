@@ -25,7 +25,9 @@ test('ignores legal links that are not https addresses', async ({ page }) => {
   await page.goto(harness({ imprint: 'javascript:alert(1)', privacy: 'http://host.example/datenschutz' }))
   await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
   await expect(providerGroup(page)).toBeVisible()
-  await expect(legalNav(page).getByRole('link')).toHaveCount(2)
+  await expect(providerGroup(page).getByRole('link')).toHaveCount(2)
+  await expect(legalNav(page).locator('a[href*="host.example"]')).toHaveCount(0)
+  await expect(legalNav(page).getByRole('link', { name: 'Über Calverdo' })).toBeVisible()
 })
 
 test('asks no backend for an operator in local mode', async ({ page }) => {
