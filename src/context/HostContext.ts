@@ -10,7 +10,7 @@ export type HostLinks = { routing: 'memory' | 'browser'; basename?: string; link
 export type HostLegal = {
   imprintUrl?: string
   privacyUrl?: string
-  provider?: { name: string; imprintUrl?: string; privacyUrl?: string; aboutUrl?: string }
+  provider?: { name: string; imprintUrl?: string; privacyUrl?: string; aboutUrl?: string; logo?: string }
 }
 
 export type HostOptions = {

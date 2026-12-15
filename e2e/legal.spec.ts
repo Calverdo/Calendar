@@ -27,7 +27,9 @@ test('ignores legal links that are not https addresses', async ({ page }) => {
   await expect(providerGroup(page)).toBeVisible()
   await expect(providerGroup(page).getByRole('link')).toHaveCount(2)
   await expect(legalNav(page).locator('a[href*="host.example"]')).toHaveCount(0)
-  await expect(legalNav(page).getByRole('link', { name: 'Über Calverdo' })).toBeVisible()
+  const credit = legalNav(page).getByRole('link', { name: 'Bereitgestellt von Calverdo' })
+  await expect(credit).toHaveAttribute('href', 'https://calverdo.example/about')
+  await expect(credit.locator('img')).toHaveAttribute('src', /^data:image\/svg\+xml;base64,/)
 })
 
 test('asks no backend for an operator in local mode', async ({ page }) => {

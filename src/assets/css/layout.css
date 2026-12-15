@@ -288,6 +288,24 @@
   color: var(--color-text);
 }
 
+.providerCredit {
+  text-decoration: none;
+}
+
+.providerCredit strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.providerCreditLogo {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: var(--space-1);
+  border-radius: 4px;
+  vertical-align: -3px;
+}
+
 .legalLinks--menu {
   flex-direction: column;
   align-items: flex-start;

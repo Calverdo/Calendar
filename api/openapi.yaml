@@ -5826,7 +5826,12 @@ components:
           type: string
           format: uri
           maxLength: 500
-          description: Optional. A page about the operator's service; the component links it as "About {name}" next to the legal links, also on the pages of hosts
+          description: Optional. A page about the operator's service; the component links the "Powered by {name}" note to it
+        logo:
+          type: string
+          maxLength: 32768
+          pattern: '^data:image/(svg\+xml|png|webp)[;,]'
+          description: Optional. The operator's logo as a data URL (SVG, PNG or WebP). The component shows it in the "Powered by {name}" note below the legal links, in the menu, on the sign-in pages and on public pages, also on the pages of hosts. A data URL needs no request and works with `img-src data:`
     Preferences:
       type: object
       required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy, dailyDigest, dailyDigestTime, detectedTimeZone]

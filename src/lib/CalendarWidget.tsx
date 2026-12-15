@@ -121,8 +121,7 @@ function ConfiguredCalendar({
     const links: LegalLinks = Object.fromEntries(
       LEGAL_LINK_NAMES.filter((name) => isLegalUrl(own?.[name])).map((name) => [name, own?.[name]]),
     )
-    const shown = service ? withoutSharedLinks(service, links) : null
-    const result = { ...links, ...(shown ? { provider: shown } : {}) }
+    const result = { ...links, ...(service ? { provider: withoutSharedLinks(service, links) } : {}) }
     return Object.keys(result).length > 0 ? result : undefined
   }, [legalKey])
   const host = useMemo<HostOptions>(

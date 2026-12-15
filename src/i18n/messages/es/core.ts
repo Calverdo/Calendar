@@ -225,7 +225,7 @@ export const legal: Messages['legal'] = {
   imprint: 'Aviso legal',
   privacy: 'Privacidad',
   provider: (name: string) => `Proveedor del servicio: ${name}`,
-  about: (name: string) => `Acerca de ${name}`,
+  poweredBy: 'Ofrecido por',
   notice: 'Aquí puedes ver cómo se tratan tus datos:',
   privacyPolicy: 'Política de privacidad',
   providerPrivacy: (name: string) => `Política de privacidad de ${name}`,

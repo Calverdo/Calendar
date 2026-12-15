@@ -4,5 +4,4 @@ type Links = { imprintUrl?: string; privacyUrl?: string }
 
 export const hasLinks = (links: Links | undefined) => Boolean(links?.imprintUrl || links?.privacyUrl)
 
-export const hasLegalLinks = (legal: HostLegal | undefined) =>
-  hasLinks(legal) || hasLinks(legal?.provider) || Boolean(legal?.provider?.aboutUrl)
+export const hasLegalLinks = (legal: HostLegal | undefined) => hasLinks(legal) || Boolean(legal?.provider)

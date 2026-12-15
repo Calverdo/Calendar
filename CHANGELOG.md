@@ -2,6 +2,12 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## Unreleased
+
+### Changed
+
+- **Powered by the operator.** When the backend names an operator (`GET /provider`), the calendar shows "Powered by {name}" with the operator's logo below the legal links: in the menu, on the sign-in and sign-up pages and on public pages such as booking pages and polls. It links to the operator's about page and replaces the link "About {name}" of 3.5.0. `GET /provider` may return the `logo` as a `data:` image; it also shows when the operator has no own legal links next to the host's. Nothing shows without an operator, so local mode and own backends are unchanged.
+
 ## 3.5.0 – 2026-12-15
 
 ### Upgrading from 3.4

@@ -12,6 +12,19 @@ describe('toProvider', () => {
     expect(issues).toHaveLength(1)
   })
 
+  it('keeps a small data: image as logo and ignores other logos', () => {
+    const logo = 'data:image/svg+xml;base64,PHN2Zy8+'
+    expect(toProvider({ name: 'Calverdo', logo }, [])).toEqual({ name: 'Calverdo', logo })
+    const issues: string[] = []
+    expect(toProvider({ name: 'Calverdo', logo: 'https://calverdo.example/logo.svg' }, issues)).toEqual({
+      name: 'Calverdo',
+    })
+    expect(toProvider({ name: 'Calverdo', logo: `data:image/png;base64,${'A'.repeat(40_000)}` }, [])).toEqual({
+      name: 'Calverdo',
+    })
+    expect(issues).toHaveLength(1)
+  })
+
   it('keeps the about page of the provider', () => {
     expect(toProvider({ name: 'Calverdo', aboutUrl: 'https://calverdo.example/about' }, [])).toEqual({
       name: 'Calverdo',
@@ -65,12 +78,12 @@ describe('withoutSharedLinks', () => {
     })
   })
 
-  it('hides the provider when the host uses the same pages', () => {
+  it('keeps only the name when the host uses the same pages', () => {
     const own = {
       imprintUrl: 'https://calverdo.example/impressum/',
       privacyUrl: 'https://CALVERDO.example/datenschutz',
     }
-    expect(withoutSharedLinks(calverdo, own)).toBeNull()
+    expect(withoutSharedLinks(calverdo, own)).toEqual({ name: 'Calverdo' })
   })
 
   it('keeps only the links the host does not show itself', () => {

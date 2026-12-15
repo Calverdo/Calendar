@@ -1,4 +1,4 @@
-import { useHost } from '../context/HostContext.ts'
+import { useHost, type HostLegal } from '../context/HostContext.ts'
 import { useI18n } from '../i18n/index.ts'
 import { classNames } from '../utils/classNames.ts'
 import { ExternalLink } from './ExternalLink.tsx'
@@ -13,6 +13,24 @@ function LinkPair({ links }: { links: Links }) {
       {links.imprintUrl && <ExternalLink href={links.imprintUrl}>{m.legal.imprint}</ExternalLink>}
       {links.privacyUrl && <ExternalLink href={links.privacyUrl}>{m.legal.privacy}</ExternalLink>}
     </>
+  )
+}
+
+function ProviderCredit({ provider }: { provider: NonNullable<HostLegal['provider']> }) {
+  const { m } = useI18n()
+  const content = (
+    <>
+      {m.legal.poweredBy}{' '}
+      {provider.logo && <img className="providerCreditLogo" src={provider.logo} alt="" width={16} height={16} />}
+      <strong>{provider.name}</strong>
+    </>
+  )
+  return provider.aboutUrl ? (
+    <ExternalLink href={provider.aboutUrl} className="providerCredit">
+      {content}
+    </ExternalLink>
+  ) : (
+    <span className="providerCredit">{content}</span>
   )
 }
 
@@ -39,11 +57,7 @@ export function LegalLinks({ variant = 'page' }: { variant?: 'page' | 'menu' }) 
           <LinkPair links={provider} />
         </span>
       )}
-      {provider?.aboutUrl && (
-        <span className="legalGroup">
-          <ExternalLink href={provider.aboutUrl}>{m.legal.about(provider.name)}</ExternalLink>
-        </span>
-      )}
+      {provider && <ProviderCredit provider={provider} />}
     </nav>
   )
 }

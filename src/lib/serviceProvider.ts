@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react'
 import { isRecord } from '../utils/parse.ts'
 import { isLegalUrl, type LegalLinks } from './options.ts'
 
-export type ServiceProvider = LegalLinks & { name: string; aboutUrl?: string }
+export type ServiceProvider = LegalLinks & { name: string; aboutUrl?: string; logo?: string }
 
 const PROVIDER_LINK_NAMES = ['imprintUrl', 'privacyUrl', 'aboutUrl'] as const
 
 const PREFIX = '[calendar]'
 const MAX_PROVIDER_NAME = 100
+const MAX_LOGO_LENGTH = 32_768
+const LOGO = /^data:image\/(?:svg\+xml|png|webp)[;,]/
+
+const isLogo = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= MAX_LOGO_LENGTH && LOGO.test(value)
 
 export const toProvider = (value: unknown, issues: string[]): ServiceProvider | null => {
   const name = isRecord(value) && typeof value.name === 'string' ? value.name.trim() : ''
@@ -21,6 +26,8 @@ export const toProvider = (value: unknown, issues: string[]): ServiceProvider | 
     if (isLegalUrl(url)) provider[key] = url.trim()
     else if (url !== undefined) issues.push(`The service provider link "${key}" is not an https address.`)
   }
+  if (isLogo(value.logo)) provider.logo = value.logo
+  else if (value.logo !== undefined) issues.push('The service provider logo is not a data: image of at most 32 KB.')
   return provider
 }
 
@@ -29,16 +36,16 @@ const normalizeUrl = (value: string) => {
   return `${url.origin}${url.pathname.replace(/\/+$/, '')}${url.search}${url.hash}`
 }
 
-export const withoutSharedLinks = (provider: ServiceProvider, own: LegalLinks): ServiceProvider | null => {
+export const withoutSharedLinks = (provider: ServiceProvider, own: LegalLinks): ServiceProvider => {
   const ownUrls = new Set(
     [own.imprintUrl, own.privacyUrl].filter((url): url is string => isLegalUrl(url)).map(normalizeUrl),
   )
-  const rest: ServiceProvider = { name: provider.name, ...(provider.aboutUrl ? { aboutUrl: provider.aboutUrl } : {}) }
+  const rest: ServiceProvider = { ...provider }
   for (const key of ['imprintUrl', 'privacyUrl'] as const) {
     const url = provider[key]
-    if (url && !ownUrls.has(normalizeUrl(url))) rest[key] = url
+    if (url && ownUrls.has(normalizeUrl(url))) delete rest[key]
   }
-  return rest.imprintUrl || rest.privacyUrl || rest.aboutUrl ? rest : null
+  return rest
 }
 
 export const serviceProviderUrl = (apiBaseUrl: string) => `${apiBaseUrl.replace(/\/+$/, '')}/provider`
