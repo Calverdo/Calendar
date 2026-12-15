@@ -9,6 +9,7 @@ const steps = [
   ['Typen', 'npm run typecheck'],
   ['ESLint', 'npx eslint .'],
   ['Modulgrenzen', 'node scripts/check-imports.mjs'],
+  ['API-Vertrag', 'node scripts/check-contract.mjs'],
   ['Unit-Tests', 'npm test'],
   ['Website-Build', 'npm run build'],
   ['Library-Build', 'npm run build:lib'],

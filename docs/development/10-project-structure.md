@@ -15,6 +15,7 @@ demo/cdn.html                  Testseite für die veröffentlichte Version über
 scripts/packageVersion.ts      Version aus package.json für den Build (VERSION)
 scripts/collect-types.mjs      Öffentliche Typdefinitionen für das npm-Paket einsammeln
 scripts/check-imports.mjs      Modulgrenzen prüfen (Teil von npm run lint, siehe „Schichten“)
+scripts/check-contract.mjs     Alle $ref in api/openapi.yaml auflösbar (Teil von npm run lint)
 vite.lib.config.ts             Library-Build (npm und Script-Datei)
 tsconfig.lib.json              Typdefinitionen der Bibliothek erzeugen
 packages/                      npm-Workspaces: eigene Pakete neben dem Widget, einzeln veröffentlicht, nicht im Widget-Paket

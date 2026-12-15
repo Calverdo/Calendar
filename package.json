@@ -67,8 +67,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . && node scripts/check-imports.mjs",
+    "lint": "eslint . && node scripts/check-imports.mjs && node scripts/check-contract.mjs",
     "lint:imports": "node scripts/check-imports.mjs",
+    "lint:contract": "node scripts/check-contract.mjs",
     "preview": "vite preview",
     "build:lib": "node -e \"require('fs').rmSync('dist-lib',{recursive:true,force:true})\" && vite build -c vite.lib.config.ts && vite build -c vite.lib.config.ts --mode element && tsc -p tsconfig.lib.json && node scripts/collect-types.mjs && node scripts/check-bundle-size.mjs && node scripts/check-lazy-styles.mjs",
     "check": "node scripts/check.mjs",

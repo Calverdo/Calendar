@@ -3643,7 +3643,7 @@ paths:
           description: Host events
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/Event' } }
+              schema: { type: array, items: { $ref: '#/components/schemas/CalendarEvent' } }
         '401': { $ref: '#/components/responses/Problem' }
   /host/events:
     get:

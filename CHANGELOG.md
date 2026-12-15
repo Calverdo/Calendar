@@ -8,6 +8,10 @@ All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/
 
 - **Powered by the operator.** When the backend names an operator (`GET /provider`), the calendar shows "Powered by {name}" with the operator's logo below the legal links: in the menu, on the sign-in and sign-up pages and on public pages such as booking pages and polls. It links to the operator's about page and replaces the link "About {name}" of 3.5.0. `GET /provider` may return the `logo` as a `data:` image; it also shows when the operator has no own legal links next to the host's. Nothing shows without an operator, so local mode and own backends are unchanged.
 
+### Fixed
+
+- **REST contract.** `GET /host-events` referenced a schema `Event` that does not exist; it returns `CalendarEvent` items. `npm run lint` now checks that every `$ref` in `api/openapi.yaml` resolves.
+
 ## 3.5.0 – 2026-12-15
 
 ### Upgrading from 3.4
