@@ -208,6 +208,7 @@ export const themes: Messages['themes'] = {
   system: 'Automatisch',
   light: 'Hell',
   dark: 'Dunkel',
+  black: 'Schwarz',
 }
 
 export const recurrence: Messages['recurrence'] = {

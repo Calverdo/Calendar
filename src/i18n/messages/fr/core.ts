@@ -202,7 +202,7 @@ export const validation: Messages['validation'] = {
 
 export const colors: Messages['colors'] = { blue: 'Bleu', red: 'Rouge', green: 'Vert', yellow: 'Jaune' }
 
-export const themes: Messages['themes'] = { system: 'Automatique', light: 'Clair', dark: 'Sombre' }
+export const themes: Messages['themes'] = { system: 'Automatique', light: 'Clair', dark: 'Sombre', black: 'Noir' }
 
 export const recurrence: Messages['recurrence'] = {
   frequency: {

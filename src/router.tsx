@@ -47,7 +47,9 @@ const PollPage = lazyPage(() => import('./pages/PollPage.tsx'), 'PollPage')
 
 const loaded = (page: ReactNode) => <Suspense fallback={<PageLoading />}>{page}</Suspense>
 
-const guestOnly = (page: ReactNode) => <AuthGate access="guest">{loaded(page)}</AuthGate>
+const authPage = (page: ReactNode) => <div className="authPage">{page}</div>
+
+const guestOnly = (page: ReactNode) => authPage(<AuthGate access="guest">{loaded(page)}</AuthGate>)
 
 const withAuth = (page: ReactNode) => <AuthGate access="any">{loaded(page)}</AuthGate>
 
@@ -65,8 +67,8 @@ const routes: RouteObject[] = [
   { path: ROUTES.login, element: guestOnly(<LoginPage />) },
   { path: ROUTES.register, element: guestOnly(<RegisterPage />) },
   { path: ROUTES.forgotPassword, element: guestOnly(<ForgotPasswordPage />) },
-  { path: ROUTES.resetPassword, element: withAuth(<ResetPasswordPage />) },
-  { path: ROUTES.verifyEmail, element: withAuth(<VerifyEmailPage />) },
+  { path: ROUTES.resetPassword, element: authPage(withAuth(<ResetPasswordPage />)) },
+  { path: ROUTES.verifyEmail, element: authPage(withAuth(<VerifyEmailPage />)) },
   { path: ROUTES.twoFactor, element: accountsOnly(<TwoFactorPage />) },
   { path: ROUTES.respond, element: withAuth(<RespondPage />) },
   { path: ROUTES.shared, element: loaded(<SharedCalendarPage />) },

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.5.0
+  version: 3.6.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -5699,7 +5699,7 @@ components:
             email: { $ref: '#/components/schemas/Email' }
     Theme:
       type: string
-      enum: [system, light, dark]
+      enum: [system, light, dark, black]
     CalendarView:
       type: string
       description: '`tasks` is accepted when the backend offers tasks.'
@@ -5792,7 +5792,7 @@ components:
         views: { type: array, items: { $ref: '#/components/schemas/CalendarView' } }
         initialView: { $ref: '#/components/schemas/CalendarView' }
         locale: { type: string, examples: ['de-DE'] }
-        theme: { type: string, enum: [light, dark] }
+        theme: { type: string, enum: [light, dark, black] }
         timeZone: { type: string }
         holidays: { type: string }
         mapUrl: { type: string }

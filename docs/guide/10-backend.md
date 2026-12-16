@@ -78,7 +78,7 @@ type CalendarSummary = {
 
 type User = { id: string; email: string; name: string; emailVerified: boolean }
 type Preferences = {
-  theme: 'system' | 'light' | 'dark'; defaultView: View; mobileDefaultView: View; locale: string
+  theme: 'system' | 'light' | 'dark' | 'black'; defaultView: View; mobileDefaultView: View; locale: string
   timeZone: string              // 'auto' or IANA zone
   holidays: string              // 'auto', 'off' or a region such as 'DE-NW'
 }

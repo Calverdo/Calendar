@@ -213,6 +213,7 @@ export const themes = {
   system: 'Automatic',
   light: 'Light',
   dark: 'Dark',
+  black: 'Black',
 }
 
 export const recurrence = {

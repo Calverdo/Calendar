@@ -2,6 +2,20 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.6.0 – 2026-12-16
+
+### Upgrading from 3.5
+
+- The REST contract is version 3.6. `theme` in the preferences may also be `black`. A backend that checks the value needs to accept it; with an older backend, choosing "Black" fails with a message and nothing else changes.
+
+### Added
+
+- **Black theme.** Next to light and dark there is a pure black theme for OLED screens, in the settings and as `theme="black"` / `theme: 'black'` for the host. Custom colours of the host still apply.
+
+### Changed
+
+- **Sign-in pages.** Sign-in, sign-up, password reset and email confirmation use an open layout without a card, with framed input fields and buttons with small rounded corners. The accent colour and the radius of the host still apply.
+
 ## 3.5.2 – 2026-12-15
 
 ### Fixed

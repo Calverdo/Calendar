@@ -28,7 +28,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | --- | --- | --- | --- |
 | `locale` | `locale` | browser | Language and region: `en-US`, `de-DE`, `fr-FR`, `pt-BR`, … See [Languages and texts](05-languages-and-texts.md) |
 | `messages` | property `messages` | – | Own texts or languages |
-| `theme` | `theme` | follows the device | `light` or `dark`. Applies while the user has chosen "system" in the settings |
+| `theme` | `theme` | follows the device | `light`, `dark` or `black` (pure black, for OLED screens). Applies while the user has chosen "system" in the settings |
 | `timeZone` | `time-zone` | browser | IANA zone the calendar is shown in, e.g. `Europe/Berlin`. New events start in it. A zone the user picks in the settings wins |
 | `holidays` | `holidays` | from `locale` | Region for public holidays: `DE`, `DE-NW`, `AT`, `US-CA`, or `off`. Users can override it in the settings |
 | `holidaySource` | `holiday-source` | `library` | `library` computes holidays in the browser, `backend` asks your backend (`GET /holidays`) and falls back to the library |

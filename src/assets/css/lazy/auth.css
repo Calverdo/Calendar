@@ -240,3 +240,95 @@
   flex: 1;
   border-top: 1px solid var(--color-grid);
 }
+
+.authPage {
+  display: contents;
+  --auth-radius: min(8px, var(--radius-md));
+}
+
+.authPage .page {
+  place-items: start center;
+  align-content: start;
+  padding: 3rem var(--space-4);
+}
+
+.authPage .pageCard.surface {
+  gap: 1.1rem;
+  width: min(25rem, 100%);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.authPage .pageTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.authPage .formSection {
+  gap: 1rem;
+}
+
+.authPage .field {
+  gap: 0.35rem;
+}
+
+.authPage .descriptor {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.authPage .input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-grid);
+  border-radius: var(--auth-radius);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.authPage .input:focus,
+.authPage .input:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.authPage .input[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+.authPage .inlineField {
+  position: relative;
+  display: block;
+}
+
+.authPage .inlineField .input {
+  padding-right: 6rem;
+}
+
+.authPage .fieldToggle {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  translate: 0 -50%;
+}
+
+.authPage .formLink {
+  margin-top: -0.4rem;
+}
+
+.authPage .button {
+  min-height: 2.75rem;
+  border-radius: var(--auth-radius);
+  font-weight: 500;
+}
+
+.authPage .pageFooter {
+  text-align: start;
+}

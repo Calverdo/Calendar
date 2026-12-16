@@ -6,7 +6,7 @@ import { HOLIDAYS_AUTO, isHolidaySetting } from './holidays.ts'
 import { isTimeZone } from '../utils/timeZone.ts'
 import { asRecord } from '../utils/parse.ts'
 
-export const THEMES = ['system', 'light', 'dark'] as const
+export const THEMES = ['system', 'light', 'dark', 'black'] as const
 
 export type Theme = (typeof THEMES)[number]
 

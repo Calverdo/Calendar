@@ -16,7 +16,7 @@ export const ROUTING_MODES = ['memory', 'browser'] as const
 
 export type CalendarRouting = (typeof ROUTING_MODES)[number]
 
-export const HOST_THEMES = ['light', 'dark'] as const
+export const HOST_THEMES = ['light', 'dark', 'black'] as const
 
 export type CalendarOptions = {
   tenant?: string

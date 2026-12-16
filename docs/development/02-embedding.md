@@ -32,7 +32,7 @@ import { Calendar } from '@calverdo/calendar'
 | `basename` | – | – | Pfad-Präfix bei `routing="browser"` |
 | `initialPath` | `initial-path` | `/` | Startansicht bei `memory`, z. B. `/settings` oder `/reset-password?token=…` |
 | `linkParam` | `link-param` | `calendarPath` | Name des URL-Parameters, aus dem das Widget bei `memory` seine Startansicht liest, z. B. `?calendarPath=/reset-password?token=…` aus E-Mail-Links. `false` schaltet das ab. |
-| `theme` | `theme` | – | `light` oder `dark` als Vorgabe des Gastgebers. Gilt, solange der Nutzer „Automatisch“ eingestellt hat. |
+| `theme` | `theme` | – | `light`, `dark` oder `black` (ganz schwarz) als Vorgabe des Gastgebers. Gilt, solange der Nutzer „Automatisch“ eingestellt hat. |
 | `initialView` | `initial-view` | Einstellung | Startansicht (`day`, `week`, `month`, `year`), hat Vorrang vor der Einstellung des Nutzers |
 | `onEventCreate`, `onEventUpdate`, `onEventDelete` | Ereignisse `event-create`, `event-update`, `event-delete` | – | Nach jeder gespeicherten Änderung, mit dem Termin bzw. `{ id }`. Serien-Änderungen können mehrere auslösen. |
 | `locale` | `locale` | Browser | Sprache und Region, z. B. `en-US`, `en-GB`, `de-DE`. Siehe [Sprache und Region](#sprache-und-region). |

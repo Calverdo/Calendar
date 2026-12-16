@@ -198,7 +198,7 @@ export const validation: Messages['validation'] = {
 
 export const colors: Messages['colors'] = { blue: 'Azul', red: 'Vermelho', green: 'Verde', yellow: 'Amarelo' }
 
-export const themes: Messages['themes'] = { system: 'Automático', light: 'Claro', dark: 'Escuro' }
+export const themes: Messages['themes'] = { system: 'Automático', light: 'Claro', dark: 'Escuro', black: 'Preto' }
 
 export const recurrence: Messages['recurrence'] = {
   frequency: { daily: 'Todos os dias', weekly: 'Toda semana', monthly: 'Todo mês', yearly: 'Todo ano' },

@@ -135,6 +135,7 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 | Version | What changes |
 | --- | --- |
+| 3.6 | The theme `black` (pure black) next to `light` and `dark`: backends accept `black` for `theme` in the preferences |
 | 3.5 | "About {name}" next to the legal links when `GET /provider` returns an `aboutUrl` |
 | 3.4 | Resources (`resources`): resource types, resources, bookings on events and booking pages, confirmations, host resources. The package is now `@calverdo/calendar` |
 | 3.3 | Online meetings (`meetingLinks`): `meeting` on events, meeting permission for Google and Microsoft accounts |
@@ -143,7 +144,7 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 **From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
 
-**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.5.0`, and with npm use `npm install @calverdo/calendar@3.5.0`.
+**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.6.0`, and with npm use `npm install @calverdo/calendar@3.6.0`.
 
 ## Documentation
 

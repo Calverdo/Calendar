@@ -64,6 +64,20 @@
   color-scheme: dark;
 }
 
+.calendarRoot[data-theme='black'] {
+  color-scheme: dark;
+  --color-bg: var(--calendar-bg, #000000);
+  --color-surface: var(--calendar-surface, #0d0d0e);
+  --color-surface-hover: #1c1c1e;
+  --color-grid: var(--calendar-border, #2c2c2e);
+  --color-muted: var(--calendar-muted, #98989d);
+  --color-text: var(--calendar-text, #f2f2f7);
+  --color-heading: var(--calendar-heading, #c7c7cc);
+  --color-on-accent: #000000;
+  --color-on-brand: var(--calendar-on-accent, #000000);
+  --shadow-color: rgba(255, 255, 255, 0.07);
+}
+
 .calendarRoot[data-compact] {
   --font-size-base: 14px;
   --font-size-md: 13px;

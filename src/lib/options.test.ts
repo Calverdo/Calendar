@@ -34,6 +34,10 @@ describe('parseCalendarOptions', () => {
     })
   })
 
+  it('accepts the black theme', () => {
+    expect(parseCalendarOptions({ theme: 'black' })).toEqual({ options: { theme: 'black' }, issues: [] })
+  })
+
   it('reports and drops invalid values', () => {
     const { options, issues } = parseCalendarOptions({
       storageMode: 'cloud',

@@ -343,7 +343,8 @@
     "theme": {
       "enum": [
         "light",
-        "dark"
+        "dark",
+        "black"
       ],
       "description": "Theme used while the user has chosen the system theme."
     },
