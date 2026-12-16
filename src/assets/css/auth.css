@@ -128,3 +128,51 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+.authPage {
+  display: contents;
+  --auth-radius: min(8px, var(--radius-md));
+}
+
+.authPage .page {
+  place-items: start center;
+  align-content: start;
+  padding: 3rem var(--space-4);
+}
+
+.authPage .formSection {
+  gap: 1rem;
+}
+
+.authPage .field {
+  gap: 0.35rem;
+}
+
+.authPage .input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-grid);
+  border-radius: var(--auth-radius);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.authPage .input:focus,
+.authPage .input:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.authPage .input[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+.authPage .button {
+  min-height: 2.75rem;
+  border-radius: var(--auth-radius);
+  font-weight: 500;
+}
