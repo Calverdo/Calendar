@@ -17,6 +17,8 @@ export const ROUTES = {
   poll: '/poll/:token',
 } as const
 
+export const ROUTE_PATTERNS: readonly string[] = Object.values(ROUTES)
+
 export const calendarSettingsPath = (calendarId: string) =>
   ROUTES.calendarSettings.replace(':calendarId', encodeURIComponent(calendarId))
 

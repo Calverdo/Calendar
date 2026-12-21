@@ -46,6 +46,7 @@ export default defineConfig({
         TENANT_CONFIG_FILE: join(dataDir, 'tenant-config.json'),
         CREDENTIAL_KEY_FILE: join(dataDir, 'credential.key'),
         ALLOW_PRIVATE_NETWORK_FETCH: 'true',
+        DEV_ROUTES: 'true',
         DEV_OAUTH: 'true',
         GOOGLE_CLIENT_ID: 'e2e-google',
         GOOGLE_CLIENT_SECRET: 'e2e-google-secret',

@@ -15,3 +15,4 @@ for (const entry of entries) {
 
 for (const name of ['index', 'CalendarWidget', 'element', 'config']) await rm(join(OUT, `${name}.d.ts`), { force: true })
 await writeFile(join(OUT, 'index.d.ts'), "export * from './types/lib/index.js'\n")
+await writeFile(join(OUT, 'routes.d.ts'), "export * from './types/lib/routes.js'\n")

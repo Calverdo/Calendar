@@ -9,5 +9,5 @@
     "outDir": "./dist-lib/npm/types",
     "rootDir": "./src"
   },
-  "include": ["src/lib/index.ts", "src/env.d.ts"]
+  "include": ["src/lib/index.ts", "src/lib/routes.ts", "src/env.d.ts"]
 }

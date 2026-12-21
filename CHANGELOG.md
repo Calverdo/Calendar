@@ -2,6 +2,12 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.7.0 – 2026-12-18
+
+### Added
+
+- **`ROUTE_PATTERNS`.** With `routing="browser"` the calendar has its own addresses (`/settings`, `/book/:token`, …). `import { ROUTE_PATTERNS } from '@calverdo/calendar/routes'` lists them as patterns, so a server can answer exactly these with the calendar page and everything else with a real 404 page instead of the calendar. The entry point has no browser code and also loads in Node, for example in a build script.
+
 ## 3.6.0 – 2026-12-16
 
 ### Upgrading from 3.5

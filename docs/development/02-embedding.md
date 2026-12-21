@@ -38,6 +38,8 @@ import { Calendar } from '@calverdo/calendar'
 | `locale` | `locale` | Browser | Sprache und Region, z. B. `en-US`, `en-GB`, `de-DE`. Siehe [Sprache und Region](#sprache-und-region). |
 | `className`, `style` | `class`, `style` | – | Größe und Platz auf der Gastgeberseite |
 
+Mit `routing="browser"` braucht der Server eine Fallback-Regel. `ROUTE_PATTERNS` (Export `@calverdo/calendar/routes`, ohne Browser-Code, aus `src/config/routes.ts`) listet alle Adressen des Kalenders; Site-Main liefert nur für diese die App aus und sonst seine 404-Seite.
+
 ## Daten-Adapter
 
 Woher die Daten kommen, entscheidet ein `CalendarDataSource`. Die Komponente ist immer dieselbe, nur der Adapter wechselt.

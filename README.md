@@ -144,11 +144,11 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 **From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
 
-**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.6.0`, and with npm use `npm install @calverdo/calendar@3.6.0`.
+**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.7.0`, and with npm use `npm install @calverdo/calendar@3.7.0`.
 
 ## Documentation
 
-| | |
+| Document | What it covers |
 | --- | --- |
 | [Developer Guide](DEVELOPER_GUIDE.md) | One chapter per topic in [`docs/guide/`](docs/guide/01-embedding.md): embedding, all options and features, the configuration file, languages, sign-in and tenants, data adapters, exported types, what your backend has to provide, and one chapter per larger feature |
 | [`api/openapi.yaml`](api/openapi.yaml) | The REST contract for your own backend (OpenAPI 3.1), also shipped as `@calverdo/calendar/openapi.yaml` |

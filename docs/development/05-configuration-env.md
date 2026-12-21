@@ -45,7 +45,7 @@ Zum Testen ohne echtes Backend gibt es im Nachbarordner `TestBE` ein Test-Backen
 
 Das Test-Backend liefert Platzhalter-Seiten unter `/api/dev/legal/host/imprint`, `/api/dev/legal/host/privacy`, `/api/dev/legal/provider/imprint` und `/api/dev/legal/provider/privacy`. So passt alles zusammen:
 
-1. `TestBE/.env`: `PROVIDER_NAME=Calverdo`, `PROVIDER_IMPRINT_URL=http://localhost:3000/api/dev/legal/provider/imprint`, `PROVIDER_PRIVACY_URL=http://localhost:3000/api/dev/legal/provider/privacy`
+1. `TestBE/.env`: `DEV_ROUTES=true`, `PROVIDER_NAME=Calverdo`, `PROVIDER_IMPRINT_URL=http://localhost:3000/api/dev/legal/provider/imprint`, `PROVIDER_PRIVACY_URL=http://localhost:3000/api/dev/legal/provider/privacy`
 2. `TestBE/tenant-config.json`: `{ "legal": { "imprintUrl": "http://localhost:3000/api/dev/legal/host/imprint", "privacyUrl": "http://localhost:3000/api/dev/legal/host/privacy" } }`
 3. `.env` der App: `VITE_TENANT=calverdo-dev`, dann Backend und `npm run dev` neu starten
 

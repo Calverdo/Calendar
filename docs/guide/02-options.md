@@ -46,6 +46,8 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | `initialPath` | `initial-path` | `/` | Page the widget opens on, e.g. `/settings` |
 | `linkParam` | `link-param` | `calendarPath` | Query parameter of your page that links from e-mails use to open a page of the widget, e.g. `?calendarPath=%2Freset-password%3Ftoken%3D…`. `false` turns it off |
 
+With `routing="browser"` your server has to answer the calendar's addresses with the page that renders it. `import { ROUTE_PATTERNS } from '@calverdo/calendar/routes'` lists them (also in Node) (`/`, `/settings`, `/book/:token`, …, `:name` stands for one path segment). Answer only these with the calendar and all other paths with a 404 page, so search engines and visitors see that a page does not exist.
+
 ## Configuration and callbacks
 
 | Prop | Attribute | Default | |

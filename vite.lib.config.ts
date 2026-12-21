@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: true,
       lib: isElementBundle
         ? { entry: 'src/lib/element-auto.ts', formats: ['es'], fileName: () => 'calendar-widget.js' }
-        : { entry: { index: 'src/lib/index.ts' }, formats: ['es'] },
+        : { entry: { index: 'src/lib/index.ts', routes: 'src/lib/routes.ts' }, formats: ['es'] },
       rollupOptions: {
         external: isElementBundle ? [] : NPM_EXTERNALS,
         output: { minify: isElementBundle },
