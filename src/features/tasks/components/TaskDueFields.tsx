@@ -4,7 +4,7 @@ import { useI18n } from '../../../i18n/index.ts'
 import { RecurrenceFields } from '../../events/index.ts'
 import type { TaskInput } from '../types/task.ts'
 import type { TaskErrors } from '../utils/taskForm.ts'
-import { Input } from '../../../components/Input.tsx'
+import { DateInput, TimeInput } from '../../../components/DateInput.tsx'
 
 type TaskDueFieldsProps = {
   values: TaskInput
@@ -18,18 +18,17 @@ export function TaskDueFields({ values, errors, onChange }: TaskDueFieldsProps) 
     <>
       <div className="formRow">
         <FormField label={text.dueDate} error={errors.dueDate}>
-          <Input
-            type="date"
+          <DateInput
             name="dueDate"
             value={values.dueDate ?? ''}
             aria-invalid={Boolean(errors.dueDate)}
-            onChange={(event) =>
+            onValueChange={(next) =>
               onChange(
-                event.target.value
+                next
                   ? {
-                      dueDate: event.target.value,
+                      dueDate: next,
                       recurrence: values.dueDate
-                        ? adaptRecurrenceToStart(values.recurrence, values.dueDate, event.target.value)
+                        ? adaptRecurrenceToStart(values.recurrence, values.dueDate, next)
                         : values.recurrence,
                     }
                   : { dueDate: null, dueTime: null, recurrence: null },
@@ -39,12 +38,11 @@ export function TaskDueFields({ values, errors, onChange }: TaskDueFieldsProps) 
         </FormField>
         {values.dueDate && (
           <FormField label={text.dueTime} error={errors.dueTime}>
-            <Input
-              type="time"
+            <TimeInput
               name="dueTime"
               value={values.dueTime ?? ''}
               aria-invalid={Boolean(errors.dueTime)}
-              onChange={(event) => onChange({ dueTime: event.target.value || null })}
+              onValueChange={(next) => onChange({ dueTime: next || null })}
             />
           </FormField>
         )}

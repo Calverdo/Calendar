@@ -1,16 +1,17 @@
 import { AppError } from '../../../utils/appError.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
 import { LocalStorageList } from '../../../utils/localStorageList.ts'
 import { removeById, replaceById } from '../../../utils/list.ts'
 import type { Template, TemplateInput, TemplateRepository } from '../types/template.ts'
 import { isTemplateNameTaken, MAX_TEMPLATES, normalizeTemplateName, parseTemplate } from '../utils/template.ts'
 
-const DEFAULT_STORAGE_KEY = 'calendar.templates.v1'
+const STORAGE_KEY = 'calendar.templates.v1'
 
 export class LocalTemplateRepository implements TemplateRepository {
   readonly #templates: LocalStorageList<Template>
 
-  constructor(storageKey = DEFAULT_STORAGE_KEY) {
-    this.#templates = new LocalStorageList(storageKey, parseTemplate, 'saveTemplatesFailed')
+  constructor(storageName?: string) {
+    this.#templates = new LocalStorageList(scopedKey(STORAGE_KEY, storageName), parseTemplate, 'saveTemplatesFailed')
   }
 
   async list() {

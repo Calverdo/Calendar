@@ -1,7 +1,7 @@
 import { useI18n } from '../../../i18n/index.ts'
 import { toISODate } from '../../../utils/date.ts'
 import { getEventColorAttributes, type EventColor } from '../../../domain/event.ts'
-import { MiniMonth } from '../../calendar/index.ts'
+import { MiniMonth } from '../../../components/MiniMonth.tsx'
 
 export function CalendarPreview({ color }: { color: EventColor }) {
   const { format } = useI18n()

@@ -8,6 +8,7 @@ export const storage: Messages['storage'] = {
     events: (count) => (count === 1 ? 'één afspraak' : `${count} afspraken`),
     tasks: (count) => (count === 1 ? 'één taak' : `${count} taken`),
     templates: (count) => (count === 1 ? 'één sjabloon' : `${count} sjablonen`),
+    settings: 'je instellingen',
   },
   importing: 'Overnemen …',
   importConfirm: 'Naar mijn account verplaatsen',

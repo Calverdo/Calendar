@@ -24,6 +24,12 @@ const ignoreVersions = (repository: EventRepository): EventRepository => ({
   create: (calendarId, input) => repository.create(calendarId, input),
   update: (id, input) => repository.update(id, input),
   remove: (id) => repository.remove(id),
+  batch:
+    repository.batch &&
+    ((operations) =>
+      repository.batch!(
+        operations.map((operation) => ('version' in operation ? { ...operation, version: undefined } : operation)),
+      )),
   move: repository.move && ((id, calendarId) => repository.move!(id, calendarId)),
   restore: repository.restore && ((id) => repository.restore!(id)),
 })

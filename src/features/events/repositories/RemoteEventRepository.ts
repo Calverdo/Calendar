@@ -1,6 +1,6 @@
 import { encodePathSegment, type ApiClient, type QueryParams } from '../../../utils/api.ts'
 import { parseCalendarEvent, type AttendeeStatus, type EventInput } from '../../../domain/event.ts'
-import type { EventQuery, EventRepository, EventSearchQuery } from '../../storage/index.ts'
+import type { EventOperation, EventQuery, EventRepository, EventSearchQuery } from '../../storage/index.ts'
 import { parseTrashedEvents } from '../utils/trash.ts'
 import { parseEventChange, type EventChange } from '../../../domain/eventChange.ts'
 import type { LiveSocket } from '../../../utils/liveSocket.ts'
@@ -8,13 +8,21 @@ import { parseList, requireValue } from '../../../utils/parse.ts'
 
 const EVENTS_PATH = '/events'
 
+const isKnownVersion = (version: number | undefined): version is number => version !== undefined && version >= 1
+
 const ifMatch = (version: number | undefined): HeadersInit | undefined =>
-  version === undefined || version < 1 ? undefined : { 'If-Match': `"${version}"` }
+  isKnownVersion(version) ? { 'If-Match': `"${version}"` } : undefined
 
 const toBody = ({ meeting, resources, ...input }: EventInput) => ({
   ...input,
   ...(meeting === undefined ? {} : { meeting: meeting && { accountId: meeting.accountId } }),
   ...(resources === undefined ? {} : { resources: resources.map(({ resourceId }) => ({ resourceId })) }),
+})
+
+const toOperationBody = (operation: EventOperation) => ({
+  ...operation,
+  ...('version' in operation ? { version: isKnownVersion(operation.version) ? operation.version : undefined } : {}),
+  ...('event' in operation ? { event: toBody(operation.event) } : {}),
 })
 
 const parseEvents = (values: unknown) => parseList(values, parseCalendarEvent)
@@ -55,6 +63,13 @@ export class RemoteEventRepository implements EventRepository {
 
   async update(id: string, input: EventInput, version?: number) {
     return parseEvent(await this.#api.put<unknown>(this.#eventPath(id), toBody(input), { headers: ifMatch(version) }))
+  }
+
+  async batch(operations: readonly EventOperation[]) {
+    const { events } = await this.#api.post<{ events: unknown[] }>(`${EVENTS_PATH}/batch`, {
+      operations: operations.map(toOperationBody),
+    })
+    return events.map((event) => (event === null ? null : parseEvent(event)))
   }
 
   async move(id: string, calendarId: string, version?: number) {

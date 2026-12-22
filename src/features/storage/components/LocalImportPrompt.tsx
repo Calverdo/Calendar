@@ -10,9 +10,13 @@ import { LocalStorageValue } from '../../../utils/localStorageValue.ts'
 import { compact } from '../../../utils/list.ts'
 import { LocalCategoryRepository } from '../../categories/index.ts'
 import { LocalEventRepository } from '../../events/index.ts'
-import { LocalColorRepository } from '../../preferences/index.ts'
+import { LocalColorRepository, LocalPreferencesRepository, usePreferences } from '../../preferences/index.ts'
 import { LocalTaskRepository } from '../../tasks/index.ts'
 import { LocalTemplateRepository } from '../../templates/index.ts'
+import { useHost } from '../../../context/HostContext.ts'
+import type { Preferences } from '../../../domain/preferences.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
+import { settingsToTransfer } from '../utils/localSettings.ts'
 import { useStorage } from '../hooks/useStorage.ts'
 import {
   countImportable,
@@ -23,15 +27,25 @@ import {
   type LocalData,
 } from '../utils/importLocalData.ts'
 
-const declinedUsers = new LocalStorageList<string>(
-  'calendar.localImportDeclined.v1',
-  (value) => (typeof value === 'string' ? value : null),
-  'saveDecisionFailed',
-)
+const createDecisionStore = (storageName: string | undefined) => ({
+  declinedUsers: new LocalStorageList<string>(
+    scopedKey('calendar.localImportDeclined.v1', storageName),
+    (value) => (typeof value === 'string' ? value : null),
+    'saveDecisionFailed',
+  ),
+  progress: new LocalStorageValue<unknown>(
+    scopedKey('calendar.localImportProgress.v1', storageName),
+    (value) => value,
+    'unknown',
+  ),
+})
 
-const progressStore = new LocalStorageValue<unknown>('calendar.localImportProgress.v1', (value) => value, 'unknown')
+type PendingData = { data: LocalData; settings: Partial<Preferences> }
 
-const NO_DATA: LocalData = { events: [], tasks: [], categories: [], templates: [], colors: [] }
+const NO_DATA: PendingData = {
+  data: { events: [], tasks: [], categories: [], templates: [], colors: [] },
+  settings: {},
+}
 
 type LocalImportPromptProps = {
   userId: string
@@ -39,17 +53,22 @@ type LocalImportPromptProps = {
 
 export function LocalImportPrompt({ userId }: LocalImportPromptProps) {
   const { m, format } = useI18n()
+  const { storageName } = useHost()
+  const { preferences, updatePreferences } = usePreferences()
+  const [accountSettings] = useState(preferences)
   const storage = useStorage()
   const { mode, invalidate } = storage
   const local = useMemo(
     () => ({
-      events: new LocalEventRepository(),
-      tasks: new LocalTaskRepository(),
-      categories: new LocalCategoryRepository(),
-      templates: new LocalTemplateRepository(),
-      colors: new LocalColorRepository(),
+      events: new LocalEventRepository(storageName),
+      tasks: new LocalTaskRepository(storageName),
+      categories: new LocalCategoryRepository(storageName),
+      templates: new LocalTemplateRepository(storageName),
+      colors: new LocalColorRepository(storageName),
+      preferences: new LocalPreferencesRepository(storageName),
+      decisions: createDecisionStore(storageName),
     }),
-    [],
+    [storageName],
   )
   const target = useMemo(
     () => ({
@@ -62,8 +81,8 @@ export function LocalImportPrompt({ userId }: LocalImportPromptProps) {
     [storage.events, storage.colors, storage.tasks, storage.categories, storage.templates],
   )
   const load = useCallback(
-    async (): Promise<LocalData> =>
-      importableData(
+    async (): Promise<PendingData> => ({
+      data: importableData(
         {
           events: await local.events.listAll(),
           tasks: await local.tasks.listAll(),
@@ -73,42 +92,52 @@ export function LocalImportPrompt({ userId }: LocalImportPromptProps) {
         },
         target,
       ),
-    [local, target],
+      settings: settingsToTransfer(await local.preferences.get(), accountSettings),
+    }),
+    [local, target, accountSettings],
   )
   const { data: pending, isLoading } = useAsyncResource(load, NO_DATA)
-  const [isDismissed, setIsDismissed] = useState(() => declinedUsers.read().includes(userId))
+  const [isDismissed, setIsDismissed] = useState(() => local.decisions.declinedUsers.read().includes(userId))
 
+  const hasSettings = Object.keys(pending.settings).length > 0
   const {
     run: importAll,
     isPending,
     error,
   } = useAsyncAction(async () => {
-    const progress = parseProgress(progressStore.read(), userId)
-    await importLocalData(pending, target, progress, (next: ImportProgress) => progressStore.write(next))
+    const progress = parseProgress(local.decisions.progress.read(), userId)
+    await importLocalData(pending.data, target, progress, (next: ImportProgress) =>
+      local.decisions.progress.write(next),
+    )
+    if (hasSettings) {
+      await updatePreferences(pending.settings)
+      await local.preferences.clear()
+    }
     await local.events.clear()
     if (target.tasks) await local.tasks.clear()
     if (target.categories) await local.categories.clear()
     if (target.templates) await local.templates.clear()
     await local.colors.clear()
-    progressStore.write(null)
+    local.decisions.progress.write(null)
     invalidate()
     setIsDismissed(true)
   })
 
   const keepLocal = () => {
-    declinedUsers.update((users) => [...new Set([...users, userId])])
+    local.decisions.declinedUsers.update((users) => [...new Set([...users, userId])])
     setIsDismissed(true)
   }
 
-  const counts = countImportable(pending)
+  const counts = countImportable(pending.data)
   const total = counts.events + counts.tasks + counts.templates
-  if (mode !== 'remote' || isLoading || isDismissed || total === 0) return null
+  if (mode !== 'remote' || isLoading || isDismissed || (total === 0 && !hasSettings)) return null
 
   const summary = format.list(
     compact([
       counts.events > 0 && m.storage.counts.events(counts.events),
       counts.tasks > 0 && m.storage.counts.tasks(counts.tasks),
       counts.templates > 0 && m.storage.counts.templates(counts.templates),
+      hasSettings && m.storage.counts.settings,
     ]),
   )
 

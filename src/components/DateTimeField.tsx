@@ -1,5 +1,5 @@
 import { FormField } from './FormField.tsx'
-import { Input } from './Input.tsx'
+import { DateInput, TimeInput } from './DateInput.tsx'
 
 type DateTimeFieldProps = {
   name: string
@@ -31,23 +31,21 @@ export function DateTimeField({
   return (
     <div className="formRow">
       <FormField label={dateLabel} error={dateError}>
-        <Input
-          type="date"
+        <DateInput
           name={`${name}Date`}
           min={minDate}
           value={date}
           aria-invalid={Boolean(dateError)}
-          onChange={(event) => onDateChange(event.target.value)}
+          onValueChange={(next) => onDateChange(next)}
         />
       </FormField>
       {showTime && (
         <FormField label={timeLabel} error={timeError}>
-          <Input
-            type="time"
+          <TimeInput
             name={name}
             value={time}
             aria-invalid={Boolean(timeError)}
-            onChange={(event) => onTimeChange(event.target.value)}
+            onValueChange={(next) => onTimeChange(next)}
           />
         </FormField>
       )}

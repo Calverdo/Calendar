@@ -7,7 +7,7 @@ import { DEFAULT_EVENT_HOUR, MAX_EVENTS_PER_MONTH_CELL } from '../constants/grid
 import type { CalendarViewProps } from '../types/view.ts'
 import { sortSegments } from '../utils/layoutEvents.ts'
 import { EventChip } from './EventChip.tsx'
-import { MonthGrid } from './MonthGrid.tsx'
+import { MonthGrid } from '../../../components/MonthGrid.tsx'
 import { useHolidayMap } from '../context/HolidaysContext.ts'
 import { getDayLabel } from '../utils/eventLabels.ts'
 import { DayTasks, useTasksContext } from '../../tasks/index.ts'

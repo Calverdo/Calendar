@@ -1,7 +1,8 @@
 import { isUnsupportedEndpoint } from '../../../utils/apiError.ts'
 import { isAppError } from '../../../utils/appError.ts'
 import { toEventInput, type CalendarEvent } from '../../../domain/event.ts'
-import type { EventRepository } from '../../storage/index.ts'
+import type { EventOperation, EventRepository } from '../../storage/index.ts'
+import { trySaveTogether } from './eventBatch.ts'
 
 type Change =
   | { type: 'created'; event: CalendarEvent }
@@ -34,6 +35,25 @@ export function recordChanges(repository: EventRepository, known: readonly Calen
     return before
   }
 
+  const recordBatch = (
+    saved: ReturnType<NonNullable<EventRepository['batch']>>,
+    operations: readonly EventOperation[],
+  ) =>
+    saved &&
+    saved.then((events) => {
+      operations.forEach((operation, index) => {
+        const event = events[index]
+        if (operation.type === 'create' && event) changes.push({ type: 'created', event })
+        if (operation.type === 'update' || operation.type === 'delete') {
+          const before = previous(operation.id)
+          if (before) changes.push({ type: operation.type === 'update' ? 'updated' : 'removed', before })
+        }
+        if (event) byId.set(event.id, event)
+        else if (operation.type === 'delete') byId.delete(operation.id)
+      })
+      return events
+    })
+
   const recording: EventRepository = {
     list: (query) => repository.list(query),
     listSeries: async (seriesId) => {
@@ -60,6 +80,7 @@ export function recordChanges(repository: EventRepository, known: readonly Calen
       if (before) changes.push({ type: 'removed', before })
       byId.delete(id)
     },
+    batch: repository.batch && ((operations) => recordBatch(repository.batch!(operations), operations)),
   }
 
   const undo = (): Undo | null => {
@@ -71,7 +92,38 @@ export function recordChanges(repository: EventRepository, known: readonly Calen
   return { repository: recording, undo }
 }
 
+const toUndoOperation = (change: Change, versions: ReadonlyMap<string, number>): EventOperation => {
+  switch (change.type) {
+    case 'created':
+      return { type: 'delete', id: change.event.id, version: versions.get(change.event.id) }
+    case 'updated':
+      return {
+        type: 'update',
+        id: change.before.id,
+        version: versions.get(change.before.id),
+        event: toEventInput(change.before),
+      }
+    case 'removed':
+      return { type: 'restore', id: change.before.id }
+  }
+}
+
+const undoTogether = async (
+  repository: EventRepository,
+  changes: readonly Change[],
+  versions: ReadonlyMap<string, number>,
+) => {
+  const reverted = changes.toReversed().map((change) => toUndoOperation(change, versions))
+  try {
+    return (await trySaveTogether(repository, reverted)) !== null
+  } catch (error) {
+    if (isMissing(error)) return false
+    throw error
+  }
+}
+
 async function undoChanges(repository: EventRepository, changes: readonly Change[], versions: Map<string, number>) {
+  if (await undoTogether(repository, changes, versions)) return
   const replacedIds = new Map<string, string>()
   const currentId = (id: string) => replacedIds.get(id) ?? id
   const restore = (event: CalendarEvent) => ({

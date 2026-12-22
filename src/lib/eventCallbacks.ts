@@ -45,6 +45,19 @@ export const withEventCallbacks = (
     getCallbacks().onEventUpdate?.(event)
     return event
   },
+  batch:
+    repository.batch &&
+    ((operations) =>
+      repository.batch!(operations)?.then((events) => {
+        const callbacks = getCallbacks()
+        operations.forEach((operation, index) => {
+          const event = events[index]
+          if (operation.type === 'delete') callbacks.onEventDelete?.({ id: operation.id })
+          else if (event && operation.type === 'update') callbacks.onEventUpdate?.(event)
+          else if (event) callbacks.onEventCreate?.(event)
+        })
+        return events
+      }) ?? null),
   move:
     repository.move &&
     (async (id, calendarId, version) => {

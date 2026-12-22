@@ -51,6 +51,7 @@ export type {
   ChatRepository,
   SharedCalendarRepository,
   ColorRepository,
+  EventOperation,
   EventQuery,
   EventRepository,
   EventSearchQuery,

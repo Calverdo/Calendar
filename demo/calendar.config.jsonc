@@ -21,6 +21,9 @@
   // With features.auth the sign-in decides: signed-in users use the backend, guests the browser.
   "storageMode": "local",
 
+  // Own browser storage for this calendar. Set it when several local calendars run on one website.
+  // "storageName": "team-a",
+
   // Base URL of your backend. Relative ("/api") or absolute ("https://api.example.com").
   // Only used with storageMode "remote" or features.auth.
   "apiBaseUrl": "/api",

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode, type RefObject } from 'react'
 import type { CalendarDataSource } from '../data/index.ts'
-import { useFeatures } from '../context/HostContext.ts'
+import { useFeatures, useHost } from '../context/HostContext.ts'
 import { AuthProvider, useAuth } from '../features/authorization/index.ts'
 import { CalendarsProvider } from '../features/calendars/index.ts'
 import { PreferencesProvider, TimeZoneSync } from '../features/preferences/index.ts'
@@ -8,6 +8,7 @@ import { ReminderNotices } from '../features/reminders/index.ts'
 import { StorageProvider, type EventRepository } from '../features/storage/index.ts'
 import { CaldavProvider, LazyCaldavEventRepository, withCaldavEvents } from '../features/caldav/index.ts'
 import { PeerCalendarsProvider, PeerEventRepository, withPeerEvents } from '../features/peers/index.ts'
+import { compact } from '../utils/list.ts'
 import { useI18n, useLocaleGetter } from '../i18n/index.ts'
 import { CalendarRouter } from '../router.tsx'
 import type { CalendarRouting } from './config.ts'
@@ -47,6 +48,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
     hostEvents,
     resources,
   } = useFeatures()
+  const { storageName } = useHost()
   const isAuthenticated = status === 'authenticated'
   const repositories = useMemo(
     () => dataSource.connect({ isAuthenticated }, { getLanguage, onUnauthorized: expireSession }),
@@ -116,7 +118,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       <PushSync />
       <CalendarsProvider
         key={user?.id ?? 'guest'}
-        storageScope={user?.id ?? 'guest'}
+        storageScope={compact([storageName, user?.id ?? 'guest']).join('.')}
         repository={repositories.calendars}
       >
         <ExternalCalendarsProvider>

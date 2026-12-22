@@ -54,7 +54,7 @@ import { Calendar, localDataSource, restDataSource } from 'calendar'
 
 | Adapter | Verhalten |
 | --- | --- |
-| `localDataSource()` | Alles im Browser (localStorage), ohne Anmeldung |
+| `localDataSource({ storageName? })` | Alles im Browser (localStorage), ohne Anmeldung |
 | `restDataSource({ baseUrl, timeoutMs?, auth?, headers?, getAccessToken? })` | Spricht die [REST-API](../../api/openapi.yaml). Mit `auth: true` (Standard) gibt es Anmeldung im Widget. Gäste arbeiten dann im Browser, Angemeldete auf dem Server. Mit `auth: false` immer Server, z. B. wenn der Gastgeber selbst anmeldet und per `getAccessToken` ein Token mitgibt. |
 
 **Eigener Adapter:** Wer eine ganz andere Datenquelle hat, setzt die Schnittstellen selbst um. Alle Typen werden exportiert.
@@ -133,7 +133,7 @@ Die Datei lässt sich z. B. mit Swagger UI oder Redocly ansehen und mit Generato
 
 Getestet mit einer statischen HTML-Seite (nur die Script-Datei) und einem frischen React-19.2-Projekt, das das gepackte npm-Paket installiert, mit strenger Typprüfung.
 
-**Noch offen:** Mehrere Widgets mit `storage-mode="local"` auf derselben Seite teilen sich den Browser-Speicher. E-Mail-Links (Passwort zurücksetzen, E-Mail bestätigen) zeigen auf die Adresse aus der Backend-Konfiguration; bei `routing="memory"` muss der Gastgeber sie per `initialPath` weiterreichen.
+**Mehrere lokale Kalender auf einer Website** teilen sich ohne weitere Angabe den Browser-Speicher. Mit `storageName` / `storage-name` bekommt jeder seinen eigenen (`scopedKey` in `utils/storageKey.ts` macht aus `calendar.events.v1` z. B. `calendar.team-a.events.v1`). Links aus E-Mails öffnen die passende Seite des Widgets über `linkParam` (Standard `?calendarPath=…`, `lib/linkParam.ts`).
 
 ## Sprache und Region
 

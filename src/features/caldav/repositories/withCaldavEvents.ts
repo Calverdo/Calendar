@@ -1,5 +1,6 @@
 import { AppError } from '../../../utils/appError.ts'
 import { NO_SERIES_LINK, toEventInput, type EventInput } from '../../../domain/event.ts'
+import { batchUnless } from '../../events/index.ts'
 import type { EventRepository } from '../../storage/index.ts'
 import { isCaldavCalendarId } from '../utils/caldav.ts'
 import type { CaldavEventRepository } from './CaldavEventRepository.ts'
@@ -55,6 +56,7 @@ export const withCaldavEvents = (main: EventRepository, caldav: CaldavEventOpera
     update: (id, input, version) =>
       isCaldavCalendarId(id) ? caldav.update(id, input) : main.update(id, input, version),
     remove: (id, version) => (isCaldavCalendarId(id) ? caldav.remove(id) : main.remove(id, version)),
+    batch: batchUnless(main, isCaldavCalendarId),
     search:
       main.search &&
       ((query) => {

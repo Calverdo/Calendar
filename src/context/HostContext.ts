@@ -25,6 +25,7 @@ export type HostOptions = {
   holidays?: string
   mapUrl?: string
   legal?: HostLegal
+  storageName?: string
 }
 
 export const HostContext = createContext<HostOptions>({

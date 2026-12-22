@@ -8,6 +8,7 @@ export const storage: Messages['storage'] = {
     events: (count) => (count === 1 ? 'um evento' : `${count} eventos`),
     tasks: (count) => (count === 1 ? 'uma tarefa' : `${count} tarefas`),
     templates: (count) => (count === 1 ? 'um modelo' : `${count} modelos`),
+    settings: 'suas configurações',
   },
   importing: 'Importando …',
   importConfirm: 'Mover para minha conta',

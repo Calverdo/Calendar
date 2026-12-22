@@ -15,7 +15,7 @@ import {
   usePlanningCountryName,
 } from '../hooks/usePlanningCountryName.ts'
 import { getWorkingTimeLaw, PLANNING_COUNTRIES } from '../utils/workingTimeLaw.ts'
-import { Input } from '../../../components/Input.tsx'
+import { TimeInput } from '../../../components/DateInput.tsx'
 
 export function TaskPlanningSettings() {
   const { m, format, language } = useI18n()
@@ -84,23 +84,21 @@ export function TaskPlanningSettings() {
       <PageSection title={text.window} description={text.windowDescription}>
         <div className="formRow">
           <FormField label={text.windowStart}>
-            <Input
-              type="time"
+            <TimeInput
               name="planningDayStart"
               step={900}
               value={start}
               aria-invalid={!isWindowValid}
-              onChange={(event) => changeWindow(event.target.value, end)}
+              onValueChange={(next) => changeWindow(next, end)}
             />
           </FormField>
           <FormField label={text.windowEnd}>
-            <Input
-              type="time"
+            <TimeInput
               name="planningDayEnd"
               step={900}
               value={end}
               aria-invalid={!isWindowValid}
-              onChange={(event) => changeWindow(start, event.target.value)}
+              onValueChange={(next) => changeWindow(start, next)}
             />
           </FormField>
         </div>

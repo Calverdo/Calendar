@@ -50,9 +50,7 @@ test('finds a common time from the busy time of team members', async ({ browser 
   await first.click()
 
   await expect(page.locator('dialog[open]')).toHaveCount(1)
-  await expect(
-    dialog.locator('input[name="start"]'),
-  ).toHaveValue('12:00')
+  await expect(dialog.locator('input[name="start"]')).toHaveValue('12:00')
 })
 
 test('hides busy time after opting out', async ({ browser }) => {

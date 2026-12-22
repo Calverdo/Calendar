@@ -7,11 +7,12 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | Prop | Attribute | Default | |
 | --- | --- | --- | --- |
 | `storageMode` | `storage-mode` | `local` | `local` keeps events in the visitor's browser, `remote` in your backend. With the `auth` feature the sign-in decides: signed-in users use the backend, guests the browser |
+| `storageName` | `storage-name` | – | Own browser storage for this calendar (up to 40 letters, digits, `-` or `_`). Several local calendars on one website share their data without it. Changing the name later starts with an empty calendar |
 | `apiBaseUrl` | `api-base-url` | `/api`, with `tenant` `https://api.calverdo.com/v3` | Base URL of your backend, relative or absolute |
 | `apiTimeoutMs` | `api-timeout-ms` | `10000` | Time limit per request in milliseconds |
 | `tenant` | `tenant` | – | Tenant of a multi-tenant backend, see [Sign-in and tenants](07-sign-in-and-tenants.md) |
 | `getUserToken` | property `getUserToken` | – | Sign-in through your own page, see [Sign-in and tenants](07-sign-in-and-tenants.md) |
-| `dataSource` | property `dataSource` | – | Your own data adapter, see [Data adapters](08-data-adapters.md). Replaces the five options above |
+| `dataSource` | property `dataSource` | – | Your own data adapter, see [Data adapters](08-data-adapters.md). Replaces the options above |
 
 ## Features and views
 

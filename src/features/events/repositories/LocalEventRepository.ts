@@ -10,12 +10,14 @@ import {
 } from '../../../domain/event.ts'
 import { addTrashDays, isExpired, parseTrashedEvent, type TrashedEvent } from '../utils/trash.ts'
 import { ANY_EVENT_CHANGE, type EventChange } from '../../../domain/eventChange.ts'
-import type { EventQuery, EventRepository, EventSearchQuery } from '../../storage/index.ts'
+import { runInOrder } from '../utils/eventBatch.ts'
+import type { EventOperation, EventQuery, EventRepository, EventSearchQuery } from '../../storage/index.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
 import { LocalStorageList } from '../../../utils/localStorageList.ts'
 import { removeById, replaceById } from '../../../utils/list.ts'
 import { getBrowserTimeZone, toInstant } from '../../../utils/timeZone.ts'
 
-const DEFAULT_STORAGE_KEY = 'calendar.events.v1'
+const STORAGE_KEY = 'calendar.events.v1'
 
 const eventStartsAt = (event: CalendarEvent) =>
   toInstant(
@@ -34,7 +36,8 @@ export class LocalEventRepository implements EventRepository {
   readonly #trash: LocalStorageList<TrashedEvent>
   readonly #storageKey: string
 
-  constructor(storageKey = DEFAULT_STORAGE_KEY) {
+  constructor(storageName?: string) {
+    const storageKey = scopedKey(STORAGE_KEY, storageName)
     this.#storageKey = storageKey
     this.#trash = new LocalStorageList(`${storageKey}.trash`, parseTrashedEvent, 'saveEventsFailed')
     this.#events = new LocalStorageList(storageKey, parseLocalEvent, 'saveEventsFailed')
@@ -137,6 +140,18 @@ export class LocalEventRepository implements EventRepository {
       ...this.#current(entries).filter((entry) => entry.event.id !== id),
     ])
     this.#events.update((events) => removeById(events, id))
+  }
+
+  async batch(operations: readonly EventOperation[]) {
+    const events = this.#events.read()
+    const trash = this.#trash.read()
+    try {
+      return await runInOrder(this, operations)
+    } catch (error) {
+      this.#events.write(events)
+      this.#trash.write(trash)
+      throw error
+    }
   }
 
   async releaseTaskBlocks(taskId: string, unlink: boolean) {

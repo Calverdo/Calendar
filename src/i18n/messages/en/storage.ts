@@ -6,6 +6,7 @@ export const storage = {
     events: (count: number) => (count === 1 ? 'one event' : `${count} events`),
     tasks: (count: number) => (count === 1 ? 'one task' : `${count} tasks`),
     templates: (count: number) => (count === 1 ? 'one template' : `${count} templates`),
+    settings: 'your settings',
   },
   importing: 'Importing …',
   importConfirm: 'Move to my account',

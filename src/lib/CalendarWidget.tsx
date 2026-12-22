@@ -5,6 +5,7 @@ import { localDataSource, restDataSource, tenantDataSource } from '../data/index
 import { I18nProvider, useI18n } from '../i18n/index.ts'
 import { HOLIDAYS_OFF, isHolidayRegion } from '../domain/holidays.ts'
 import { isMapUrlTemplate } from '../domain/location.ts'
+import { isStorageName } from '../utils/storageKey.ts'
 import { isTimeZone } from '../utils/timeZone.ts'
 import { CalendarApp } from './CalendarApp.tsx'
 import { DEFAULT_CONFIG, type CalendarProps } from './config.ts'
@@ -50,6 +51,7 @@ function ConfiguredCalendar({
   const {
     tenant,
     storageMode = DEFAULT_CONFIG.storageMode,
+    storageName: requestedStorageName,
     apiTimeoutMs = DEFAULT_CONFIG.apiTimeoutMs,
     routing = 'memory',
     basename,
@@ -64,6 +66,7 @@ function ConfiguredCalendar({
     readOnly = false,
     legal,
   } = options
+  const storageName = isStorageName(requestedStorageName) ? requestedStorageName : undefined
   const apiBaseUrl = resolveApiBaseUrl(options)
   const featureKey = JSON.stringify(options.features ?? {})
   const features = useMemo(() => resolveFeatures(JSON.parse(featureKey) as CalendarOptions['features']), [featureKey])
@@ -84,9 +87,10 @@ function ConfiguredCalendar({
       chat,
       liveUpdates,
       notifications,
+      storageName,
     }
     if (tenant) return tenantDataSource({ ...rest, tenant })
-    return auth || storageMode === 'remote' ? restDataSource({ ...rest, auth }) : localDataSource()
+    return auth || storageMode === 'remote' ? restDataSource({ ...rest, auth }) : localDataSource({ storageName })
   }, [
     providedDataSource,
     tenant,
@@ -96,6 +100,7 @@ function ConfiguredCalendar({
     liveUpdates,
     notifications,
     storageMode,
+    storageName,
     apiBaseUrl,
     apiTimeoutMs,
     holidayBackend,
@@ -137,8 +142,22 @@ function ConfiguredCalendar({
       bridge,
       links,
       legal: hostLegal,
+      storageName,
     }),
-    [features, views, theme, hostView, viewerTimeZone, hostHolidays, hostMapUrl, readOnly, bridge, links, hostLegal],
+    [
+      features,
+      views,
+      theme,
+      hostView,
+      viewerTimeZone,
+      hostHolidays,
+      hostMapUrl,
+      readOnly,
+      bridge,
+      links,
+      hostLegal,
+      storageName,
+    ],
   )
   const callbacks = useRef<EventCallbacks>({})
   useEffect(() => {

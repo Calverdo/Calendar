@@ -7,6 +7,7 @@ import {
   toPeerCalendarEvent,
   type PeerCalendar,
 } from '../utils/peerCalendar.ts'
+import { batchUnless } from '../../events/index.ts'
 import type { EventQuery, EventRepository, PeerEventSource, PersonalSharingRepository } from '../../storage/index.ts'
 
 export class PeerEventRepository implements PeerEventSource {
@@ -90,6 +91,7 @@ export const withPeerEvents = (main: EventRepository, peers: PeerEventRepository
     isPeerCalendarId(calendarId) ? peers.create(calendarId, input) : main.create(calendarId, input),
   update: (id, input, version) => (isPeerCalendarId(id) ? peers.update(id, input) : main.update(id, input, version)),
   remove: (id, version) => (isPeerCalendarId(id) ? peers.remove(id) : main.remove(id, version)),
+  batch: batchUnless(main, isPeerCalendarId),
   move:
     main.move &&
     ((id, calendarId, version) =>

@@ -1,6 +1,6 @@
 import { useI18n } from '../../../i18n/index.ts'
 import type { CalendarViewProps } from '../types/view.ts'
-import { MiniMonth } from './MiniMonth.tsx'
+import { MiniMonth } from '../../../components/MiniMonth.tsx'
 import { useHolidayMap } from '../context/HolidaysContext.ts'
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'))

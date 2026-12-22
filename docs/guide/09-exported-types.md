@@ -36,6 +36,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 | `PublicHoliday` | `{ date, name }` |
 | `Category` | `{ id, calendarId, name }` |
 | `Attachment` | `{ id, eventId, name, type, size, createdAt, uploadedBy }` |
+| `EventOperation` | One change of `events.batch`, see [Data adapters](08-data-adapters.md) |
 | `TrashedEvent`, `EventChange` | An entry in the trash, and a message of `events.subscribe` (live updates) |
 | `SharedCalendar` | `{ id, name, color, categories }`, what a public link shows of a calendar |
 | `ChatMessage`, `ChatKey`, `ChatPage`, `ChatUnread`, `ChatEvent` | Chat, see [Event chat](11-event-chat.md) |

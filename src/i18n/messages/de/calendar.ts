@@ -66,6 +66,7 @@ export const calendar: Messages['calendar'] = {
   },
   jump: {
     open: 'Zu Datum springen',
+    choose: 'Datum auswählen',
     previousMonth: 'Vorheriger Monat',
     nextMonth: 'Nächster Monat',
   },

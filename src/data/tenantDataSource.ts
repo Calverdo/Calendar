@@ -14,6 +14,7 @@ export type TenantDataSourceOptions = {
   chat?: boolean
   liveUpdates?: boolean
   notifications?: boolean
+  storageName?: string
 }
 
 export const tenantDataSource = ({ tenant, ...options }: TenantDataSourceOptions): CalendarDataSource =>

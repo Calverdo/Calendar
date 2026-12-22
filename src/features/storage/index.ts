@@ -9,6 +9,7 @@ export type {
   PeerEventSource,
   CategoryRepository,
   ColorRepository,
+  EventOperation,
   EventQuery,
   EventRepository,
   EventSearchQuery,

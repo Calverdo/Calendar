@@ -1,13 +1,12 @@
 import { useId, useRef, useState, type ToggleEvent } from 'react'
-import { Button } from '../../../components/Button.tsx'
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '../../../components/Icons.tsx'
-import { IconButton } from '../../../components/IconButton.tsx'
+import { ChevronDownIcon } from '../../../components/Icons.tsx'
+import { MonthPicker } from '../../../components/MonthPicker.tsx'
+import { focusSelectedDay } from '../../../components/monthPickerFocus.ts'
 import { useHost } from '../../../context/HostContext.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { addMonthsToISODate, startOfMonthISO } from '../../../utils/date.ts'
+import { startOfMonthISO } from '../../../utils/date.ts'
 import { placeBelowTriggerCenter } from '../../../utils/popover.ts'
 import { withShortcut } from '../../../utils/shortcutLabel.ts'
-import { MiniMonth } from './MiniMonth.tsx'
 
 type DateJumpProps = {
   title: string
@@ -32,7 +31,7 @@ export function DateJump({
   isDisabled,
   onMonthChange,
 }: DateJumpProps) {
-  const { m, format } = useI18n()
+  const { m } = useI18n()
   const { features } = useHost()
   const popoverId = useId()
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -51,11 +50,6 @@ export function DateJump({
     if (event.newState === 'open') setMonth(startOfMonthISO(anchor))
     placeBelowTriggerCenter(event)
   }
-  const handleToggle = (event: ToggleEvent<HTMLDivElement>) => {
-    if (event.newState !== 'open') return
-    event.currentTarget.querySelector<HTMLElement>('.miniDay[aria-current="true"], .miniDay.today, .miniDay')?.focus()
-  }
-
   return (
     <>
       <button
@@ -77,31 +71,17 @@ export function DateJump({
         popover="auto"
         className="dateJump surface"
         onBeforeToggle={handleBeforeToggle}
-        onToggle={handleToggle}
+        onToggle={focusSelectedDay}
       >
-        <div className="dateJumpHeader">
-          <IconButton label={text.previousMonth} plain onClick={() => setMonth(addMonthsToISODate(month, -1))}>
-            <ChevronLeftIcon size={18} />
-          </IconButton>
-          <span className="dateJumpMonth" aria-live="polite">
-            {format.monthYear(month)}
-          </span>
-          <IconButton label={text.nextMonth} plain onClick={() => setMonth(addMonthsToISODate(month, 1))}>
-            <ChevronRightIcon size={18} />
-          </IconButton>
-        </div>
-        <MiniMonth
+        <MonthPicker
           month={month}
           today={today}
-          className="dateJumpMonthGrid"
           isSelected={(date) => date >= range.from && date <= range.to}
           hasEvents={hasEvents}
           isDisabled={isDisabled}
-          onSelectDay={select}
+          onMonthChange={setMonth}
+          onSelect={select}
         />
-        <Button variant="outline" block onClick={() => select(today)}>
-          {m.calendar.today}
-        </Button>
       </div>
     </>
   )

@@ -1,16 +1,17 @@
 import { isHexColor, normalizeHexColor, type HexColor } from '../../../utils/color.ts'
 import type { ColorRepository } from '../../storage/index.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
 import { LocalStorageList } from '../../../utils/localStorageList.ts'
 
-const DEFAULT_STORAGE_KEY = 'calendar.colors.v1'
+const STORAGE_KEY = 'calendar.colors.v1'
 
 const parseColor = (value: unknown) => (isHexColor(value) ? normalizeHexColor(value) : null)
 
 export class LocalColorRepository implements ColorRepository {
   readonly #colors: LocalStorageList<HexColor>
 
-  constructor(storageKey = DEFAULT_STORAGE_KEY) {
-    this.#colors = new LocalStorageList(storageKey, parseColor, 'saveColorFailed')
+  constructor(storageName?: string) {
+    this.#colors = new LocalStorageList(scopedKey(STORAGE_KEY, storageName), parseColor, 'saveColorFailed')
     this.#colors.initialize()
   }
 

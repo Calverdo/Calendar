@@ -61,12 +61,19 @@ export type EventQuery = DateRange & { calendarIds: readonly string[] }
 
 export type EventSearchQuery = { text: string; calendarIds: readonly string[] }
 
+export type EventOperation =
+  | { type: 'create'; calendarId: string; event: EventInput; ref?: string; seriesRef?: string }
+  | { type: 'update'; id: string; version?: number; event: EventInput; seriesRef?: string }
+  | { type: 'delete'; id: string; version?: number }
+  | { type: 'restore'; id: string }
+
 export interface EventRepository {
   list(query: EventQuery): Promise<CalendarEvent[]>
   listSeries(seriesId: string): Promise<CalendarEvent[]>
   create(calendarId: string, input: EventInput): Promise<CalendarEvent>
   update(id: string, input: EventInput, version?: number): Promise<CalendarEvent>
   remove(id: string, version?: number): Promise<void>
+  batch?(operations: readonly EventOperation[]): Promise<(CalendarEvent | null)[]> | null
   move?(id: string, calendarId: string, version?: number): Promise<CalendarEvent>
   search?(query: EventSearchQuery): Promise<CalendarEvent[]>
   respond?(id: string, status: AttendeeStatus): Promise<CalendarEvent>

@@ -2,6 +2,28 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.8.0 – 2026-12-22
+
+### Upgrading from 3.7
+
+- The REST contract is version 3.8 with one new, optional endpoint: `POST /events/batch`. Without it nothing changes for your backend. Custom data adapters may add `events.batch`.
+
+### Added
+
+- **Series are saved in one step.** Changing or deleting "this and following" or "all", and undoing it, sends one `POST /events/batch`. Either everything is saved or nothing, so an interrupted connection no longer leaves a series half changed. Local mode works the same way. Connected CalDAV calendars still change step by step.
+- **`storageName` / `storage-name`.** Gives a local calendar its own browser storage, for several calendars on one website.
+- **Settings move into the account.** When local data is moved into the account after sign-in, changed settings such as theme, start view, language or time zone come along. Settings the account already changed stay as they are.
+
+### Changed
+
+- **Date and time fields follow the chosen language.** If the calendar's language differs from the browser's, dates and times are shown and typed in the format of the calendar, with a month picker in its language. Short input such as `3/5`, `930` or `9:30 pm` is understood. Touch devices keep their own picker.
+
+### Fixed
+
+- Removing the recurrence of a series with moved occurrences no longer fails with `seriesHasDetached`.
+- The contract is clear about suspended tenants: they answer `403` with `tenantUnavailable`, so visitors see "not available right now" instead of a configuration error. `unknownTenant` is only for unknown or deleted ids.
+- The button that shows the password on the sign-in pages is large enough to tap (WCAG 2.2).
+
 ## 3.7.0 – 2026-12-18
 
 ### Added

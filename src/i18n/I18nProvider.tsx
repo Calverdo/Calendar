@@ -3,7 +3,13 @@ import { useRootElement } from '../context/RootElementContext.ts'
 import { createFormatter } from './format.ts'
 import { I18nContext, type I18nContextValue } from './I18nContext.ts'
 import { BUILT_IN_LANGUAGES, getBrowserLanguages, getLanguage, resolveLocale } from './locale.ts'
-import { getLoadedMessages, loadMessages, mergeMessages, type MessageOverrides, type Messages } from './messages/index.ts'
+import {
+  getLoadedMessages,
+  loadMessages,
+  mergeMessages,
+  type MessageOverrides,
+  type Messages,
+} from './messages/index.ts'
 import { getWeekInfo } from './weekInfo.ts'
 
 type I18nProviderProps = {

@@ -14,12 +14,14 @@
       "description": "Tenant sent to the backend in the X-Calendar-Tenant header. Without apiBaseUrl the public Calverdo backend (https://api.calverdo.com/v3) is used."
     },
     "storageMode": {
-      "enum": [
-        "local",
-        "remote"
-      ],
+      "enum": ["local", "remote"],
       "default": "local",
       "description": "Where events are stored: in the browser or in the backend."
+    },
+    "storageName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,40}$",
+      "description": "Own browser storage for this calendar, for several local calendars on one website."
     },
     "apiBaseUrl": {
       "type": "string",
@@ -284,24 +286,14 @@
       "type": "array",
       "items": {
         "type": "string",
-        "enum": [
-          "day",
-          "week",
-          "month",
-          "year",
-          "agenda",
-          "tasks"
-        ]
+        "enum": ["day", "week", "month", "year", "agenda", "tasks"]
       },
       "minItems": 1,
       "uniqueItems": true,
       "description": "The views a user can switch between. All of them by default; tasks only appears while the tasks feature is on."
     },
     "routing": {
-      "enum": [
-        "memory",
-        "browser"
-      ],
+      "enum": ["memory", "browser"],
       "default": "memory",
       "description": "memory keeps navigation inside the widget, browser uses the address bar."
     },
@@ -341,23 +333,12 @@
       "description": "Text overrides per language. Only plain texts can be overridden from a file."
     },
     "theme": {
-      "enum": [
-        "light",
-        "dark",
-        "black"
-      ],
+      "enum": ["light", "dark", "black"],
       "description": "Theme used while the user has chosen the system theme."
     },
     "initialView": {
       "type": "string",
-      "enum": [
-        "day",
-        "week",
-        "month",
-        "year",
-        "agenda",
-        "tasks"
-      ],
+      "enum": ["day", "week", "month", "year", "agenda", "tasks"],
       "description": "View shown first. Overrides the user's start view."
     },
     "timeZone": {
@@ -371,10 +352,7 @@
       "description": "Region for public holidays such as DE or DE-NW, or off."
     },
     "holidaySource": {
-      "enum": [
-        "library",
-        "backend"
-      ],
+      "enum": ["library", "backend"],
       "default": "library",
       "description": "Where public holidays come from."
     },
@@ -428,10 +406,7 @@
           "description": "Corner radius in pixels. 0 gives square corners."
         },
         "density": {
-          "enum": [
-            "comfortable",
-            "compact"
-          ],
+          "enum": ["comfortable", "compact"],
           "default": "comfortable",
           "description": "compact uses smaller text, rows and spacing."
         }

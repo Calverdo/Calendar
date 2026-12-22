@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '../../../components/Button.tsx'
 import { FormActions } from '../../../components/FormActions.tsx'
 import { FormField } from '../../../components/FormField.tsx'
-import { Input } from '../../../components/Input.tsx'
+import { DateInput } from '../../../components/DateInput.tsx'
 import { PageSection } from '../../../components/PageSection.tsx'
 import { SegmentedField } from '../../../components/SegmentedField.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
@@ -55,15 +55,14 @@ export function AbsenceSettings() {
         />
         {duration === 'date' && (
           <FormField label={text.lastDay} error={dateError}>
-            <Input
-              type="date"
+            <DateInput
               name="absenceLastDay"
               value={date}
               min={today}
               max={lastAllowed}
               aria-invalid={Boolean(dateError)}
-              onChange={(event) => {
-                setDate(event.target.value)
+              onValueChange={(next) => {
+                setDate(next)
                 setDateError(undefined)
               }}
             />

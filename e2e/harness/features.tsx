@@ -21,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
     tenant={params.get('tenant') ?? undefined}
     legal={imprintUrl || privacyUrl ? { imprintUrl, privacyUrl } : undefined}
     storageMode={storageMode}
+    storageName={params.get('storageName') ?? undefined}
     apiBaseUrl="/api"
     features={features}
     initialPath={params.get('path') ?? undefined}

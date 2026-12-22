@@ -1,4 +1,5 @@
 import { AppError } from '../../../utils/appError.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
 import { LocalStorageList } from '../../../utils/localStorageList.ts'
 import type { Task, TaskChecklistItem, TaskInput, TaskQuery, TaskRepository, TaskStatus } from '../types/task.ts'
 import {
@@ -10,7 +11,7 @@ import {
   sortTasks,
 } from '../utils/task.ts'
 
-const DEFAULT_STORAGE_KEY = 'calendar.tasks.v1'
+const STORAGE_KEY = 'calendar.tasks.v1'
 
 const createId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -90,8 +91,8 @@ export class LocalTaskRepository implements TaskRepository {
   readonly #tasks: LocalStorageList<Task>
   readonly #blocks: TaskBlockStore | undefined
 
-  constructor(storageKey = DEFAULT_STORAGE_KEY, blocks?: TaskBlockStore) {
-    this.#tasks = new LocalStorageList(storageKey, parseTask, 'saveTasksFailed')
+  constructor(storageName?: string, blocks?: TaskBlockStore) {
+    this.#tasks = new LocalStorageList(scopedKey(STORAGE_KEY, storageName), parseTask, 'saveTasksFailed')
     this.#blocks = blocks
   }
 

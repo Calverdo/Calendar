@@ -101,3 +101,33 @@ test('moves events, tasks and templates from this browser into the account on si
     ]),
   ).toEqual(['[]', '[]'])
 })
+
+test('moves settings of the browser into a new account without replacing choices made there', async ({ page }) => {
+  const user = await createUser('Anna')
+  await api(user, 'PATCH', '/preferences', { theme: 'light' })
+  await page.goto('/')
+  await expect(page.locator('.headerTitle')).toBeVisible()
+  await page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('calendar.preferences.v1') ?? '{}')
+    localStorage.setItem(
+      'calendar.preferences.v1',
+      JSON.stringify({ ...stored, theme: 'dark', defaultView: 'month', showSecondTimeZone: true }),
+    )
+  })
+  await page.goto('/login')
+  await page.getByLabel('E-Mail').fill(user.email)
+  await page.locator('input[name=password]').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  const prompt = page.getByRole('dialog', { name: 'Lokale Daten übernehmen?' })
+  await expect(prompt).toContainText('deine Einstellungen')
+  await prompt.getByRole('button', { name: 'In mein Konto übernehmen' }).click()
+  await expect(prompt).toHaveCount(0)
+  expect((await api(user, 'GET', '/preferences')).data).toMatchObject({
+    theme: 'light',
+    defaultView: 'month',
+    showSecondTimeZone: true,
+  })
+  await page.reload()
+  await expect(page.locator('.headerTitle')).toBeVisible()
+  await expect(prompt).toHaveCount(0)
+})

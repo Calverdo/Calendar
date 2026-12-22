@@ -6,20 +6,22 @@ import { LocalTaskRepository } from '../features/tasks/index.ts'
 import { LocalTemplateRepository } from '../features/templates/index.ts'
 import type { CalendarDataSource, DataRepositories } from './types.ts'
 
-export const createLocalRepositories = (): DataRepositories => {
-  const events = new LocalEventRepository()
+export const createLocalRepositories = (storageName?: string): DataRepositories => {
+  const events = new LocalEventRepository(storageName)
   return {
     mode: 'local',
     events,
     calendars: new LocalCalendarRepository(),
-    colors: new LocalColorRepository(),
-    preferences: new LocalPreferencesRepository(),
-    categories: new LocalCategoryRepository(),
-    tasks: new LocalTaskRepository(undefined, events),
-    templates: new LocalTemplateRepository(),
+    colors: new LocalColorRepository(storageName),
+    preferences: new LocalPreferencesRepository(storageName),
+    categories: new LocalCategoryRepository(storageName),
+    tasks: new LocalTaskRepository(storageName, events),
+    templates: new LocalTemplateRepository(storageName),
   }
 }
 
-export const localDataSource = (): CalendarDataSource => ({
-  connect: createLocalRepositories,
+export type LocalDataSourceOptions = { storageName?: string }
+
+export const localDataSource = ({ storageName }: LocalDataSourceOptions = {}): CalendarDataSource => ({
+  connect: () => createLocalRepositories(storageName),
 })

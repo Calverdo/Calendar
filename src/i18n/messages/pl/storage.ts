@@ -11,6 +11,7 @@ export const storage: Messages['storage'] = {
     tasks: (count) => (count === 1 ? 'jedno zadanie' : `${count} ${plural(count, 'zadanie', 'zadania', 'zadań')}`),
     templates: (count) =>
       count === 1 ? 'jeden szablon' : `${count} ${plural(count, 'szablon', 'szablony', 'szablonów')}`,
+    settings: 'Twoje ustawienia',
   },
   importing: 'Przenoszenie …',
   importConfirm: 'Przenieś na moje konto',

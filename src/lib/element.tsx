@@ -41,6 +41,7 @@ const FEATURE_ALIASES: Partial<Record<CalendarFeature, string>> = {
 const ATTRIBUTES = [
   'config',
   'storage-mode',
+  'storage-name',
   'api-base-url',
   'api-timeout-ms',
   'auth',
@@ -231,6 +232,7 @@ export class CalendarElement extends HTMLElement {
     const holidaySource = this.getAttribute('holiday-source')
     return {
       storageMode: isOneOf(STORAGE_MODES, storageMode) ? storageMode : undefined,
+      storageName: this.getAttribute('storage-name') ?? undefined,
       apiBaseUrl: this.getAttribute('api-base-url') ?? undefined,
       apiTimeoutMs: Number.isInteger(timeout) && timeout > 0 ? timeout : undefined,
       config: this.config,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FormField } from '../../../components/FormField.tsx'
-import { Input } from '../../../components/Input.tsx'
+import { TimeInput } from '../../../components/DateInput.tsx'
 import { PageSection } from '../../../components/PageSection.tsx'
 import { SelectField } from '../../../components/SelectField.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
@@ -48,14 +48,13 @@ export function DailyDigestSettings({ canPush, canEmail, emailVerified }: DailyD
         />
         {value !== 'off' && (
           <FormField label={text.time}>
-            <Input
-              type="time"
+            <TimeInput
               name="dailyDigestTime"
               step={900}
               value={time}
               disabled={isPending}
               aria-invalid={!isPlanningTime(time)}
-              onChange={(event) => changeTime(event.target.value)}
+              onValueChange={(next) => changeTime(next)}
             />
           </FormField>
         )}

@@ -13,8 +13,9 @@ Eingeschaltet über `VITE_FEATURE_AUTH=true`. Ist der Schalter aus, gibt es kein
 - **Speicher je nach Sitzung:** Angemeldet werden Termine über die API geladen und gespeichert, abgemeldet wieder lokal. Der Wechsel passiert automatisch.
 - **Sitzung beim Start:** Die App fragt beim Laden `GET /auth/me` ab und zeigt bis zur Antwort kurz „Lädt …“, damit nicht erst lokale und dann Konto-Termine erscheinen.
 - **Abgelaufene Sitzung:** Antwortet die API bei einem Termin-Aufruf mit 401, gilt man als abgemeldet und sieht wieder die lokalen Termine.
-- **Lokale Daten übernehmen:** Liegen nach der Anmeldung Termine, Aufgaben oder Vorlagen im localStorage, fragt die App einmal (`LazyLocalImportPrompt`, Zählung wie „2 Termine, eine Aufgabe und eine Vorlage“):
+- **Lokale Daten übernehmen:** Liegen nach der Anmeldung Termine, Aufgaben, Vorlagen oder geänderte Einstellungen im localStorage, fragt die App einmal (`LazyLocalImportPrompt`, Zählung wie „2 Termine, eine Aufgabe und eine Vorlage“):
   - *In mein Konto übernehmen:* `importLocalData` (`features/storage/utils`) legt nacheinander Kategorien (gleichnamige im Konto werden wiederverwendet), Aufgaben (ohne Zuständige, erledigte ohne Wiederholung), Termine (Serien und herausgelöste Einzeltermine bleiben verknüpft, Kategorien und `taskId` zeigen auf die neuen IDs), Vorlagen (bei gleichem Namen mit „(2)“ usw.) und eigene Farben an. Jeder Schritt wird unter `calendar.localImportProgress.v1` (je Nutzer) gemerkt; bricht die Übernahme ab, setzt ein neuer Versuch dort fort, ohne etwas doppelt anzulegen. Erst danach wird der localStorage geleert. Ist eine Funktion im Konto abgeschaltet (z. B. `tasks`), bleiben diese Daten lokal.
+  - *Einstellungen* (Darstellung, Startansichten, Sprache, Zeitzone, Feiertage, Planung) wandern mit, aber nur, wenn im Konto noch der Standard steht (`settingsToTransfer`). Was im Konto schon gewählt ist, bleibt. E-Mail- und Benachrichtigungs-Einstellungen gehören nur zum Konto
   - *Nur in diesem Browser behalten:* Die Daten bleiben lokal. Für dieses Konto wird nicht mehr gefragt (gemerkt unter `calendar.localImportDeclined.v1`).
 - **Formulare:** Prüfung im Browser:
   - E-Mail-Format

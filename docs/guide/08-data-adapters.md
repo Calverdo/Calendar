@@ -32,6 +32,7 @@ import { Calendar, localDataSource, restDataSource, tenantDataSource } from '@ca
 | `liveUpdates` | `true` | `false` turns live updates of events off |
 | `notifications` | `true` | `false` turns the bell off. Without chat, live updates and notifications no WebSocket is opened |
 | `chatSocketUrl` | from `baseUrl` | Address of the WebSocket, used by the chat and live updates |
+| `storageName` | – | Own browser storage for guests, also an option of `localDataSource({ storageName })` |
 
 Note that `restDataSource` defaults to `auth: true`, while the `auth` feature of the component defaults to off.
 
@@ -61,8 +62,9 @@ const myDataSource: CalendarDataSource = {
 - `connect` returns the repositories for the current state. It is called again on sign-in and sign-out.
 - `createAuthRepository` is optional. Without it there is no sign-in in the widget.
 - `holidays`, `chat`, `categories` and `shared` are optional. Without `chat` there is no chat, without `categories` no categories, without `shared` public links cannot be opened, and without `holidays` they are computed in the browser.
-- `mode: 'remote'` makes the calendar offer to move local events, tasks and templates (with categories and custom colors) into the account after sign-in. An interrupted move continues where it stopped, without creating anything twice.
+- `mode: 'remote'` makes the calendar offer to move local events, tasks and templates (with categories, custom colors and changed settings) into the account after sign-in. Settings the account already changed stay as they are. An interrupted move continues where it stopped, without creating anything twice.
 - Optional methods switch their feature on: `events.search`, `events.respond`, `events.setReminders`, `events.subscribe` (live updates), `events.listTrash` / `restore` / `purge` (trash), `events.move` (moving events to another calendar), `calendars.getFeed` / `createFeed` / `deleteFeed`, `calendars.getShare` / `createShare` / `deleteShare`. Without `search` the calendar searches the last and next year itself.
+- `events.batch(operations)` is optional and saves several changes together, all or none: `create`, `update`, `delete` and `restore` (type `EventOperation`), with the saved events (`null` for deleted ones) in the same order. `ref` names a created event, `seriesRef` puts its id into `event.seriesId`. Return `null` instead of a promise when these changes cannot be saved together. Without `batch` a series is changed step by step.
 - Call `onUnauthorized` when a session has run out. `getLanguage` returns the current language for your requests.
 - Errors with a known `code` are shown translated, others with their `message`.
 - `events.update(id, input, version)` and `events.remove(id, version)` get the `version` the user saw. Throw an error with code `eventChanged` if the stored event is newer; without `version`, save without checking.

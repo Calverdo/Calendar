@@ -12,7 +12,7 @@ import {
   type BookingHours,
 } from '../utils/booking.ts'
 import { minutesToTime, MINUTES_PER_DAY, MINUTES_PER_HOUR, timeToMinutes } from '../../../utils/date.ts'
-import { Input } from '../../../components/Input.tsx'
+import { TimeInput } from '../../../components/DateInput.tsx'
 
 type BookingHoursFieldProps = {
   value: readonly BookingHours[]
@@ -54,22 +54,18 @@ export function BookingHoursField({ value, error, onChange }: BookingHoursFieldP
                 {day.length === 0 && <span className="formHint">{text.unavailable}</span>}
                 {day.map((entry, index) => (
                   <span key={index} className="bookingHoursWindow">
-                    <Input
-                      type="time"
+                    <TimeInput
                       step={300}
                       aria-label={text.hoursFrom(label)}
                       value={entry.start}
-                      onChange={(event) => event.target.value && replace(entry, { start: event.target.value })}
+                      onValueChange={(next) => next && replace(entry, { start: next })}
                     />
                     <span aria-hidden="true">–</span>
-                    <Input
-                      type="time"
+                    <TimeInput
                       step={300}
                       aria-label={text.hoursTo(label)}
                       value={toTimeInput(entry.end)}
-                      onChange={(event) =>
-                        event.target.value && replace(entry, { end: toBookingEndTime(event.target.value) })
-                      }
+                      onValueChange={(next) => next && replace(entry, { end: toBookingEndTime(next) })}
                     />
                     <IconButton
                       plain

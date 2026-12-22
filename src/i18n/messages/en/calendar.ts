@@ -64,6 +64,7 @@ export const calendar = {
   },
   jump: {
     open: 'Go to date',
+    choose: 'Choose a date',
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
   },

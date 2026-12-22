@@ -41,6 +41,7 @@ export type RestDataSourceOptions = {
   liveUpdates?: boolean
   notifications?: boolean
   chatSocketUrl?: string
+  storageName?: string
 }
 
 export function restDataSource({
@@ -55,6 +56,7 @@ export function restDataSource({
   liveUpdates = true,
   notifications = true,
   chatSocketUrl,
+  storageName,
 }: RestDataSourceOptions): CalendarDataSource {
   const normalizedBaseUrl = baseUrl.replace(/\/+$/, '')
   const createApi = ({ getLanguage, onUnauthorized }: Partial<DataSourceContext>) =>
@@ -108,7 +110,7 @@ export function restDataSource({
   }
 
   const guestRepositories = (api: ReturnType<typeof createApi>): DataRepositories => ({
-    ...createLocalRepositories(),
+    ...createLocalRepositories(storageName),
     shared: new RemoteSharedCalendarRepository(api),
     bookings: createLazyBookingRepository(api),
     polls: createLazyPollRepository(api),

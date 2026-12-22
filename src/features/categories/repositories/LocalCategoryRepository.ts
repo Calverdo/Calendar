@@ -7,16 +7,17 @@ import {
   type Category,
 } from '../../../domain/category.ts'
 import type { CategoryRepository } from '../../storage/index.ts'
+import { scopedKey } from '../../../utils/storageKey.ts'
 import { LocalStorageList } from '../../../utils/localStorageList.ts'
 import { removeById, replaceById } from '../../../utils/list.ts'
 
-const DEFAULT_STORAGE_KEY = 'calendar.categories.v1'
+const STORAGE_KEY = 'calendar.categories.v1'
 
 export class LocalCategoryRepository implements CategoryRepository {
   readonly #categories: LocalStorageList<Category>
 
-  constructor(storageKey = DEFAULT_STORAGE_KEY) {
-    this.#categories = new LocalStorageList(storageKey, parseCategory, 'saveCategoriesFailed')
+  constructor(storageName?: string) {
+    this.#categories = new LocalStorageList(scopedKey(STORAGE_KEY, storageName), parseCategory, 'saveCategoriesFailed')
   }
 
   async listAll() {

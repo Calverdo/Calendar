@@ -11,6 +11,7 @@ import {
   type StorageMode,
 } from '../config/defaults.ts'
 import { isRecord } from '../utils/parse.ts'
+import { isStorageName } from '../utils/storageKey.ts'
 
 export const ROUTING_MODES = ['memory', 'browser'] as const
 
@@ -21,6 +22,7 @@ export const HOST_THEMES = ['light', 'dark', 'black'] as const
 export type CalendarOptions = {
   tenant?: string
   storageMode?: StorageMode
+  storageName?: string
   apiBaseUrl?: string
   apiTimeoutMs?: number
   features?: Partial<CalendarFeatures>
@@ -107,6 +109,7 @@ const messages: Reader = (value) => (isRecord(value) && Object.values(value).eve
 const EXPECTED: Record<CalendarOptionName, string> = {
   tenant: 'a non-empty string',
   storageMode: STORAGE_MODES.join(' or '),
+  storageName: 'up to 40 letters, digits, - or _',
   apiBaseUrl: 'a non-empty string',
   apiTimeoutMs: 'a positive integer',
   features: 'an object of feature names and booleans',
@@ -178,6 +181,7 @@ export function parseCalendarOptions(value: unknown): ParsedOptions {
   const readers: Record<CalendarOptionName, Reader> = {
     tenant: text,
     storageMode: oneOf(STORAGE_MODES),
+    storageName: (value) => (isStorageName(value) ? value : INVALID),
     apiBaseUrl: text,
     apiTimeoutMs: positiveInteger,
     features,

@@ -94,6 +94,10 @@ src/
 │  ├─ SelectField.tsx          Auswahlfeld aus Optionsliste
 │  ├─ NumberField.tsx          Ganzzahl mit Einheit
 │  ├─ DateTimeField.tsx        Datum + Uhrzeit in einer Zeile
+│  ├─ DateInput.tsx            Datums- und Zeitfeld: nativ auf Touch-Geräten und bei gleicher Sprache, sonst Textfeld im Format des Kalenders
+│  ├─ MonthPicker.tsx          Monatsauswahl als Popover zum Datumsfeld
+│  ├─ MiniMonth.tsx            Kleiner Monat für Jahresansicht, Kalender-Vorschau, Datumssprung und Monatsauswahl
+│  ├─ MonthGrid.tsx            Raster der Tage eines Monats
 │  ├─ ChoiceChip.tsx           Runder Auswahl-Chip (Radio oder Checkbox)
 │  ├─ IconButton.tsx           Symbol-Schaltfläche
 │  ├─ AnchoredPopover.tsx      Popover an der Mausposition (Schnelleingabe, Vorschau) mit Fokusrückgabe
@@ -177,7 +181,6 @@ src/
    │  ├─ types/
    │  └─ utils/                Aufteilung mehrtägiger Termine, sichtbare Höhe, überlappende Termine,
    │                           gemeinsame Attribute von Terminblock und Termin-Chip
-   │                           (components/MiniMonth: kleiner Monat für Jahresansicht und Kalender-Vorschau)
    ├─ events/                  Termine anlegen, bearbeiten, löschen
    │  ├─ components/           EventModal, DeleteEventModal, ColorPicker, RecurrenceFields, RecurrenceScopeModal, ScopeButtons, CustomColorSettings,
    │  │                        TimeZoneField, ReminderField, AttendeesField, LinksField
@@ -209,7 +212,7 @@ src/
    │  ├─ context/              StorageContext, StorageProvider (inkl. version/invalidate zum Neuladen)
    │  ├─ hooks/                useStorage, useColorRepository, usePreferencesRepository
    │  ├─ types/                storage.ts: alle Repository-Schnittstellen (Vertrag der Daten-Adapter)
-   │  └─ utils/                importLocalData (lokale Daten ins Konto übernehmen, mit Fortschritt)
+   │  └─ utils/                importLocalData (lokale Daten ins Konto übernehmen, mit Fortschritt), localSettings (geänderte Einstellungen mitnehmen)
    ├─ calendars/               Kalenderauswahl (persönlich und Teams), vorbereitet für den Team-Modus
    │  ├─ components/           CalendarSwitcher (Button und Fenster), ActiveCalendarIndicator (Plakette im Kopf),
    │  │                        CalendarPreview (Monatsvorschau), InvitationList (offene Einladungen),

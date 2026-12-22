@@ -1,5 +1,7 @@
 .fieldToggle {
   flex: none;
+  min-width: 44px;
+  min-height: 36px;
   font-size: var(--font-size-sm);
   color: var(--color-accent);
 }

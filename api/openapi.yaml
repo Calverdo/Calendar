@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.6.0
+  version: 3.8.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -25,12 +25,13 @@ info:
 
     **Tenants** (public multi-tenant backend, `tenantDataSource`): every request carries the header
     `X-Calendar-Tenant: <public tenant id>`. A backend with exactly one tenant may ignore it. A multi-tenant backend
-    answers `403` with `unknownTenant` for an unknown or suspended id and `403` with `originNotAllowed` when `Origin` is
+    answers `403` with `unknownTenant` for an unknown or deleted id and `403` with `originNotAllowed` when `Origin` is
     not in the tenant's allowed origins. The tenant id is public; it never proves anything on its own.
     The public service answers `400` with `tenantRequired` when the header is missing, so it cannot be used without a
     tenant. A tenant is only available once its settings have both legal links (`legal.imprintUrl` and
     `legal.privacyUrl`) and an owner has accepted the current terms and data processing agreement in the host
-    dashboard: until then every request, `GET /tenant/config` included, answers `403` with `tenantUnavailable`. Only `GET /provider` works without a tenant.
+    dashboard: until then, and while it is suspended, every request, `GET /tenant/config` included, answers `403` with
+    `tenantUnavailable`. Only `GET /provider` works without a tenant.
 
     **Host token sign-in** (`getUserToken`): when `GET /auth/me` answers `401`, the component asks the host page for a
     token and exchanges it at `POST /auth/token` for a session. The same happens when any request answers `401` later.
@@ -173,7 +174,7 @@ info:
     | `wrongCurrentPassword` | 403 | The current password is wrong when changing it |
     | `tenantRequired` | 400 | The public tenant service got a request without `X-Calendar-Tenant` |
     | `unknownTenant` | 403 | `X-Calendar-Tenant` names no known tenant |
-    | `tenantUnavailable` | 403 | The tenant has no imprint or no privacy link yet, or no owner has accepted the current terms and data processing agreement |
+    | `tenantUnavailable` | 403 | The tenant is suspended or not approved yet, has no imprint or no privacy link yet, or no owner has accepted the current terms and data processing agreement |
     | `emailNotVerified` | 403 | The email address must be confirmed first (accepting an invitation, sending a poll by email) |
     | `featureDisabled` | 403 | The tenant turned the feature off (`registration`, `attachments`, `publicLinks`, `subscriptions`, `dataExport`, …) |
     | `originNotAllowed` | 403 | `Origin` is not allowed for the tenant |
@@ -933,6 +934,55 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+  /events/batch:
+    post:
+      tags: [Events]
+      x-feature: core
+      summary: Save several changes together
+      description: |
+        Runs up to 500 operations in the given order, all or none: when one fails, nothing changes and the answer is
+        the problem of that operation. Mails, notifications and live messages are only sent after everything is saved.
+        The calendar uses it for "this and following" and "all" of a series and for undo.
+        Every operation follows the rules of its single endpoint: `create` of `POST /events`, `update` of
+        `PUT /events/{eventId}`, `delete` of `DELETE /events/{eventId}`, `restore` of `POST /events/{eventId}/restore`
+        (x-feature trash). `version` replaces `If-Match` (`412` with `eventChanged`).
+        `ref` names a created event so later operations can link to it with `seriesRef`, which replaces `event.seriesId`.
+        Optional: when a backend answers `404` without a code or with `notFound`, `405` or `501`, the calendar sends the
+        changes one by one. A `404` for a missing event therefore needs the code `eventNotFound`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [operations]
+              properties:
+                operations:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items: { $ref: '#/components/schemas/EventOperation' }
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '200':
+          description: The saved events in the order of the operations, `null` for deleted ones
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events]
+                properties:
+                  events:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: '#/components/schemas/CalendarEvent'
+                        - type: 'null'
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
   /events/search:
     get:
       tags: [Events]
@@ -2209,8 +2259,10 @@ paths:
         `tenant` is set. What this sets wins over the page: built-in defaults, then the settings on the page, then
         this. Fields left out still come from the page. Storage, connection and link settings (`tenant`,
         `storageMode`, `apiBaseUrl`, `routing`) and the `auth` feature are ignored here; a tenant always signs in.
-        Answer `404` or an empty object when the tenant has no settings. May be cached for a short time.
-        `403` with `tenantUnavailable` while `legal.imprintUrl` or `legal.privacyUrl` is missing: the component then
+        Answer `404` or an empty object when the tenant has no settings. May be cached for a short time; then send
+        `Vary: Origin, X-Calendar-Tenant`, because the address is the same for every tenant.
+        `403` with `tenantUnavailable` while the tenant is suspended or `legal.imprintUrl` or `legal.privacyUrl` is
+        missing: the component then
         shows a notice instead of the calendar. It does the same when the answer lacks one of the two links.
       security: []
       responses:
@@ -4681,6 +4733,35 @@ components:
           default: []
           items: { $ref: '#/components/schemas/ISODate' }
           description: Additional occurrences (`RDATE`) after the start, independent of `until` and `count`.
+    EventOperation:
+      oneOf:
+        - type: object
+          required: [type, calendarId, event]
+          properties:
+            type: { const: create }
+            calendarId: { type: string }
+            ref: { type: string, description: 'Name of the new event for later operations of the same request' }
+            seriesRef: { type: string, description: '`ref` of an earlier `create`, becomes the `seriesId`' }
+            event: { $ref: '#/components/schemas/EventInput' }
+        - type: object
+          required: [type, id, event]
+          properties:
+            type: { const: update }
+            id: { type: string }
+            version: { type: integer, minimum: 1 }
+            seriesRef: { type: string, description: '`ref` of an earlier `create`, becomes the `seriesId`' }
+            event: { $ref: '#/components/schemas/EventInput' }
+        - type: object
+          required: [type, id]
+          properties:
+            type: { const: delete }
+            id: { type: string }
+            version: { type: integer, minimum: 1 }
+        - type: object
+          required: [type, id]
+          properties:
+            type: { const: restore }
+            id: { type: string }
     EventInput:
       type: object
       required: [title, startDate, start, endDate, end, description, color, recurrence, excludedDates, seriesId, originalDate]

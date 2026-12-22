@@ -5,11 +5,16 @@ Standardmäßig wird **nur der localStorage** des Browsers verwendet. Die Daten 
 | Schlüssel            | Inhalt                         |
 | -------------------- | ------------------------------ |
 | `calendar.events.v1` | Alle Termine als JSON-Array    |
+| `calendar.events.v1.trash` | Papierkorb |
+| `calendar.categories.v1` | Kategorien |
+| `calendar.preferences.v1` | Einstellungen |
 | `calendar.colors.v1` | Eigene Farben als Hex-Werte    |
 | `calendar.tasks.v1`  | Aufgaben als JSON-Array        |
 | `calendar.taskLayout.v1` | Aufgaben als Liste oder Board |
 | `calendar.templates.v1` | Vorlagen für Termine und Aufgaben |
 | `calendar.pollAnswers.v1` | Je Umfrage-Link die eigene Antwort (ID und Token zum Ändern), höchstens 50 |
+
+Mit `storageName` steht der Name hinter `calendar.`, z. B. `calendar.team-a.events.v1`.
 
 ## Datenmodell eines Termins
 
@@ -65,9 +70,9 @@ type Recurrence = {
 - Ältere Termine ohne `recurrence` und `excludedDates` werden als einmalige Termine gelesen, ältere Wiederholungen ohne `monthlyMode` und `count` mit `'dayOfMonth'` und `null`
 - Ältere Termine mit dem früheren Feld `date` werden beim Lesen automatisch übernommen (`endDate` = `startDate`) und beim nächsten Speichern im neuen Format geschrieben
 - `calendarId` ist `'personal'` für den persönlichen Kalender (`PERSONAL_CALENDAR_ID` in `config/calendars.ts`), sonst die ID des Team-Kalenders. Ältere lokale Termine mit `'local'` werden beim Lesen dem persönlichen Kalender zugeordnet.
-- `createdAt` und `updatedAt` sind ISO-Zeitstempel, gedacht für spätere Synchronisierung
+- `createdAt` und `updatedAt` sind ISO-Zeitstempel
 
-## Vorbereitung für Server-Speicherung
+## Browser oder Server
 
 Der Zugriff auf Daten läuft ausschließlich über die Repository-Schnittstellen in `features/storage/types/storage.ts` (`StorageRepositories`). Die Umsetzungen liegen im jeweiligen Feature (`features/<feature>/repositories/`, z. B. `LocalEventRepository` und `RemoteEventRepository` in `events`). Ein Daten-Adapter aus `src/data/` (`localDataSource`, `restDataSource`, `tenantDataSource`) stellt sie zusammen, `lib/CalendarApp.tsx` ruft `dataSource.connect` je nach Sitzung auf und reicht das Ergebnis an den `StorageProvider`. Die Website wählt den Adapter über die `.env`:
 
@@ -76,7 +81,7 @@ Der Zugriff auf Daten läuft ausschließlich über die Repository-Schnittstellen
 
 Ist die Anmeldung eingeschaltet, entscheidet stattdessen die Sitzung: angemeldet `remote`, abgemeldet `local` (siehe [Anmeldung](07-sign-in.md)). Antwortet der Server nicht rechtzeitig oder ist er nicht erreichbar, zeigt der Kalender eine verständliche Fehlermeldung.
 
-`RemoteEventRepository` ist dafür bereits angelegt und erwartet eine REST-API mit `GET /events?from=&to=&calendarId=…` (`calendarId` einmal je sichtbarem Kalender, `personal` steht für den eigenen persönlichen Kalender; liefert alle Termine, die den Zeitraum überschneiden, also `startDate <= to` und `endDate >= from`, sowie alle Serien, die im Zeitraum mindestens ein Vorkommen haben; die Serien werden unverändert geliefert und im Browser aufgefächert), `GET /events?seriesId=` (Serie und alle mit ihr verknüpften Einzeltermine), `POST /events` (mit `calendarId` im Body), `PUT /events/:id` (ändert den Kalender nicht) und `DELETE /events/:id`. Eigene Farben werden auch im Remote-Modus vorerst lokal gespeichert.
+`RemoteEventRepository` spricht die REST-API mit `GET /events?from=&to=&calendarId=…` (`calendarId` einmal je sichtbarem Kalender, `personal` steht für den eigenen persönlichen Kalender; liefert alle Termine, die den Zeitraum überschneiden, also `startDate <= to` und `endDate >= from`, sowie alle Serien, die im Zeitraum mindestens ein Vorkommen haben; die Serien werden unverändert geliefert und im Browser aufgefächert), `GET /events?seriesId=` (Serie und alle mit ihr verknüpften Einzeltermine), `POST /events` (mit `calendarId` im Body), `PUT /events/:id` (ändert den Kalender nicht) und `DELETE /events/:id`. Eigene Farben werden auch im Remote-Modus vorerst lokal gespeichert.
 
 ---
 

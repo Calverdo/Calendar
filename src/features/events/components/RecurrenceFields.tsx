@@ -20,7 +20,7 @@ import {
   type RecurrenceFrequency,
   type RecurrenceValidationErrors,
 } from '../../../domain/recurrence.ts'
-import { Input } from '../../../components/Input.tsx'
+import { DateInput } from '../../../components/DateInput.tsx'
 
 type RecurrenceFieldsProps = {
   value: Recurrence | null
@@ -171,13 +171,12 @@ export function RecurrenceFields({ value, startDate, errors, onChange }: Recurre
 
           {endMode === 'date' && (
             <FormField label={m.events.lastOccurrence} error={errors.until}>
-              <Input
-                type="date"
+              <DateInput
                 name="recurrenceUntil"
                 min={startDate}
                 value={value.until ?? ''}
                 aria-invalid={Boolean(errors.until)}
-                onChange={(event) => onChange({ ...value, until: event.target.value })}
+                onValueChange={(next) => onChange({ ...value, until: next })}
               />
             </FormField>
           )}

@@ -4,7 +4,8 @@ import { FormActions } from '../../../components/FormActions.tsx'
 import { FormField } from '../../../components/FormField.tsx'
 import { IconButton } from '../../../components/IconButton.tsx'
 import { CloseIcon, PlusIcon } from '../../../components/Icons.tsx'
-import { Input, TextArea } from '../../../components/Input.tsx'
+import { DateInput, TimeInput } from '../../../components/DateInput.tsx'
+import { TextArea } from '../../../components/Input.tsx'
 import { NumberField } from '../../../components/NumberField.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { Switch } from '../../../components/Switch.tsx'
@@ -122,18 +123,16 @@ export function PollForm({ initialValues, isEditing, onSubmit, onCancel }: PollF
         <ol className="pollOptionInputs">
           {options.map((option, index) => (
             <li key={index} className="pollOptionInput">
-              <Input
-                type="date"
+              <DateInput
                 aria-label={text.date(index + 1)}
                 value={option.date}
-                onChange={(event) => changeOption(index, { date: event.target.value })}
+                onValueChange={(next) => changeOption(index, { date: next })}
               />
-              <Input
-                type="time"
+              <TimeInput
                 step={300}
                 aria-label={text.start(index + 1)}
                 value={option.start}
-                onChange={(event) => changeOption(index, { start: event.target.value })}
+                onValueChange={(next) => changeOption(index, { start: next })}
               />
               <IconButton
                 plain

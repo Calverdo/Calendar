@@ -20,7 +20,10 @@ const fromIntl = (locale: LocaleWithWeekInfo): WeekInfo | null => {
   const info = locale.getWeekInfo?.() ?? locale.weekInfo
   if (!info) return null
   const firstDay = info.firstDay % 7
-  return { firstDay, minimalDays: info.minimalDays ?? (firstDay === ISO_WEEK.firstDay ? ISO_WEEK : SUNDAY_WEEK).minimalDays }
+  return {
+    firstDay,
+    minimalDays: info.minimalDays ?? (firstDay === ISO_WEEK.firstDay ? ISO_WEEK : SUNDAY_WEEK).minimalDays,
+  }
 }
 
 export function getWeekInfo(tag: string): WeekInfo {

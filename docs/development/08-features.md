@@ -54,6 +54,7 @@ Umschaltbar über **Tag / Woche / Monat / Jahr / Agenda / Aufgaben** in der Kopf
   - *Dieser und alle folgenden:* Die Serie endet am Vortag. Beim Bearbeiten beginnt ab diesem Termin eine neue Serie mit den neuen Werten. Bei „Endet nach Anzahl“ übernimmt sie die verbleibende Anzahl. Wird nur angeboten, wenn es vorher noch Termine gibt.
   - *Alle Termine:* Die Änderung gilt für die ganze Serie. Wird der Termin dabei um Tage verschoben, verschiebt sich die ganze Serie mit.
   - Wird die Wiederholungsregel selbst geändert, gibt es nur „Dieser und alle folgenden“ und „Alle Termine“, beim ersten Termin wird ohne Nachfrage die ganze Serie geändert.
+- **In einem Schritt:** `seriesActions.ts` plant alle Änderungen einer Serie als Liste von `EventOperation`, `saveTogether` (`eventBatch.ts`) schickt sie gemeinsam an `EventRepository.batch`, beim Backend `POST /events/batch`. Entweder wird alles gespeichert oder nichts, auch beim Rückgängigmachen und im localStorage. Fehlt `batch` (eigener Adapter, älteres Backend, CalDAV-Kalender), laufen die Änderungen nacheinander.
 - **Herausgelöste Einzeltermine** gehören weiter zur Serie: Sie werden mit „Alle Termine“ bzw. „Dieser und alle folgenden“ gelöscht, und wechseln bei einer Aufteilung zur neuen Serie.
 - Wird ein Termin in eine andere Woche verschoben, springt der Kalender nach dem Speichern dorthin
 
@@ -357,13 +358,14 @@ Feature unter `features/hostEvents/` (Schalter `hostEvents`, nur remote und ange
 - **Duplizieren** im Termin-Dialog öffnet einen neuen Termin mit den aktuellen Werten des Dialogs, auch noch nicht gespeicherten. Die Kopie bekommt eine neue `uid`, verliert die Verknüpfung zu einer Serie, und alle Teilnehmer stehen wieder auf „keine Antwort“. Angelegt wird sie erst beim Speichern, im Kalender aus dem Feld **Kalender**.
 - **Kalender wählen und verschieben:** Das Feld **Kalender** im Dialog bietet die eigenen Kalender mit Recht zum Anlegen und die beschreibbaren CalDAV-Kalender an (`calendarChoices` aus `CalendarPage`). Bei bestehenden Terminen erscheint es nur für Serien und Einzeltermine, die man löschen darf (`canMoveEvent`); herausgelöste Termine wandern mit ihrer Serie. Beim Speichern wird erst die Änderung gespeichert und dann verschoben (`useEvents.moveEvent`, `POST /events/{eventId}/move`), mit Rückgängig. Kategorien entfallen, weil sie zum alten Kalender gehören. Zwischen Kalender und CalDAV verschiebt `withCaldavEvents` durch Anlegen im Ziel und Löschen des Originals.
 - **Löschen** fragt nur noch bei Serien nach (welche Termine). Einzeltermine werden sofort gelöscht.
-- Nach dem Löschen und nach dem Verschieben oder Ändern der Dauer per Ziehen erscheint unten für acht Sekunden ein Hinweis mit **Rückgängig**. `features/events/utils/undo.ts` zeichnet dafür jede Änderung am Speicher auf (anlegen, ändern, löschen, mit dem Stand davor) und nimmt sie rückwärts zurück. Gelöschte Termine werden neu angelegt. Verweisen herausgelöste Termine auf eine wiederhergestellte Serie, wird die neue ID eingesetzt. Ist ein vorheriger Stand nicht bekannt, gibt es kein Rückgängig.
+- Nach dem Löschen und nach dem Verschieben oder Ändern der Dauer per Ziehen erscheint unten für acht Sekunden ein Hinweis mit **Rückgängig**. `features/events/utils/undo.ts` zeichnet dafür jede Änderung am Speicher auf (anlegen, ändern, löschen, mit dem Stand davor) und nimmt sie rückwärts zurück. Gelöschte Termine kommen aus dem Papierkorb zurück, ohne Papierkorb werden sie neu angelegt. Verweisen herausgelöste Termine auf eine wiederhergestellte Serie, wird die neue ID eingesetzt. Ist ein vorheriger Stand nicht bekannt, gibt es kein Rückgängig.
 
 ## Design
 
+- **Datums- und Zeitfelder** (`components/DateInput.tsx`): Passt die gewählte Sprache zur Sprache des Browsers, sind es die Felder des Browsers. Sonst ein Textfeld im Format der gewählten Sprache mit Monatsauswahl (`MonthPicker`), das auch kurze Eingaben versteht („5.3.“, „930“, „9:30 pm“, `utils/dateInput.ts`). Auf Touch-Geräten bleibt es immer beim Feld des Geräts.
 - Farben und Layout basieren auf dem ursprünglichen Kalender-Design
 - **Hell- und Dunkelmodus**, standardmäßig nach Systemeinstellung
-- Manuell umschaltbar über `document.documentElement.dataset.theme = 'dark' | 'light'`. Einen Schalter in der Oberfläche gibt es noch nicht.
+- Umschaltbar in den Einstellungen (System, Hell, Dunkel, Schwarz); der Host gibt mit `theme` vor, was bei „System“ gilt. Gesetzt wird `data-theme` am Wurzelelement des Widgets (`PreferencesProvider`).
 - Die Farben beider Modi stehen nur einmal in `variables.css` (CSS-Funktion `light-dark()`, unterstützt von allen aktuellen Browsern)
 - Auf kleinen Bildschirmen lässt sich das Raster seitlich scrollen
 
