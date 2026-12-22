@@ -87,6 +87,13 @@ export const auth: Messages['auth'] = {
     unverified: 'Não confirmado',
     verificationSent: 'Enviamos um link de confirmação. Não chegou nada?',
     resendVerification: 'Reenviar link de confirmação',
+    changeEmail: 'Alterar endereço de e-mail',
+    changeEmailOpen: 'Alterar endereço de e-mail …',
+    newEmail: 'Novo endereço de e-mail',
+    changeEmailSubmit: 'Enviar link de confirmação',
+    changeEmailSent: (email: string) =>
+      `Enviamos um link para ${email}. Seu endereço só muda depois que você clicar nele.`,
+    sameEmail: 'Este já é o seu endereço.',
     passwordTitle: 'Alterar senha',
     passwordDescription: 'Os outros dispositivos serão desconectados em seguida.',
     currentPassword: 'Senha atual',

@@ -53,17 +53,15 @@ const guestOnly = (page: ReactNode) => authPage(<AuthGate access="guest">{loaded
 
 const withAuth = (page: ReactNode) => <AuthGate access="any">{loaded(page)}</AuthGate>
 
-const usersOnly = (page: ReactNode) => <AuthGate access="user">{loaded(page)}</AuthGate>
-
 const accountsOnly = (page: ReactNode) => <AuthGate access="account">{loaded(page)}</AuthGate>
 
 const teamsOnly = (page: ReactNode) => <TeamsGate>{accountsOnly(page)}</TeamsGate>
 
 const routes: RouteObject[] = [
   { path: ROUTES.calendar, element: <CalendarPage /> },
-  { path: ROUTES.settings, element: usersOnly(<SettingsPage />) },
+  { path: ROUTES.settings, element: loaded(<SettingsPage />) },
   { path: ROUTES.createCalendar, element: teamsOnly(<CreateCalendarPage />) },
-  { path: ROUTES.calendarSettings, element: usersOnly(<CalendarSettingsPage />) },
+  { path: ROUTES.calendarSettings, element: loaded(<CalendarSettingsPage />) },
   { path: ROUTES.login, element: guestOnly(<LoginPage />) },
   { path: ROUTES.register, element: guestOnly(<RegisterPage />) },
   { path: ROUTES.forgotPassword, element: guestOnly(<ForgotPasswordPage />) },

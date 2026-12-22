@@ -21,7 +21,7 @@ import { useStorage } from '../../storage/index.ts'
 import type { useEventEditor } from '../hooks/useEventEditor.ts'
 import type { EditorState } from '../types/editor.ts'
 import type { EventSources } from '../types/eventSource.ts'
-import { getEditorAccess, withCurrentCalendar } from '../utils/editorAccess.ts'
+import { getEditorAccess, getEventActions, withCurrentCalendar } from '../utils/editorAccess.ts'
 import { getSourceText } from '../utils/eventLabels.ts'
 
 type Events = ReturnType<typeof useEvents>
@@ -105,14 +105,9 @@ export function CalendarEventEditor({
   const closeEditor = editor.close
   const occurrence = shown.occurrence
   const source = occurrence ? eventSources.get(occurrence.calendarId) : undefined
-  const { isExternal, isCaldav, isPeer, isLocked, canChooseCalendar } = getEditorAccess({
-    occurrence,
-    readOnly,
-    canCreate,
-    supportsMove,
-    canEditEvent,
-    canMoveEvent,
-  })
+  const access = { occurrence, readOnly, canCreate, supportsMove, canEditEvent, canMoveEvent }
+  const { isExternal, isCaldav, isPeer, isLocked, canChooseCalendar } = getEditorAccess(access)
+  const actions = occurrence ? getEventActions({ ...access, occurrence, canDuplicate: features.duplicate }) : null
   const calendarField = canChooseCalendar
     ? {
         value: calendarId,
@@ -210,7 +205,7 @@ export function CalendarEventEditor({
                 candidates: attendeeCandidates,
                 ownEmail: currentUserEmail,
                 onRespond:
-                  respond && occurrence && !isExternal && !isPeer ? (status) => respond(occurrence, status) : undefined,
+                  respond && occurrence && actions?.canAnswer ? (status) => respond(occurrence, status) : undefined,
               }
             : undefined
         }
@@ -243,7 +238,7 @@ export function CalendarEventEditor({
           closeEditor()
           invalidate()
         }}
-        onDelete={occurrence && !isExternal && (!isPeer || isOwnRequest) ? () => onDelete(occurrence) : undefined}
+        onDelete={occurrence && (isOwnRequest || actions?.canDelete) ? () => onDelete(occurrence) : undefined}
         chat={
           occurrence && !isExternal && chat?.isAvailable(occurrence.calendarId)
             ? { key: getChatKey(occurrence), calendarId: occurrence.calendarId }
@@ -253,7 +248,7 @@ export function CalendarEventEditor({
         onDuplicate={features.duplicate && occurrence && canCreate && !isPeer ? onDuplicate : undefined}
         onAdopt={occurrence && isExternal && canCreate && !readOnly ? (input) => onDuplicate(input, true) : undefined}
         onRemindersChange={
-          setReminders && occurrence && !isExternal && !isPeer
+          setReminders && occurrence && actions?.canAnswer
             ? async (reminders) => {
                 await setReminders(occurrence, reminders)
                 closeEditor()

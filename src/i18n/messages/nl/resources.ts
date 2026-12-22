@@ -25,7 +25,6 @@ export const resources: Messages['resources'] = {
     search: 'Middelen zoeken',
     add: (name) => `${name} boeken`,
     remove: (name) => `${name} verwijderen`,
-    empty: 'Hier kunnen geen middelen worden geboekt.',
     noMatch: 'Geen middel past.',
     needsApproval: 'Bevestiging nodig',
     otherCalendar: 'Niet te boeken in deze agenda',

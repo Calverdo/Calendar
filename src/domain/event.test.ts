@@ -11,6 +11,7 @@ import {
   getLinkName,
   hasValidationErrors,
   matchesEventText,
+  moveToStartTime,
   normalizeEventInput,
   parseCalendarEvent,
   toOccurrenceInput,
@@ -23,6 +24,13 @@ const m = en
 describe('event', () => {
   it('measures durations across days', () => {
     expect(getEventDuration(eventInput({ start: '22:00', endDate: '2026-11-03', end: '02:00' }))).toBe(240)
+  })
+
+  it('keeps the duration when the start time moves, also across midnight', () => {
+    const late = { startDate: '2026-11-02', start: '23:00', endDate: '2026-11-03', end: '00:00' }
+    expect(moveToStartTime(late, '19:00')).toEqual({ ...late, start: '19:00', endDate: '2026-11-02', end: '20:00' })
+    const early = { startDate: '2026-11-02', start: '09:00', endDate: '2026-11-02', end: '11:30' }
+    expect(moveToStartTime(early, '23:15')).toEqual({ ...early, start: '23:15', endDate: '2026-11-03', end: '01:45' })
   })
 
   it('creates inputs from selected hour slots', () => {

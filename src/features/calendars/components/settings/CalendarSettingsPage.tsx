@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { useI18n } from '../../../../i18n/index.ts'
 import { PageLayout } from '../../../../components/PageLayout.tsx'
 import { PageSection } from '../../../../components/PageSection.tsx'
@@ -6,7 +6,7 @@ import { Tabs, type TabDefinition } from '../../../../components/Tabs.tsx'
 import { SETTINGS_CALENDARS_PATH } from '../../../../config/routes.ts'
 import { useTabParam } from '../../../../hooks/useTabParam.ts'
 import { useFeatures } from '../../../../context/HostContext.ts'
-import { useAuth } from '../../../authorization/index.ts'
+import { useAuth, useSignInRedirect } from '../../../authorization/index.ts'
 import { useCalendars } from '../../hooks/useCalendars.ts'
 import { useTeam } from '../../hooks/useTeam.ts'
 import type { CalendarSummary } from '../../types/calendar.ts'
@@ -197,8 +197,10 @@ function PersonalSettings({ calendar }: { calendar: CalendarSummary }) {
     common.exchange,
     common.trash,
   ])
-  const [active, select] = useTabParam(tabs)
+  const [active, select, isMissing] = useTabParam(tabs)
+  const signIn = useSignInRedirect(isMissing)
 
+  if (signIn) return <Navigate to={signIn} replace />
   return <Tabs label={settings.tabsLabel} tabs={tabs} value={active} onChange={select} />
 }
 
@@ -209,7 +211,9 @@ export function CalendarSettingsPage() {
   const { calendarId } = useParams()
   const { calendars, isLoading } = useCalendars()
   const calendar = calendars.find((entry) => entry.id === calendarId)
+  const signIn = useSignInRedirect(!calendar && !isLoading)
 
+  if (signIn) return <Navigate to={signIn} replace />
   if (!calendar)
     return (
       <PageLayout title={settings.title} back={back} variant="full">

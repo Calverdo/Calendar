@@ -1,5 +1,5 @@
 import type { Messages } from '../../../i18n/index.ts'
-import { validateEmail, type FieldErrors } from '../../../utils/validation.ts'
+import { normalizeEmail, validateEmail, type FieldErrors } from '../../../utils/validation.ts'
 import type { LoginInput, PasswordResetRequestInput, ProfileInput, RegisterInput } from '../types/auth.ts'
 
 export { EMAIL_MAX_LENGTH, normalizeEmail } from '../../../utils/validation.ts'
@@ -54,6 +54,9 @@ export const validateRegister = (values: RegisterFormValues, m: Messages): Field
 export const validateProfile = ({ name }: ProfileInput, m: Messages): FieldErrors<ProfileInput> => ({
   name: validateName(name, m),
 })
+
+export const validateNewEmail = (email: string, current: string, m: Messages) =>
+  validateEmail(email, m) ?? (normalizeEmail(email) === normalizeEmail(current) ? m.auth.account.sameEmail : undefined)
 
 export const validatePasswordResetRequest = (
   { email }: PasswordResetRequestInput,

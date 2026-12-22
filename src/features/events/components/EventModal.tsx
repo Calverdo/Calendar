@@ -17,9 +17,9 @@ import {
   normalizeEventInput,
   validateEventInput,
   type EditScope,
+  type EventColor,
   type EventInput,
   type EventOccurrence,
-  type AttendeeStatus,
 } from '../../../domain/event.ts'
 import { adaptRecurrenceToStart } from '../../../domain/recurrence.ts'
 import type { EventModalMode, EventTab } from '../types/eventModal.ts'
@@ -35,6 +35,8 @@ import { ColorPicker } from './ColorPicker.tsx'
 import { RecurrenceFields } from './RecurrenceFields.tsx'
 import { RecurrenceScopeModal } from './RecurrenceScopeModal.tsx'
 import { AttendeesField, type AttendeeCandidate } from './AttendeesField.tsx'
+import { OwnResponse, type EventAnswer } from './OwnResponse.tsx'
+import { ReminderField } from './ReminderField.tsx'
 import type { Category } from '../../../domain/category.ts'
 import type { EventResourceBooking } from '../../../domain/resource.ts'
 import { isEventChanged } from '../utils/conflict.ts'
@@ -64,10 +66,10 @@ const NO_CHAT: ChatKey = { eventId: '', occurrenceDate: null }
 export type AttendeeOptions = {
   candidates: readonly AttendeeCandidate[]
   ownEmail: string | null
-  onRespond?: (status: Exclude<AttendeeStatus, 'needsAction'>) => Promise<void>
+  onRespond?: (status: EventAnswer) => Promise<void>
 }
 
-export type CalendarChoice = { id: string; name: string }
+export type CalendarChoice = { id: string; name: string; color?: EventColor }
 
 export type CalendarFieldOptions = {
   value: string
@@ -156,7 +158,7 @@ export function EventModal({
   const mode: EventModalMode = occurrence ? 'edit' : 'create'
   const isRequest = requestTo !== undefined
   const isMoving = occurrence !== null && calendarField !== undefined && calendarField.value !== occurrence.calendarId
-  const { values, errors, setErrors, update, setField, setAllDay, changeStartDate, setRecurrence } =
+  const { values, errors, setErrors, update, setField, setAllDay, changeStartDate, changeStartTime, setRecurrence } =
     useEventForm(initialValue)
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null)
   const [pendingFiles, setPendingFiles] = useState<File[]>([])
@@ -183,6 +185,9 @@ export function EventModal({
     }
   })
   const { run: remove, isPending: isDeleting, error: deleteError } = useAsyncAction(async () => onDelete?.())
+  const ownAttendance = values.attendees.find(({ email }) => email === attendeeOptions?.ownEmail?.toLowerCase())
+  const respond = occurrence ? attendeeOptions?.onRespond : undefined
+  const hasOwnReminders = readOnly && features.reminders && onRemindersChange !== undefined
   const freeBusy = useFreeBusyRepository()
   const [isFindingTime, setFindingTime] = useState(false)
   const [savedTemplate, setSavedTemplate] = useState<string | null>(null)
@@ -246,7 +251,10 @@ export function EventModal({
 
   const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault()
-    if (readOnly) return
+    if (readOnly) {
+      if (hasOwnReminders && changesOnlyReminders(initialValue, values)) void save(values, 'all')
+      return
+    }
     const submitter = event.nativeEvent.submitter
     replanRef.current =
       submitter instanceof HTMLButtonElement && submitter.name === REPLAN_SUBMITTER ? submitter.value : null
@@ -272,7 +280,7 @@ export function EventModal({
     void save(pendingSave.input, scope)
   }
 
-  const tabDefinitions = compact<TabDefinition<EventTab> & { after?: ReactNode }>([
+  const tabDefinitions = compact<TabDefinition<EventTab> & { before?: ReactNode; after?: ReactNode }>([
     {
       value: 'general',
       label: m.events.tabs.general,
@@ -293,7 +301,11 @@ export function EventModal({
           setField={setField}
           setAllDay={setAllDay}
           changeStartDate={changeStartDate}
+          changeStartTime={changeStartTime}
         />
+      ),
+      after: hasOwnReminders && (
+        <ReminderField value={values.reminders} onChange={(reminders) => setField('reminders', reminders)} />
       ),
     },
     !isRequest && {
@@ -331,15 +343,25 @@ export function EventModal({
       (attendeeOptions.candidates.length > 0 || values.attendees.length > 0) && {
         value: 'attendees',
         label: m.calendars.settings.withCount(m.events.tabs.attendees, values.attendees.length),
+        before: ownAttendance && respond && (
+          <OwnResponse
+            status={ownAttendance.status}
+            onRespond={async (status) => {
+              await respond(status)
+              setField(
+                'attendees',
+                values.attendees.map((attendee) => (attendee === ownAttendance ? { ...attendee, status } : attendee)),
+              )
+            }}
+          />
+        ),
         content: (
           <>
             <AttendeesField
               attendees={values.attendees}
               candidates={attendeeOptions.candidates}
               startsAt={startsAt}
-              ownEmail={attendeeOptions.ownEmail}
               onChange={(attendees) => setField('attendees', attendees)}
-              onRespond={occurrence ? attendeeOptions.onRespond : undefined}
             />
             {findTimeButton}
           </>
@@ -393,10 +415,11 @@ export function EventModal({
       ),
     },
   ])
-  const tabs = tabDefinitions.map(({ after, ...tab }) => ({
+  const tabs = tabDefinitions.map(({ before, after, ...tab }) => ({
     ...tab,
     content: (
       <>
+        {before}
         {readOnly && !LIVE_TABS.includes(tab.value) ? (
           <fieldset className="readOnlyFields" disabled>
             {tab.content}
@@ -470,7 +493,7 @@ export function EventModal({
           />
 
           <div className="modalActions">
-            {!readOnly && (
+            {(!readOnly || (hasOwnReminders && changesOnlyReminders(initialValue, values))) && (
               <Button type="submit" isPending={isPending} pendingLabel={m.common.saving}>
                 {isRequest && mode === 'create' ? m.peers.sendRequest : m.common.save}
               </Button>

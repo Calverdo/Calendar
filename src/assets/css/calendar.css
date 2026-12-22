@@ -954,6 +954,17 @@ button.miniDay:disabled {
   -webkit-box-orient: vertical;
 }
 
+.ownResponse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ownResponseLabel {
+  font-size: var(--font-size-md);
+  font-weight: 500;
+}
+
 .eventPeekActions {
   display: flex;
   align-items: center;

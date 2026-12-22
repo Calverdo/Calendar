@@ -2,6 +2,7 @@ import type { PopoverAnchor } from '../../../components/AnchoredPopover.tsx'
 import { useHost } from '../../../context/HostContext.ts'
 import type { CalendarEvent, EventOccurrence } from '../../../domain/event.ts'
 import { getEventActions } from '../utils/editorAccess.ts'
+import type { EventAnswer } from '../../events/index.ts'
 import { EventPeek } from './EventPeek.tsx'
 
 type CalendarEventPeekProps = {
@@ -12,6 +13,7 @@ type CalendarEventPeekProps = {
   supportsMove: boolean
   canEditEvent: (event: CalendarEvent) => boolean
   canMoveEvent: (event: CalendarEvent) => boolean
+  onRespond?: (occurrence: EventOccurrence, status: EventAnswer) => Promise<void>
   onOpen: () => void
   onDuplicate: () => void
   onDelete: () => void
@@ -26,13 +28,14 @@ export function CalendarEventPeek({
   supportsMove,
   canEditEvent,
   canMoveEvent,
+  onRespond,
   onOpen,
   onDuplicate,
   onDelete,
   onClose,
 }: CalendarEventPeekProps) {
   const { features } = useHost()
-  const { canEdit, canDuplicate, canAdopt, canDelete } = getEventActions({
+  const { canEdit, canDuplicate, canAdopt, canDelete, canAnswer } = getEventActions({
     occurrence,
     readOnly,
     canCreate,
@@ -46,6 +49,7 @@ export function CalendarEventPeek({
       occurrence={occurrence}
       anchor={anchor}
       canEdit={canEdit}
+      onRespond={canAnswer && onRespond ? (status) => onRespond(occurrence, status) : undefined}
       onOpen={onOpen}
       onDuplicate={canDuplicate ? onDuplicate : undefined}
       onAdopt={canAdopt ? onDuplicate : undefined}

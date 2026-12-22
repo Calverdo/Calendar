@@ -12,13 +12,14 @@ import { useEventSource } from '../hooks/useEventSource.ts'
 import { getRecurrenceText, getSourceText } from '../utils/eventLabels.ts'
 import { EVENT_ACTION_KEYS, getEventKeyAction } from '../utils/eventKeys.ts'
 import { EventLinks } from './EventLinks.tsx'
-import { MeetingJoinLink } from '../../events/index.ts'
+import { MeetingJoinLink, OwnResponse, type EventAnswer } from '../../events/index.ts'
 import { EventResourceList } from '../../resources/index.ts'
 
 type EventPeekProps = {
   occurrence: EventOccurrence
   anchor: PopoverAnchor
   canEdit: boolean
+  onRespond?: (status: EventAnswer) => Promise<void>
   onOpen: () => void
   onDuplicate?: () => void
   onAdopt?: () => void
@@ -30,6 +31,7 @@ export function EventPeek({
   occurrence,
   anchor,
   canEdit,
+  onRespond,
   onOpen,
   onDuplicate,
   onAdopt,
@@ -91,12 +93,13 @@ export function EventPeek({
         <p className="eventPeekLine eventPeekMuted">
           {[
             m.calendar.peek.attendees(attendees),
-            attendance && m.calendar.ownResponse(m.events.attendeeStatus[attendance]),
+            attendance && !onRespond && m.calendar.ownResponse(m.events.attendeeStatus[attendance]),
           ]
             .filter(Boolean)
             .join(' · ')}
         </p>
       )}
+      {attendance && onRespond && <OwnResponse status={attendance} onRespond={onRespond} />}
       {occurrence.description && <p className="eventPeekDescription">{occurrence.description}</p>}
       <div className="eventPeekActions">
         {onDelete && (

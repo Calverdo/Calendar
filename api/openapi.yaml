@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.8.0
+  version: 3.9.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -440,6 +440,33 @@ paths:
         '204': { description: 'Deleted, session cookie cleared' }
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+  /auth/me/email:
+    post:
+      tags: [Auth]
+      x-feature: auth
+      summary: Ask to change the email address
+      description: |
+        Sends a link to the new address. The address only changes when `POST /auth/verify-email` receives the token of
+        this link; until then nothing changes. Confirmed as in `StepUp`. `409` with `emailTaken`. After the change the
+        old address gets a notice, links sent earlier stop working and open invitations move to the new address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/StepUp' }
+                - type: object
+                  required: [email]
+                  properties:
+                    email: { type: string, format: email }
+      responses:
+        '204': { description: Link sent }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
   /auth/me/password:
     post:
       tags: [Auth]
@@ -600,7 +627,9 @@ paths:
       tags: [Auth]
       x-feature: auth
       summary: Confirm the email address
-      description: '`410` with `invalidLink`.'
+      description: |
+        Confirms the address after registration, or the new address after `POST /auth/me/email`. `410` with
+        `invalidLink`, `409` with `emailTaken` when another account took the new address in the meantime.
       security: []
       requestBody:
         required: true
@@ -613,6 +642,7 @@ paths:
                 token: { type: string }
       responses:
         '204': { description: Confirmed }
+        '409': { $ref: '#/components/responses/Problem' }
         '410': { $ref: '#/components/responses/Problem' }
   /auth/verify-email/resend:
     post:
@@ -2687,6 +2717,7 @@ paths:
       description: |
         No session needed. Same rules for the range as `GET /events`.
         Leave out everything personal: `attendees` and `reminders` are always empty, `createdBy` is omitted or null.
+        Events from booking pages show only the title of the page, never the name or note of the person who booked.
         Chat messages are never available through a public link.
       security: []
       parameters:

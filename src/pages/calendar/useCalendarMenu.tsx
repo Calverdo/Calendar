@@ -21,7 +21,6 @@ import { compact } from '../../utils/list.ts'
 type CalendarMenuOptions = {
   activeCalendar: CalendarSummary
   isPeer: boolean
-  canOpenSettings: boolean
   hasAccountMenu: boolean
   onOpenPolls?: () => void
   onOpenTimeStats?: () => void
@@ -30,7 +29,6 @@ type CalendarMenuOptions = {
 export function useCalendarMenu({
   activeCalendar,
   isPeer,
-  canOpenSettings,
   hasAccountMenu,
   onOpenPolls,
   onOpenTimeStats,
@@ -39,7 +37,6 @@ export function useCalendarMenu({
   const settingsTabs = useCalendarSettingsTabs(activeCalendar)
   const canSetAbsence = useCanSetAbsence()
   const { absence } = useAbsence()
-  if (!canOpenSettings) return []
   const settings: CalendarMenuItem | false = !hasAccountMenu && {
     key: 'settings',
     label: m.common.settings,

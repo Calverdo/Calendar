@@ -87,6 +87,13 @@ export const auth: Messages['auth'] = {
     unverified: 'Niet bevestigd',
     verificationSent: 'We hebben je een bevestigingslink gestuurd. Niets ontvangen?',
     resendVerification: 'Bevestigingslink opnieuw versturen',
+    changeEmail: 'E-mailadres wijzigen',
+    changeEmailOpen: 'E-mailadres wijzigen …',
+    newEmail: 'Nieuw e-mailadres',
+    changeEmailSubmit: 'Bevestigingslink versturen',
+    changeEmailSent: (email: string) =>
+      `We hebben een link naar ${email} gestuurd. Je adres verandert pas als je erop klikt.`,
+    sameEmail: 'Dit is al je adres.',
     passwordTitle: 'Wachtwoord wijzigen',
     passwordDescription: 'Andere apparaten worden daarna uitgelogd.',
     currentPassword: 'Huidig wachtwoord',

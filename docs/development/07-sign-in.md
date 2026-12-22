@@ -106,6 +106,10 @@ Die Links in den E-Mails zeigen auf `/reset-password?token=…` und `/verify-ema
 | `POST /invitations/:id/accept` | – | `200` mit den `CalendarSummary[]` des Teams |
 | `POST /invitations/:id/decline` | – | `204` |
 
+**Ohne Anmeldung** sind Einstellungen und Kalender-Einstellungen mit den lokalen Tabs offen. Verlangt ein Link einen Tab oder Kalender, den es nur mit Konto gibt, führt `useSignInRedirect` zur Anmeldung und danach zurück.
+
+**E-Mail-Adresse ändern** (`EmailSection`): `POST /auth/me/email` mit neuer Adresse und Passwort bzw. frischer Anmeldung. Die Adresse ändert sich erst mit dem Link aus der Mail (`/verify-email`).
+
 **Einstellungen und eigene Farben** (`RemotePreferencesRepository`, `RemoteColorRepository`, nur angemeldet):
 
 | Aufruf | Body | Antwort |

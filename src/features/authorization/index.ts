@@ -1,5 +1,6 @@
 export { AuthProvider } from './context/AuthProvider.tsx'
 export { useAuth } from './hooks/useAuth.ts'
+export { useSignInRedirect } from './hooks/useSignInRedirect.ts'
 export { HostTokenAuthRepository } from './repositories/HostTokenAuthRepository.ts'
 export { RemoteAuthRepository } from './repositories/RemoteAuthRepository.ts'
 export { AccountMenu } from './components/AccountMenu.tsx'

@@ -5,7 +5,7 @@ import { OAUTH_CONNECTED, OAUTH_RESULT_PARAM } from '../../../utils/oauth.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 
 type AuthGateProps = {
-  access: 'guest' | 'any' | 'user' | 'account'
+  access: 'guest' | 'any' | 'account'
   children: ReactNode
 }
 
@@ -22,7 +22,6 @@ export function AuthGate({ access, children }: AuthGateProps) {
   const location = useLocation()
 
   const usesPassword = method === 'password'
-  if (access === 'user') return enabled && usesPassword && !user ? <Navigate to={ROUTES.calendar} replace /> : children
   if (!enabled) return <Navigate to={ROUTES.calendar} replace />
   if (access === 'guest' && !usesPassword) return <Navigate to={ROUTES.calendar} replace />
   if (access === 'account' && !user)

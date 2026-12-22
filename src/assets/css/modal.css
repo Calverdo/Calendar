@@ -148,6 +148,12 @@
   font-size: var(--font-size-sm);
 }
 
+@media (pointer: coarse) {
+  .drawerMenuShortcut {
+    display: none;
+  }
+}
+
 @keyframes drawerIn {
   from {
     transform: translateX(-100%);

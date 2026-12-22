@@ -352,7 +352,14 @@ export type HourSlot = { date: string; hour: number }
 
 export const ALL_DAY_TIME = '00:00'
 
-export const createEventInputForSlots = (first: HourSlot, last: HourSlot, timeZone: string | null): EventInput => {
+export const DEFAULT_EVENT_COLOR: EventColor = 'blue'
+
+export const createEventInputForSlots = (
+  first: HourSlot,
+  last: HourSlot,
+  timeZone: string | null,
+  color: EventColor = DEFAULT_EVENT_COLOR,
+): EventInput => {
   const end = (last.hour + 1) * MINUTES_PER_HOUR
   const endsNextDay = end >= MINUTES_PER_DAY
   return {
@@ -368,7 +375,7 @@ export const createEventInputForSlots = (first: HourSlot, last: HourSlot, timeZo
     allDay: false,
     timeZone,
     description: '',
-    color: 'blue',
+    color,
     recurrence: null,
     excludedDates: [],
     ...NO_SERIES_LINK,
@@ -396,11 +403,11 @@ export const newEventMeta = (timestamp = ''): EventRecordMeta => ({
   updatedAt: timestamp,
 })
 
-export const createEventInput = (date: string, hour: number, timeZone: string | null) =>
-  createEventInputForSlots({ date, hour }, { date, hour }, timeZone)
+export const createEventInput = (date: string, hour: number, timeZone: string | null, color?: EventColor) =>
+  createEventInputForSlots({ date, hour }, { date, hour }, timeZone, color)
 
-export const createAllDayEventInput = (startDate: string, endDate = startDate): EventInput => ({
-  ...createEventInputForSlots({ date: startDate, hour: 0 }, { date: startDate, hour: 0 }, null),
+export const createAllDayEventInput = (startDate: string, endDate = startDate, color?: EventColor): EventInput => ({
+  ...createEventInputForSlots({ date: startDate, hour: 0 }, { date: startDate, hour: 0 }, null, color),
   start: ALL_DAY_TIME,
   endDate,
   end: ALL_DAY_TIME,
@@ -449,6 +456,16 @@ export const getEventDuration = (period: EventPeriod & { allDay?: boolean }) =>
   period.allDay
     ? (getSpanDays(period) + 1) * MINUTES_PER_DAY
     : getSpanDays(period) * MINUTES_PER_DAY + timeToMinutes(period.end) - timeToMinutes(period.start)
+
+export const moveToStartTime = (period: EventPeriod, start: string): EventPeriod => {
+  const end = timeToMinutes(start) + getEventDuration(period)
+  return {
+    startDate: period.startDate,
+    start,
+    endDate: addDaysToISODate(period.startDate, Math.floor(end / MINUTES_PER_DAY)),
+    end: minutesToTime(end % MINUTES_PER_DAY),
+  }
+}
 
 const isMultiDayEvent = ({ startDate, endDate }: Pick<EventPeriod, 'startDate' | 'endDate'>) => startDate !== endDate
 

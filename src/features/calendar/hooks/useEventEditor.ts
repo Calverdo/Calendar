@@ -4,6 +4,7 @@ import {
   createEventInput,
   createEventInputForSlots,
   toOccurrenceInput,
+  type EventColor,
   type EventInput,
   type EventOccurrence,
 } from '../../../domain/event.ts'
@@ -23,6 +24,7 @@ type EventEditorOptions = {
   occurrences: readonly EventOccurrence[]
   canCreate: boolean
   viewerTimeZone: string
+  newEventColor?: EventColor
   linkedEvent?: OpenEventRequest
   onLinkedEventDone?: () => void
 }
@@ -39,6 +41,7 @@ export function useEventEditor({
   occurrences,
   canCreate,
   viewerTimeZone,
+  newEventColor,
   linkedEvent,
   onLinkedEventDone,
 }: EventEditorOptions) {
@@ -66,14 +69,17 @@ export function useEventEditor({
     [canCreate],
   )
   const openCreate = useCallback(
-    (date: string, hour: number) => openDraft(createEventInput(date, hour, viewerTimeZone)),
-    [openDraft, viewerTimeZone],
+    (date: string, hour: number) => openDraft(createEventInput(date, hour, viewerTimeZone, newEventColor)),
+    [openDraft, viewerTimeZone, newEventColor],
   )
   const openCreateRange = useCallback(
-    ({ first, last }: SlotRange) => openDraft(createEventInputForSlots(first, last, viewerTimeZone)),
-    [openDraft, viewerTimeZone],
+    ({ first, last }: SlotRange) => openDraft(createEventInputForSlots(first, last, viewerTimeZone, newEventColor)),
+    [openDraft, viewerTimeZone, newEventColor],
   )
-  const openCreateAllDay = useCallback((date: string) => openDraft(createAllDayEventInput(date)), [openDraft])
+  const openCreateAllDay = useCallback(
+    (date: string) => openDraft(createAllDayEventInput(date, date, newEventColor)),
+    [openDraft, newEventColor],
+  )
   const openEdit = useCallback((occurrence: EventOccurrence, initialTab?: EventTab) => {
     setEditor({ initialValue: toOccurrenceInput(occurrence), occurrence, initialTab })
   }, [])

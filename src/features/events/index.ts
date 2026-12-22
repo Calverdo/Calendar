@@ -1,6 +1,7 @@
 export { useEvents, type SaveOptions } from './hooks/useEvents.ts'
 export type { AttendeeOptions, CalendarChoice } from './components/EventModal.tsx'
 export type { EventTab } from './types/eventModal.ts'
+export { OwnResponse, type EventAnswer } from './components/OwnResponse.tsx'
 export type { AttendeeCandidate } from './components/AttendeesField.tsx'
 export { DeleteEventModal } from './components/DeleteEventModal.tsx'
 export { RecurrenceScopeModal } from './components/RecurrenceScopeModal.tsx'

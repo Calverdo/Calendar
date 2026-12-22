@@ -38,6 +38,7 @@ type EventGeneralFieldsProps = {
   setField: EventFieldSetter
   setAllDay: (allDay: boolean) => void
   changeStartDate: (startDate: string) => void
+  changeStartTime: (start: string) => void
 }
 
 export function EventGeneralFields({
@@ -56,6 +57,7 @@ export function EventGeneralFields({
   setField,
   setAllDay,
   changeStartDate,
+  changeStartTime,
 }: EventGeneralFieldsProps) {
   const i18n = useI18n()
   const { m } = i18n
@@ -86,6 +88,9 @@ export function EventGeneralFields({
           value={calendarField.value}
           options={calendarField.options.map(({ id, name }) => ({ value: id, label: name }))}
           onChange={(calendarId) => {
+            const colorOf = (id: string) => calendarField.options.find((option) => option.id === id)?.color
+            const color = colorOf(calendarId)
+            if (color && !occurrence && values.color === colorOf(calendarField.value)) setField('color', color)
             calendarField.onChange(calendarId)
             setField('categoryIds', [])
           }}
@@ -105,7 +110,7 @@ export function EventGeneralFields({
         dateError={errors.startDate}
         timeError={errors.start}
         onDateChange={changeStartDate}
-        onTimeChange={(start) => setField('start', start)}
+        onTimeChange={changeStartTime}
       />
 
       <DateTimeField

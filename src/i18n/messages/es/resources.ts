@@ -25,7 +25,6 @@ export const resources: Messages['resources'] = {
     search: 'Buscar recursos',
     add: (name) => `Reservar ${name}`,
     remove: (name) => `Quitar ${name}`,
-    empty: 'Aquí no se pueden reservar recursos.',
     noMatch: 'Ningún recurso coincide.',
     needsApproval: 'Necesita confirmación',
     otherCalendar: 'No se puede reservar en este calendario',

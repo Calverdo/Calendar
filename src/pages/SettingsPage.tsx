@@ -1,8 +1,15 @@
+import { Navigate } from 'react-router'
 import { PageLayout } from '../components/PageLayout.tsx'
 import { Tabs, type TabDefinition } from '../components/Tabs.tsx'
 import { useTabParam } from '../hooks/useTabParam.ts'
 import { useSectionParam } from '../hooks/useSectionParam.ts'
-import { AccountSettings, DataExportSection, SecuritySettings, useAuth } from '../features/authorization/index.ts'
+import {
+  AccountSettings,
+  DataExportSection,
+  SecuritySettings,
+  useAuth,
+  useSignInRedirect,
+} from '../features/authorization/index.ts'
 import { CalendarSettings, InvitationList, useCalendars } from '../features/calendars/index.ts'
 import { useFeatures } from '../context/HostContext.ts'
 import { CustomColorSettings } from '../features/events/index.ts'
@@ -211,8 +218,11 @@ export function SettingsPage() {
         content: <DataExportSection />,
       },
   ])
-  const [active, select] = useTabParam(tabs)
+  const [active, select, isMissing] = useTabParam(tabs)
+  const signIn = useSignInRedirect(isMissing)
   useSectionParam()
+
+  if (signIn) return <Navigate to={signIn} replace />
 
   return (
     <PageLayout title={m.common.settings} variant="full">

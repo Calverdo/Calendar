@@ -8,6 +8,7 @@ import { parseIdentities } from '../utils/social.ts'
 import type {
   AccountDeletionInput,
   AuthRepository,
+  EmailChangeInput,
   LoginInput,
   PasswordChangeInput,
   PasswordResetInput,
@@ -142,6 +143,13 @@ export class RemoteAuthRepository implements AuthRepository {
     })
   }
 
+  changeEmail(input: EmailChangeInput) {
+    return translateErrors(this.#api.post<void>(`${ME_PATH}/email`, input), {
+      403: 'wrongPassword',
+      409: 'emailTaken',
+    })
+  }
+
   deleteAccount(input: AccountDeletionInput) {
     return translateErrors(this.#api.request<void>('DELETE', ME_PATH, { body: input }), {
       403: 'wrongPassword',
@@ -164,7 +172,10 @@ export class RemoteAuthRepository implements AuthRepository {
   }
 
   verifyEmail(token: string) {
-    return translateErrors(this.#api.post<void>(`${AUTH_PATH}/verify-email`, { token }), { 410: 'invalidLink' })
+    return translateErrors(this.#api.post<void>(`${AUTH_PATH}/verify-email`, { token }), {
+      409: 'emailTaken',
+      410: 'invalidLink',
+    })
   }
 
   async resendVerificationEmail() {

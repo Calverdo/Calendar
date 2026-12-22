@@ -3,6 +3,7 @@ import type { EventReply } from '../../../domain/event.ts'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type {
   AccountDeletionInput,
+  EmailChangeInput,
   AuthContextValue,
   AuthRepository,
   AuthStatus,
@@ -130,9 +131,9 @@ export function AuthProvider({ repository: configuredRepository, children }: Aut
   const verifyEmail = useCallback(
     async (token: string) => {
       await repository.verifyEmail(token)
-      setSession((current) => (current.user ? authenticated({ ...current.user, emailVerified: true }) : current))
+      if (session.user) await refreshUser()
     },
-    [repository],
+    [repository, session.user, refreshUser],
   )
 
   const accountRequests = useMemo(
@@ -144,6 +145,7 @@ export function AuthProvider({ repository: configuredRepository, children }: Aut
       respondToEvent: (token: string, status: EventReply) =>
         repository.respondToEvent ? repository.respondToEvent(token, status) : unavailable(),
       exportData: repository.exportData ? () => repository.exportData!() : null,
+      changeEmail: repository.changeEmail ? (input: EmailChangeInput) => repository.changeEmail!(input) : null,
       security: repository.security ?? null,
       social: socialSignIn && method === 'password' ? (repository.social ?? null) : null,
     }),

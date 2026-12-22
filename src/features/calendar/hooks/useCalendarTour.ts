@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useHost } from '../../../context/HostContext.ts'
-import { readTourSeen, writeTourSeen } from '../utils/tourSeen.ts'
+import { GUEST_TOUR_SCOPE, readTourSeen, writeTourSeen } from '../utils/tourSeen.ts'
 
 type UseCalendarTourOptions = {
   tour: { scope: string } | undefined
@@ -14,7 +14,7 @@ export function useCalendarTour({ tour, readOnly, canCreateTasks, hasTasks, hasP
   const { features } = useHost()
   const scope = tour && features.tips && !readOnly ? tour.scope : null
   const [start, setStart] = useState<'auto' | 'manual' | null>(() =>
-    scope !== null && !readTourSeen(scope) ? 'auto' : null,
+    scope !== null && ![scope, GUEST_TOUR_SCOPE].some(readTourSeen) ? 'auto' : null,
   )
   const options = useMemo(
     () => ({

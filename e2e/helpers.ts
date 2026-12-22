@@ -124,10 +124,10 @@ export const eventInput = (calendarId: string, values: Record<string, unknown> =
   ...values,
 })
 
-export const createTeamCalendar = async (owner: TestUser, name: string, members: TestUser[] = []) => {
+export const createTeamCalendar = async (owner: TestUser, name: string, members: TestUser[] = [], role = 'editor') => {
   const { data } = await api<{ id: string }>(owner, 'POST', '/calendars', {
     name,
-    invitations: members.map((member) => ({ email: member.email, role: 'editor' })),
+    invitations: members.map((member) => ({ email: member.email, role })),
   })
   for (const member of members) {
     const invitations = (await api<{ id: string }[]>(member, 'GET', '/invitations')).data

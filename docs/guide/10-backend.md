@@ -115,6 +115,7 @@ The backend stores series as one event. The component expands occurrences itself
 | Answer as attendee | `POST /events/:id/response` with `{ status }` |
 | Change only own reminders | `PUT /events/:id/reminders` with `{ reminders }` (also for members without edit rights) |
 | Answer from an email link | `POST /events/email-response` with `{ token, status }`, no session needed |
+| Changing the email address | `POST /auth/me/email` from the "Account" tab, answered with `204`; the link in the email calls `POST /auth/verify-email` |
 | Data export | `GET /auth/me/export` from the "Data" tab in the settings, answered with a JSON file |
 | Trash | `GET /calendars/:id/trash` in the calendar settings, `POST /events/:id/restore`, `DELETE /calendars/:id/trash/:eventId`, `DELETE /calendars/:id/trash` to empty it. Undo after deleting also calls `POST /events/:id/restore`, for a series `restore` in `POST /events/batch` |
 | Live updates | WebSocket `/chat/socket`, opened while the calendar is shown. After an `event.changed` message for a shown calendar, the component reloads the events of the visible range |

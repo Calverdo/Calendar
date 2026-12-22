@@ -102,6 +102,8 @@ export type PasswordChangeInput = {
   newPassword: string
 }
 
+export type EmailChangeInput = ReauthInput & Pick<User, 'email'>
+
 export type PasswordResetRequestInput = Pick<User, 'email'>
 
 export type PasswordResetInput = {
@@ -128,6 +130,7 @@ export interface AuthRepository {
   logout(): Promise<void>
   updateProfile(input: ProfileInput): Promise<User>
   changePassword(input: PasswordChangeInput): Promise<void>
+  changeEmail?(input: EmailChangeInput): Promise<void>
   deleteAccount(input: AccountDeletionInput): Promise<void>
   requestPasswordReset(input: PasswordResetRequestInput): Promise<void>
   resetPassword(input: PasswordResetInput): Promise<void>
@@ -158,6 +161,7 @@ export type AuthContextValue = AccountActions & {
   refreshUser: () => Promise<void>
   respondToEvent: (token: string, status: EventReply) => Promise<EventResponse>
   exportData: (() => Promise<Blob>) | null
+  changeEmail: ((input: EmailChangeInput) => Promise<void>) | null
   enabled: boolean
   method: AuthMethod
   status: AuthStatus

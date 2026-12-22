@@ -208,14 +208,6 @@
   align-self: flex-start;
 }
 
-.taskForm .tabPanel > .readOnlyFields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-}
-
 .checklistItem {
   display: flex;
   align-items: center;

@@ -1,3 +1,5 @@
+export const GUEST_TOUR_SCOPE = 'guest'
+
 const tourKey = (scope: string) => `calendar.tourSeen.v1.${scope}`
 
 export const readTourSeen = (scope: string) => {

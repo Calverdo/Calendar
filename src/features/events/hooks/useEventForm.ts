@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
-import { ALL_DAY_TIME, moveToStartDate, type EventInput, type EventValidationErrors } from '../../../domain/event.ts'
+import {
+  ALL_DAY_TIME,
+  getEventDuration,
+  moveToStartDate,
+  moveToStartTime,
+  type EventInput,
+  type EventValidationErrors,
+} from '../../../domain/event.ts'
 import { adaptRecurrenceToStart, type Recurrence } from '../../../domain/recurrence.ts'
-import { isISODate } from '../../../utils/date.ts'
+import { isISODate, isTime } from '../../../utils/date.ts'
 
 const DEFAULT_START = '09:00'
 const DEFAULT_END = '10:00'
@@ -59,7 +66,20 @@ export function useEventForm(initialValue: EventInput) {
       ['startDate', 'endDate'],
     )
 
+  const lastStart = useRef(initialValue.start)
+  const changeStartTime = (start: string) => {
+    if (isTime(values.start)) lastStart.current = values.start
+    const period = { ...values, start: lastStart.current }
+    const canShift =
+      isTime(start) &&
+      isTime(values.end) &&
+      isISODate(values.startDate) &&
+      isISODate(values.endDate) &&
+      getEventDuration(period) > 0
+    update(canShift ? moveToStartTime(period, start) : { start }, ['start', 'end', 'endDate'])
+  }
+
   const setRecurrence = (recurrence: Recurrence | null) => update({ recurrence }, ['recurrence'])
 
-  return { values, errors, setErrors, update, setField, setAllDay, changeStartDate, setRecurrence }
+  return { values, errors, setErrors, update, setField, setAllDay, changeStartDate, changeStartTime, setRecurrence }
 }

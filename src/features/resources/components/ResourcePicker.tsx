@@ -9,7 +9,7 @@ import { useI18n } from '../../../i18n/index.ts'
 import { classNames } from '../../../utils/classNames.ts'
 import { useResources } from '../hooks/useResources.ts'
 import { useStorage } from '../../storage/index.ts'
-import { isBookableIn, PERSONAL_SCOPE } from '../utils/access.ts'
+import { isBookableIn } from '../utils/access.ts'
 import { availabilityOf, type Availability, type Resource, type ResourceOccupancy } from '../utils/resources.ts'
 import { ResourceIcon } from './ResourceIcon.tsx'
 
@@ -101,8 +101,7 @@ export function ResourcePicker({
   const occupancy = useOccupancy(ids, window, excludeEventId)
   const byId = new Map(resources.map((resource) => [resource.id, resource]))
 
-  if (bookable.length === 0 && value.length === 0)
-    return scope === PERSONAL_SCOPE ? null : <p className="formHint">{text.field.empty}</p>
+  if (bookable.length === 0 && value.length === 0) return null
 
   const add = (resource: Resource) => onChange([...value, toBooking(resource)])
 

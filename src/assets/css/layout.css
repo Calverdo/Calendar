@@ -152,16 +152,19 @@
     display: contents;
   }
 
-  .headerActions .segmentedControl {
-    grid-area: views;
-    display: flex;
-    justify-self: stretch;
+  .segmentedControl {
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .headerActions .segment {
+  .headerActions .segmentedControl {
+    grid-area: views;
+    display: flex;
+    justify-self: stretch;
+  }
+
+  :is(.headerActions, .field) .segment {
     flex: 1 0 auto;
     padding-inline: clamp(3px, 1.2cqi, var(--space-3));
     font-size: clamp(11px, 3.4cqi, var(--font-size-md));

@@ -185,6 +185,7 @@ export function Calendar({
   const { features, readOnly: hostReadOnly = false } = useHost()
   const { invalidate, events: eventRepository } = useStorage()
   const readOnly = forcedReadOnly || hostReadOnly
+  const newEventColor = calendarChoices.find(({ id }) => id === targetCalendarId)?.color
   const calendarName = (calendarId: string) => calendarNames.get(calendarId) ?? eventSources.get(calendarId)?.name
   const canCreate = mayCreate && !readOnly
   const now = useNow()
@@ -303,6 +304,7 @@ export function Calendar({
     occurrences,
     canCreate,
     viewerTimeZone,
+    newEventColor,
     linkedEvent,
     onLinkedEventDone: onOpenEventDone,
   })
@@ -358,7 +360,7 @@ export function Calendar({
   const switchToEvent = ({ title, date }: { title: string; date: string | null }) => {
     taskEditor.close()
     editor.openDraft({
-      ...createEventInput(date ?? (view === 'day' ? anchor : today), now.getHours(), viewerTimeZone),
+      ...createEventInput(date ?? (view === 'day' ? anchor : today), now.getHours(), viewerTimeZone, newEventColor),
       title,
     })
   }
@@ -479,6 +481,7 @@ export function Calendar({
     today,
     now,
     viewerTimeZone,
+    newEventColor,
     canCreate,
     editor,
     setView,
@@ -656,14 +659,16 @@ export function Calendar({
                         currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
                         segmentsByDate={segmentsByDate}
                         canCreate={canCreateInView}
-                        onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
+                        onCreate={(date, hour) =>
+                          startCreate(createEventInput(date, hour, viewerTimeZone, newEventColor), true)
+                        }
                         onCreateRange={({ first, last }) =>
                           startCreate(
-                            createEventInputForSlots(first, last, viewerTimeZone),
+                            createEventInputForSlots(first, last, viewerTimeZone, newEventColor),
                             first.date === last.date && first.hour === last.hour,
                           )
                         }
-                        onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
+                        onCreateAllDay={(date) => startCreate(createAllDayEventInput(date, date, newEventColor))}
                         onEventSelect={selectEvent}
                         onShowDay={(date) => showView('day', date)}
                         onShowMonth={(date) => showView('month', date)}
@@ -677,6 +682,7 @@ export function Calendar({
                     occurrence={peek.occurrence}
                     anchor={peek.anchor}
                     {...eventAccess}
+                    onRespond={respond}
                     onOpen={() => {
                       setPeek(null)
                       editor.openEdit(peek.occurrence)

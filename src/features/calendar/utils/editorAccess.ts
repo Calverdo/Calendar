@@ -24,7 +24,7 @@ export const getEditorAccess = ({
   const isExternal = occurrence ? isExternalEvent(occurrence) : false
   const isCaldav = occurrence ? isCaldavEvent(occurrence) : false
   const isPeer = occurrence ? isPeerEvent(occurrence) : false
-  const isLocked = (isCaldav || isPeer) && occurrence ? !canEditEvent(occurrence) : false
+  const isLocked = occurrence !== null && !isExternal && !canEditEvent(occurrence)
   const canChooseCalendar =
     !readOnly &&
     !isExternal &&
@@ -39,14 +39,15 @@ export const getEditorAccess = ({
 export const getEventActions = (
   options: EditorAccessOptions & { occurrence: EventOccurrence; canDuplicate: boolean },
 ) => {
-  const { isExternal, isPeer, isLocked } = getEditorAccess(options)
+  const { isExternal, isCaldav, isPeer, isLocked } = getEditorAccess(options)
   const canEdit = !options.readOnly && !isExternal && !isLocked
   const isOwnRequest = isPeer && options.occurrence.request?.mine === true
   return {
     canEdit,
     canDuplicate: options.canDuplicate && options.canCreate && !isPeer && !isExternal,
     canAdopt: options.canCreate && !options.readOnly && isExternal,
-    canDelete: canEdit && (!isPeer || isOwnRequest),
+    canDelete: canEdit && (isPeer ? isOwnRequest : options.canMoveEvent(options.occurrence)),
+    canAnswer: !options.readOnly && !isExternal && !isPeer && !(isCaldav && isLocked),
   }
 }
 

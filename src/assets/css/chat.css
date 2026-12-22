@@ -39,7 +39,8 @@
   pointer-events: none;
 }
 
-.eventChip .unreadBadge {
+.eventChip .unreadBadge,
+.agendaTime ~ .unreadBadge {
   position: static;
   margin-left: var(--space-1);
   vertical-align: 1px;

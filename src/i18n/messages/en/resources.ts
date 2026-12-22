@@ -23,7 +23,6 @@ export const resources = {
     search: 'Search resources',
     add: (name: string) => `Book ${name}`,
     remove: (name: string) => `Remove ${name}`,
-    empty: 'No resources can be booked here.',
     noMatch: 'No resource matches.',
     needsApproval: 'Needs confirmation',
     otherCalendar: 'Not bookable in this calendar',

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { CalendarController, CalendarState } from '../../../context/HostBridge.ts'
-import { createAllDayEventInput, createEventInput } from '../../../domain/event.ts'
+import { createAllDayEventInput, createEventInput, type EventColor } from '../../../domain/event.ts'
 import { isISODate, isTime } from '../../../utils/date.ts'
 import type { CalendarView } from '../types/view.ts'
 import type { useEventEditor } from './useEventEditor.ts'
@@ -14,6 +14,7 @@ type CalendarControllerOptions = {
   today: string
   now: Date
   viewerTimeZone: string
+  newEventColor?: EventColor
   canCreate: boolean
   editor: ReturnType<typeof useEventEditor>
   setView: (view: CalendarView) => void
@@ -32,6 +33,7 @@ export function useCalendarController({
   today,
   now,
   viewerTimeZone,
+  newEventColor,
   canCreate,
   editor,
   setView,
@@ -67,8 +69,9 @@ export function useCalendarController({
         ? createAllDayEventInput(
             startDate,
             isISODate(draft.endDate) && draft.endDate >= startDate ? draft.endDate : startDate,
+            newEventColor,
           )
-        : createEventInput(startDate, now.getHours(), viewerTimeZone)
+        : createEventInput(startDate, now.getHours(), viewerTimeZone, newEventColor)
       const times =
         !draft.allDay && isTime(draft.start) && isTime(draft.end)
           ? { start: draft.start, end: draft.end, endDate: isISODate(draft.endDate) ? draft.endDate : startDate }

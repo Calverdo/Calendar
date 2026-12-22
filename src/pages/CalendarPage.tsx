@@ -1,7 +1,7 @@
 import { PERSONAL_SCOPE } from '../features/resources/index.ts'
 import { useCallback, useMemo, useState } from 'react'
 import { AccountMenu, EmailVerificationBanner, useAuth } from '../features/authorization/index.ts'
-import { Calendar } from '../features/calendar/index.ts'
+import { Calendar, GUEST_TOUR_SCOPE } from '../features/calendar/index.ts'
 import type { ChatAccess } from '../features/chat/index.ts'
 import {
   ActiveCalendarIndicator,
@@ -36,14 +36,13 @@ import { useTaskSetup } from './calendar/useTaskSetup.ts'
 export function CalendarPage() {
   const root = useRootElement()
   const host = useHost()
-  const { enabled, method, user } = useAuth()
-  const hasAccountMenu = enabled && (user !== null || method === 'password')
+  const { enabled, user } = useAuth()
+  const hasAccountMenu = enabled && user !== null
   const { preferences } = usePreferences()
   const { m } = useI18n()
   const { calendars, activeCalendar, activeId, visibleCalendarIds, repository, selectCalendar } = useCalendars()
   const peers = usePeerCalendars()
   const activePeer = peers.calendars.find(({ id }) => peerCalendarId(id) === activeId) ?? null
-  const canOpenSettings = !(enabled && method === 'password' && !user)
   const { mode, polls } = useStorage()
   const [panel, setPanel] = useState<'polls' | 'timeStats' | null>(null)
   const answerRepository = host.features.polls && mode === 'remote' && user ? polls : undefined
@@ -59,7 +58,6 @@ export function CalendarPage() {
   const menuItems = useCalendarMenu({
     activeCalendar,
     isPeer: activePeer !== null,
-    canOpenSettings,
     hasAccountMenu,
     onOpenPolls: canCreatePolls ? openPolls : undefined,
     onOpenTimeStats: host.features.timeStats ? openTimeStats : undefined,
@@ -177,14 +175,22 @@ export function CalendarPage() {
         .toSorted((a, b) => Number(b.id === activeCalendar.id) - Number(a.id === activeCalendar.id))
         .map((calendar) => {
           const team = getDistinctTeamName(calendar)
-          return { id: calendar.id, name: team ? `${calendar.name} (${team})` : calendar.name }
+          return {
+            id: calendar.id,
+            name: team ? `${calendar.name} (${team})` : calendar.name,
+            color: calendar.color,
+          }
         }),
     [calendars, activeCalendar],
   )
   const calendarChoices = useMemo(() => {
     const remote = shownCaldav
       .filter((calendar) => !calendar.readOnly)
-      .map((calendar) => ({ id: caldavCalendarId(calendar.id), name: `${calendar.name} (${calendar.accountName})` }))
+      .map((calendar) => ({
+        id: caldavCalendarId(calendar.id),
+        name: `${calendar.name} (${calendar.accountName})`,
+        color: calendar.color,
+      }))
     const requests = shownPeers.map((calendar) => ({
       id: peerCalendarId(calendar.id),
       name: m.peers.requestChoice(calendar.ownerName),
@@ -236,7 +242,7 @@ export function CalendarPage() {
         canEditEvent={mayEditEvent}
         currentUserId={userId}
         initialView={initialView}
-        tour={{ scope: user?.id ?? 'guest' }}
+        tour={{ scope: user?.id ?? GUEST_TOUR_SCOPE }}
         headerContext={
           <ActiveCalendarIndicator
             shared={

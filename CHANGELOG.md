@@ -2,6 +2,31 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.9.0 – 2026-12-23
+
+### Upgrading from 3.8
+
+- The REST contract is version 3.9 with one new endpoint: `POST /auth/me/email`. `POST /auth/verify-email` also accepts the token of that email. Without it, changing the address shows an error; everything else works as before.
+- Public links should no longer show who booked: events from booking pages appear with the title of the page only.
+
+### Added
+
+- **Change the email address** in Settings › Account: confirmed with the password and a link sent to the new address.
+- **Settings without an account.** Visitors who use the calendar without signing in now have settings, import and export and the trash. Links to account pages lead to the sign-in and back.
+- **Answer from the preview.** Yes, maybe or no right in the preview of an event, without opening the dialog.
+
+### Changed
+
+- The end of an event follows when the start time changes; the duration stays the same.
+- New events start with the colour of their calendar, also when another calendar is chosen in the dialog.
+- Someone who finished the tour before signing in does not see it again afterwards.
+
+### Fixed
+
+- Team members without the right to change an event got an editable dialog that failed on saving. They now see the details and can still answer, chat and set their own reminder.
+- The badge for unread chat messages sat in the page corner in the agenda view.
+- On narrow phones the start view setting was cut off.
+
 ## 3.8.0 – 2026-12-22
 
 ### Upgrading from 3.7
