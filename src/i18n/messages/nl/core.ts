@@ -3,6 +3,7 @@ import type { Messages } from '../types.ts'
 export const common: Messages['common'] = {
   loading: 'Laden …',
   configError: 'De configuratie van de kalender kon niet worden geladen.',
+  retry: 'Opnieuw proberen',
   close: 'Sluiten',
   cancel: 'Annuleren',
   save: 'Opslaan',

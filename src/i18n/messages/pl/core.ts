@@ -4,6 +4,7 @@ import { plural, FEW_UNITS } from './grammar.ts'
 export const common: Messages['common'] = {
   loading: 'Ładowanie …',
   configError: 'Nie udało się wczytać konfiguracji kalendarza.',
+  retry: 'Spróbuj ponownie',
   close: 'Zamknij',
   cancel: 'Anuluj',
   save: 'Zapisz',

@@ -223,3 +223,13 @@ select.input {
   flex-direction: column;
   gap: var(--space-3);
 }
+
+@media (pointer: coarse) {
+  :is(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), textarea, select) {
+    font-size: 16px;
+  }
+
+  .input {
+    min-height: 34px;
+  }
+}

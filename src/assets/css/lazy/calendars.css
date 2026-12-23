@@ -196,7 +196,11 @@ button.stepContent:hover .stepLabel {
   }
 
   .step:not(.step--current) .stepLabel {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .calendarSettingCard {

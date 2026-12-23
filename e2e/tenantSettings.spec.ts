@@ -53,6 +53,17 @@ test('does not start a tenant without both legal links', async ({ page }) => {
   })
 })
 
+test('loads the settings of the tenant again after a failure', async ({ page }) => {
+  await withTenantConfig({ legal: HOST_LEGAL }, async () => {
+    await page.route('**/tenant/config', (route) => route.abort())
+    await page.goto(harness({ tenant: 'verein' }))
+    await expect(page.getByRole('alert')).toHaveText('Die Konfiguration des Kalenders konnte nicht geladen werden.')
+    await page.unroute('**/tenant/config')
+    await page.getByRole('button', { name: 'Erneut versuchen' }).click()
+    await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+  })
+})
+
 test('shows the links only once when the tenant uses the pages of the operator', async ({ page }) => {
   await withTenantConfig(
     { legal: { imprintUrl: 'https://calverdo.example/imprint', privacyUrl: 'https://calverdo.example/privacy/' } },

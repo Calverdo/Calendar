@@ -37,6 +37,7 @@ const layoutProblems = (page: Page): Promise<string[]> =>
       }
       return false
     }
+    const textFields = 'input:not([type=checkbox], [type=radio], [type=color], [type=file]), textarea, select'
     const problems = []
     if (document.documentElement.scrollWidth > width) problems.push('page scrolls sideways')
     for (const element of root.querySelectorAll('*')) {
@@ -44,8 +45,10 @@ const layoutProblems = (page: Page): Promise<string[]> =>
       const style = getComputedStyle(element)
       if (box.width === 0 || box.height === 0 || style.visibility === 'hidden') continue
       if ((box.right > width + 1 || box.left < -1) && !scrolls(element)) problems.push('outside: ' + element.className)
+      if (element.matches(textFields) && parseFloat(style.fontSize) < 16) problems.push('Safari zooms in: ' + element.name)
       const text = element.children.length === 0 ? element.textContent.trim() : ''
-      if (text && style.overflow === 'visible' && element.scrollWidth > element.clientWidth + 1)
+      const hasHitArea = getComputedStyle(element, '::before').position === 'absolute'
+      if (text && !hasHitArea && style.overflow === 'visible' && element.scrollWidth > element.clientWidth + 1)
         problems.push('cut off: ' + element.className + ' "' + text + '"')
     }
     return [...new Set(problems)]
@@ -99,6 +102,9 @@ test('fits every view, the menu and the event dialog on a phone', { tag: '@engin
   await page.getByRole('button', { name: 'Neuer Termin', exact: true }).tap()
   await expect(page.locator('dialog[open] input[name=title]')).toBeVisible()
   await expect.poll(() => layoutProblems(page), { message: 'event dialog' }).toEqual([])
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Speichern', exact: true })).toBeInViewport({
+    ratio: 1,
+  })
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Menü öffnen' }).tap()

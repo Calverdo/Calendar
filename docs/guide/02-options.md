@@ -4,7 +4,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 
 ## Data
 
-| Prop | Attribute | Default | |
+| Prop | Attribute | Default | Description |
 | --- | --- | --- | --- |
 | `storageMode` | `storage-mode` | `local` | `local` keeps events in the visitor's browser, `remote` in your backend. With the `auth` feature the sign-in decides: signed-in users use the backend, guests the browser |
 | `storageName` | `storage-name` | – | Own browser storage for this calendar (up to 40 letters, digits, `-` or `_`). Several local calendars on one website share their data without it. Changing the name later starts with an empty calendar |
@@ -16,7 +16,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 
 ## Features and views
 
-| Prop | Attribute | Default | |
+| Prop | Attribute | Default | Description |
 | --- | --- | --- | --- |
 | `features` | `feature-*` | see [Features](03-features.md) | Switches for every optional feature |
 | `views` | `views` | all six | Views the user can switch between: `day`, `week`, `month`, `year`, `agenda` (a list of the next 30 days), `tasks` (all tasks as a list or board by status, only while the `tasks` feature is on). Attribute: separated by spaces or commas, `views="week month"`. With one view the switch disappears |
@@ -25,7 +25,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 
 ## Appearance
 
-| Prop | Attribute | Default | |
+| Prop | Attribute | Default | Description |
 | --- | --- | --- | --- |
 | `locale` | `locale` | browser | Language and region: `en-US`, `de-DE`, `fr-FR`, `pt-BR`, … See [Languages and texts](05-languages-and-texts.md) |
 | `messages` | property `messages` | – | Own texts or languages |
@@ -40,7 +40,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 
 ## Navigation
 
-| Prop | Attribute | Default | |
+| Prop | Attribute | Default | Description |
 | --- | --- | --- | --- |
 | `routing` | – | `memory` | `memory`: the calendar's pages (settings, sign-in, …) change inside the widget only. `browser`: they get addresses in the address bar, for when the calendar is the whole page. The web component always uses `memory` |
 | `basename` | – | – | Path prefix for `routing="browser"` |
@@ -51,7 +51,7 @@ With `routing="browser"` your server has to answer the calendar's addresses with
 
 ## Configuration and callbacks
 
-| Prop | Attribute | Default | |
+| Prop | Attribute | Default | Description |
 | --- | --- | --- | --- |
 | `config` | `config`, property `config` | – | URL of a JSON or YAML file, or an object with options. See [Configuration file](04-configuration-file.md) |
 | `onEventCreate`, `onEventUpdate`, `onEventDelete` | events `event-create`, `event-update`, `event-delete` | – | After every stored change, see [Reacting to changes](06-reacting-to-changes.md) |

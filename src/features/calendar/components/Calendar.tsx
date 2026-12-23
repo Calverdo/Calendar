@@ -18,7 +18,7 @@ import {
 } from '../../../domain/event.ts'
 import { useActionError } from '../../../hooks/useActionError.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { addDaysToISODate, MINUTES_PER_HOUR, timeToMinutes, toISODate } from '../../../utils/date.ts'
+import { addDaysToISODate, MINUTES_PER_HOUR, nextFullHour, timeToMinutes, toISODate } from '../../../utils/date.ts'
 import { isCaldavCalendarId } from '../../caldav/index.ts'
 import { isExternalEvent } from '../../external/index.ts'
 import { CategoryFilterModal, useCategories } from '../../categories/index.ts'
@@ -305,6 +305,7 @@ export function Calendar({
     canCreate,
     viewerTimeZone,
     newEventColor,
+    invitee: features.attendees ? currentUserEmail : null,
     linkedEvent,
     onLinkedEventDone: onOpenEventDone,
   })
@@ -334,7 +335,7 @@ export function Calendar({
   })
 
   const createNow = () =>
-    isTaskView ? taskEditor.openCreate() : editor.openCreate(view === 'day' ? anchor : today, now.getHours())
+    isTaskView ? taskEditor.openCreate() : editor.openCreate(view === 'day' ? anchor : today, nextFullHour(now))
   const canCreateHere = isTaskView ? canCreateTasks : canCreate
 
   const isCreatingEvent = shownEditor !== null && !shownEditor.occurrence
@@ -360,7 +361,7 @@ export function Calendar({
   const switchToEvent = ({ title, date }: { title: string; date: string | null }) => {
     taskEditor.close()
     editor.openDraft({
-      ...createEventInput(date ?? (view === 'day' ? anchor : today), now.getHours(), viewerTimeZone, newEventColor),
+      ...createEventInput(date ?? (view === 'day' ? anchor : today), nextFullHour(now), viewerTimeZone, newEventColor),
       title,
     })
   }

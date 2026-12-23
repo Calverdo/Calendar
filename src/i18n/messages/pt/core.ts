@@ -4,6 +4,7 @@ import { isMasculineWeekday } from './grammar.ts'
 export const common: Messages['common'] = {
   loading: 'Carregando …',
   configError: 'Não foi possível carregar a configuração do calendário.',
+  retry: 'Tentar novamente',
   close: 'Fechar',
   cancel: 'Cancelar',
   save: 'Salvar',

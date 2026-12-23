@@ -50,6 +50,7 @@ test('notifies an invited person and opens the event from the bell', async ({ br
   await expect(bell.locator('.notificationBadge')).toHaveCount(0)
   await item.locator('.notificationOpen').click()
   await expect(page.locator('dialog[open] input[name=title]')).toHaveValue('Planung')
+  await expect(page.locator('dialog[open]').getByRole('button', { name: 'Ja', exact: true })).toBeVisible()
 })
 
 test('shows the change history of a team event', async ({ browser }) => {

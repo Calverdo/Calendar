@@ -4,18 +4,18 @@ Everything below is exported from `@calverdo/calendar`.
 
 ## Component and configuration
 
-| Export | Kind | |
+| Export | Kind | Description |
 | --- | --- | --- |
 | `Calendar` | component | The React component |
 | `CalendarElement`, `defineCalendarElement`, `DEFAULT_ELEMENT_NAME` | class, function, text | The web component, registering it, and its default name `calendar-widget` |
 | `VERSION` | text | Version of the package |
 | `CalendarProps` | type | All props of `Calendar` |
 | `CalendarOptions` | type | The options that can be written as data, the shape of a configuration file |
-| `CalendarConfigSource` | type | `string | CalendarOptions`, the type of `config` |
+| `CalendarConfigSource` | type | `string \| CalendarOptions`, the type of `config` |
 | `CalendarFeatures`, `CalendarFeature` | types | All feature switches, and the name of one |
 | `DEFAULT_FEATURES`, `FEATURE_NAMES` | values | Defaults and names of the features |
 | `parseCalendarOptions`, `ParsedOptions` | function, type | Checks a configuration and returns `{ options, issues }` |
-| `CalendarView` | type | `'day' | 'week' | 'month' | 'year' | 'agenda' | 'tasks'` |
+| `CalendarView` | type | `'day' \| 'week' \| 'month' \| 'year' \| 'agenda' \| 'tasks'` |
 | `CalendarRouting`, `StorageMode`, `HolidaySource`, `HostTheme` | types | The values of `routing`, `storageMode`, `holidaySource`, `theme` |
 | `EventCallbacks`, `DeletedEvent` | types | The three callbacks, and `{ id }` |
 | `CalendarHandle`, `CalendarState`, `NewEventDraft` | types | The methods of `ref` and of the element, the state they report, and the argument of `createEvent()` |
@@ -27,11 +27,11 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 
 ## Data
 
-| Export | |
+| Export | Description |
 | --- | --- |
 | `CalendarEvent`, `EventInput`, `EventLink`, `Attendee`, `AttendeeStatus`, `Recurrence`, `HexColor` | Events, see [Data types](10-backend.md#data-types) |
 | `CalendarSummary`, `CalendarDraft`, `CalendarChanges`, `TeamChanges`, `TeamMember`, `TeamRole`, `Invitation`, `PendingInvitation`, `TeamInvitation` | Calendars, teams and invitations |
-| `User`, `AuthMethod`, `UserTokenProvider` | The signed-in user, `'password' | 'hostToken'`, and the type of `getUserToken` |
+| `User`, `AuthMethod`, `UserTokenProvider` | The signed-in user, `'password' \| 'hostToken'`, and the type of `getUserToken` |
 | `Preferences` | A user's settings |
 | `PublicHoliday` | `{ date, name }` |
 | `Category` | `{ id, calendarId, name }` |
@@ -48,7 +48,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 
 ## Data adapters
 
-| Export | |
+| Export | Description |
 | --- | --- |
 | `localDataSource`, `restDataSource`, `tenantDataSource`, `TENANT_HEADER` | The built-in adapters and the name of the tenant header |
 | `RestDataSourceOptions`, `TenantDataSourceOptions` | Their options |

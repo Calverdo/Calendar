@@ -42,6 +42,8 @@ export const timeToMinutes = (time: string) => {
 export const minutesToTime = (totalMinutes: number) =>
   `${pad(Math.floor(totalMinutes / MINUTES_PER_HOUR))}:${pad(totalMinutes % MINUTES_PER_HOUR)}`
 
+export const nextFullHour = (date: Date) => Math.min(date.getHours() + 1, HOURS_PER_DAY - 1)
+
 export const addDays = (date: Date, amount: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount)
 

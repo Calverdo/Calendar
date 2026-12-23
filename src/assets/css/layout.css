@@ -326,3 +326,9 @@
 .legalLinks--menu a {
   padding-block: var(--space-1);
 }
+
+@media (pointer: coarse) {
+  .legalLinks a {
+    padding-block: var(--space-2);
+  }
+}

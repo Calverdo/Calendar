@@ -7,8 +7,8 @@ const PREFIX = '[calendar]'
 type Loaded =
   { key: string; status: 'ready'; options: CalendarOptions } | { key: string; status: 'unavailable' | 'failed' }
 
-export function useTenantConfig(tenant: string | undefined, apiBaseUrl: string, enabled: boolean) {
-  const key = enabled && tenant ? `${apiBaseUrl}\n${tenant}` : null
+export function useTenantConfig(tenant: string | undefined, apiBaseUrl: string, enabled: boolean, attempt: number) {
+  const key = enabled && tenant ? `${attempt}\n${apiBaseUrl}\n${tenant}` : null
   const [loaded, setLoaded] = useState<Loaded | null>(null)
 
   useEffect(() => {

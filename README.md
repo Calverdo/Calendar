@@ -144,7 +144,7 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 **From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
 
-**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.9.0`, and with npm use `npm install @calverdo/calendar@3.9.0`.
+**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.9.1`, and with npm use `npm install @calverdo/calendar@3.9.1`.
 
 ## Documentation
 

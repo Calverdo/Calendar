@@ -37,7 +37,7 @@ function StatusHeading({ status, tasks }: { status: TaskStatus; tasks: readonly 
   const text = m.tasks
   const effort = status === 'done' ? 0 : sumTaskEstimates(tasks)
   return (
-    <h3 className="taskGroupTitle">
+    <h2 className="taskGroupTitle">
       <span className={`taskStatusDot taskStatusDot--${status}`} aria-hidden="true" />
       {text.statuses[status]}
       <span className="taskGroupCount">{tasks.length}</span>
@@ -47,7 +47,7 @@ function StatusHeading({ status, tasks }: { status: TaskStatus; tasks: readonly 
           {format.effort(effort)}
         </span>
       )}
-    </h3>
+    </h2>
   )
 }
 

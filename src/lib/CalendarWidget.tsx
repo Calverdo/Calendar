@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { Button } from '../components/Button.tsx'
 import { HostBridge } from '../context/HostBridge.ts'
 import { HostContext, type HostOptions } from '../context/HostContext.ts'
 import { localDataSource, restDataSource, tenantDataSource } from '../data/index.ts'
@@ -28,14 +29,15 @@ type ConfiguredCalendarProps = EventCallbacks &
 
 type ConfigState = 'loading' | 'failed' | 'unavailable'
 
-function ConfigStatus({ state }: { state: ConfigState }) {
+function ConfigStatus({ state, onRetry }: { state: ConfigState; onRetry: () => void }) {
   const { m } = useI18n()
   const text =
     state === 'loading' ? m.common.loading : state === 'failed' ? m.common.configError : m.errors.tenantUnavailable
   return (
-    <p className="appLoading" role={state === 'loading' ? 'status' : 'alert'}>
-      {text}
-    </p>
+    <div className="appLoading">
+      <p role={state === 'loading' ? 'status' : 'alert'}>{text}</p>
+      {state === 'failed' && <Button onClick={onRetry}>{m.common.retry}</Button>}
+    </div>
   )
 }
 
@@ -196,12 +198,14 @@ export function CalendarWidget({
   useEffect(() => {
     bridge.listen(onViewChange ?? null)
   }, [bridge, onViewChange])
-  const state = useCalendarOptions(config)
+  const [attempt, setAttempt] = useState(0)
+  const state = useCalendarOptions(config, attempt)
   const pageOptions = state.status === 'ready' ? mergeCalendarOptions(state.options, direct) : direct
   const tenantState = useTenantConfig(
     pageOptions.tenant,
     resolveApiBaseUrl(pageOptions),
     state.status === 'ready' && !dataSource && usesTenant(pageOptions),
+    attempt,
   )
   const options = dataSource ? pageOptions : applyTenantConfig(pageOptions, tenantState.options)
   const routing = options.routing ?? 'memory'
@@ -228,7 +232,7 @@ export function CalendarWidget({
             onEventDelete={onEventDelete}
           />
         ) : (
-          <ConfigStatus state={configState} />
+          <ConfigStatus state={configState} onRetry={() => setAttempt((count) => count + 1)} />
         )}
       </I18nProvider>
     </IsolatedRoot>

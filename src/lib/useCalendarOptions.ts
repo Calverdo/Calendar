@@ -4,7 +4,7 @@ import { parseCalendarOptions, type CalendarOptions, type ParsedOptions } from '
 
 export type CalendarConfigSource = string | CalendarOptions
 
-type LoadedConfig = { url: string; options: CalendarOptions | null }
+type LoadedConfig = { url: string; attempt: number; options: CalendarOptions | null }
 
 export type ConfigState = { status: 'ready'; options: CalendarOptions } | { status: 'loading' } | { status: 'error' }
 
@@ -15,7 +15,7 @@ const report = (source: string, { issues }: ParsedOptions) => {
   if (issues.length > 0) console.warn(`${PREFIX} Configuration ${source}:\n- ${issues.join('\n- ')}`)
 }
 
-export function useCalendarOptions(config: CalendarConfigSource | undefined): ConfigState {
+export function useCalendarOptions(config: CalendarConfigSource | undefined, attempt: number): ConfigState {
   const url = typeof config === 'string' ? config : null
   const inlineKey = config && typeof config === 'object' ? JSON.stringify(config) : null
   const [loaded, setLoaded] = useState<LoadedConfig | null>(null)
@@ -33,19 +33,19 @@ export function useCalendarOptions(config: CalendarConfigSource | undefined): Co
     loadConfigFile(url, controller.signal)
       .then((parsed) => {
         report(url, parsed)
-        setLoaded({ url, options: parsed.options })
+        setLoaded({ url, attempt, options: parsed.options })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
         console.error(`${PREFIX} Could not load the configuration from ${url}.`, error)
-        setLoaded({ url, options: null })
+        setLoaded({ url, attempt, options: null })
       })
     return () => controller.abort()
-  }, [url])
+  }, [url, attempt])
 
   return useMemo<ConfigState>(() => {
     if (url === null) return { status: 'ready', options: inline }
-    if (loaded?.url !== url) return { status: 'loading' }
+    if (loaded?.url !== url || loaded.attempt !== attempt) return { status: 'loading' }
     return loaded.options ? { status: 'ready', options: loaded.options } : { status: 'error' }
-  }, [url, inline, loaded])
+  }, [url, attempt, inline, loaded])
 }

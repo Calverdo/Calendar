@@ -68,12 +68,12 @@ export function AgendaView({ dates, today, segmentsByDate, onEventSelect, onShow
     <div className="agendaView">
       {days.map(({ date, segments, holiday, hasTasks }) => (
         <section key={date} className={classNames('agendaDay', date === today && 'today')} data-date={date}>
-          <h3 className="agendaDate">
+          <h2 className="agendaDate">
             <button type="button" title={m.calendar.openDay(format.longDate(date))} onClick={() => onShowDay(date)}>
               {format.longDate(date)}
             </button>
             {date === today && <span className="agendaToday">{m.calendar.todayMark}</span>}
-          </h3>
+          </h2>
           {holiday.length > 0 && (
             <p className="holidayLabel" title={m.calendar.holiday(holiday.join(' · '))}>
               {holiday.join(' · ')}

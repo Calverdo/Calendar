@@ -2,6 +2,23 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.9.1 – 2026-12-23
+
+### Changed
+
+- **Save stays in sight.** In long dialogs the buttons stick to the bottom instead of sitting below the visible part, most of all on phones.
+- New events start at the next full hour instead of the one that already began.
+- When the configuration cannot be loaded, the calendar offers to try again.
+- Opening an invitation from a notification or email shows the answer right away.
+- Bigger touch targets for the views, the arrows, the menu, close buttons and links.
+
+### Fixed
+
+- Safari on iPhone and iPad zoomed in when a field got the focus.
+- Headings in the agenda and the task view skipped a level for screen readers; the name of the active calendar has enough contrast on hover.
+- On phones the finished steps of a new calendar had no name for screen readers.
+- Guide: types with `|` were cut off in the tables.
+
 ## 3.9.0 – 2026-12-23
 
 ### Upgrading from 3.8

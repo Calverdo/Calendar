@@ -13,7 +13,7 @@
 
 .button:hover,
 .button:focus-visible {
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 .button--danger {
@@ -132,4 +132,42 @@
 .closeButton:hover,
 .closeButton:focus-visible {
   color: var(--color-text);
+}
+
+@media (pointer: coarse) {
+  :where(
+    .iconButton,
+    .closeButton,
+    .headerTitleButton,
+    .activeCalendarButton,
+    .pageBack,
+    .formLink,
+    .agendaDate button,
+    .yearMonthTitle
+  ) {
+    position: relative;
+  }
+
+  :is(
+    .iconButton,
+    .closeButton,
+    .headerTitleButton,
+    .activeCalendarButton,
+    .pageBack,
+    .formLink,
+    .agendaDate button,
+    .yearMonthTitle
+  )::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  :is(.headerTitleButton, .activeCalendarButton, .pageBack, .formLink, .agendaDate button, .yearMonthTitle)::before {
+    inset: -6px 0;
+  }
+
+  .segment {
+    min-height: 34px;
+  }
 }

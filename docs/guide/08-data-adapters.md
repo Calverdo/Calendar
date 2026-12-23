@@ -19,7 +19,7 @@ import { Calendar, localDataSource, restDataSource, tenantDataSource } from '@ca
 
 `restDataSource` options:
 
-| Option | Default | |
+| Option | Default | Description |
 | --- | --- | --- |
 | `baseUrl` | required | Base URL of the backend |
 | `timeoutMs` | `10000` | Time limit per request |

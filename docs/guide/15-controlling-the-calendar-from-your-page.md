@@ -25,7 +25,7 @@ function Page() {
 }
 ```
 
-| Method | |
+| Method | Description |
 | --- | --- |
 | `getState()` | `{ view, date, from, to }`: the view, the date it is centred on and the first and last day shown. `null` while the calendar itself is not on screen |
 | `goToDate(date)` | Shows the date. Takes `'YYYY-MM-DD'` or a `Date` |

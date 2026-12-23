@@ -15,7 +15,7 @@ calendar-widget {
 
 With the React component, set them on the element you give a `className` or `style`.
 
-| Property | Default | |
+| Property | Default | Description |
 | --- | --- | --- |
 | `--calendar-accent` | blue | Buttons, links, the active view, today, selection and focus ring |
 | `--calendar-on-accent` | white, dark in dark mode | Text on the accent color. Set it when your accent is light (or dark in dark mode) |
@@ -40,7 +40,7 @@ Colors you set apply in light and dark mode alike. To give each its own value, u
 <Calendar appearance={{ accentColor: '#e63946', fontFamily: 'Inter, sans-serif', radius: 6, density: 'compact' }} />
 ```
 
-| Field | Attribute | |
+| Field | Attribute | Description |
 | --- | --- | --- |
 | `accentColor` | `accent-color` | A CSS color. For a hex color the text color on it is picked for you |
 | `fontFamily` | `font-family` | A CSS font family |

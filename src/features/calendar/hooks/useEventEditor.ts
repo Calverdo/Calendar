@@ -9,6 +9,7 @@ import {
   type EventOccurrence,
 } from '../../../domain/event.ts'
 import type { EventTab } from '../../events/index.ts'
+import { getOwnAttendance } from '../context/CurrentUserContext.ts'
 import type { EditorState } from '../types/editor.ts'
 import type { SlotRange } from '../utils/slotSelection.ts'
 
@@ -25,6 +26,7 @@ type EventEditorOptions = {
   canCreate: boolean
   viewerTimeZone: string
   newEventColor?: EventColor
+  invitee?: string | null
   linkedEvent?: OpenEventRequest
   onLinkedEventDone?: () => void
 }
@@ -37,11 +39,15 @@ const findRequested = (occurrences: readonly EventOccurrence[], request: OpenEve
       (occurrence.id === request.eventId && !occurrence.recurrence),
   ) ?? null
 
+const isUnanswered = (occurrence: EventOccurrence, invitee: string | null | undefined) =>
+  getOwnAttendance(occurrence, invitee) === 'needsAction'
+
 export function useEventEditor({
   occurrences,
   canCreate,
   viewerTimeZone,
   newEventColor,
+  invitee,
   linkedEvent,
   onLinkedEventDone,
 }: EventEditorOptions) {
@@ -59,7 +65,7 @@ export function useEventEditor({
     (requestedOccurrence && {
       initialValue: toOccurrenceInput(requestedOccurrence),
       occurrence: requestedOccurrence,
-      initialTab: request?.tab,
+      initialTab: request?.tab ?? (isUnanswered(requestedOccurrence, invitee) ? 'attendees' : undefined),
     })
 
   const openDraft = useCallback(

@@ -64,7 +64,7 @@
 
 .activeCalendarButton:hover,
 .activeCalendarButton:focus-visible {
-  background-color: color-mix(in srgb, var(--event-color, var(--color-accent)) 22%, var(--color-bg));
+  background-color: color-mix(in srgb, var(--event-color, var(--color-accent)) 16%, var(--color-bg));
 }
 
 .activeCalendarChevron {
