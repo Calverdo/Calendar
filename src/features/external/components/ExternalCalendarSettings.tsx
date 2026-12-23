@@ -6,7 +6,8 @@ import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import { useForm } from '../../../hooks/useForm.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { isErrorCode } from '../../../utils/appError.ts'
-import { getEventColorAttributes, type EventColor } from '../../../domain/event.ts'
+import { SettingCard } from '../../../components/SettingCard.tsx'
+import { type EventColor } from '../../../domain/event.ts'
 import {
   EXTERNAL_CALENDAR_NAME_MAX_LENGTH,
   EXTERNAL_CALENDAR_URL_MAX_LENGTH,
@@ -35,18 +36,15 @@ function ExternalCalendarRow({ calendar, onRemove }: { calendar: ExternalCalenda
   const failed = failedIds.has(calendar.id) || error !== null
 
   return (
-    <li className="calendarSettingCard">
-      <div className="calendarSettingHeader">
-        <span {...getEventColorAttributes(calendar.color, 'colorSwatch colorSwatch--large')} aria-hidden="true" />
-        <span className="itemRowMain">
-          <span className="itemRowTitle">{calendar.name}</span>
-          <span className="itemRowMeta">{calendar.urlHost}</span>
-          {calendar.fetchedAt && (
-            <span className="itemRowMeta">{text.updated(formatTimestamp(calendar.fetchedAt, locale, timeZone))}</span>
-          )}
-        </span>
-        <span className="badge">{text.readOnly}</span>
-      </div>
+    <SettingCard
+      title={calendar.name}
+      meta={[
+        calendar.urlHost,
+        calendar.fetchedAt && text.updated(formatTimestamp(calendar.fetchedAt, locale, timeZone)),
+      ]}
+      color={calendar.color}
+      aside={<span className="badge">{text.readOnly}</span>}
+    >
       <div className="calendarSettingBody">
         {failed && <ErrorMessage message={m.errors[error ?? 'externalCalendarUnavailable']} />}
         <AsyncSwitch label={text.show} checked={calendar.shown} onChange={(shown) => update(calendar.id, { shown })} />
@@ -66,7 +64,7 @@ function ExternalCalendarRow({ calendar, onRemove }: { calendar: ExternalCalenda
           )}
         </EditToggle>
       </div>
-    </li>
+    </SettingCard>
   )
 }
 

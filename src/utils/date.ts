@@ -12,7 +12,11 @@ export type DateRange = {
 const ISO_DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
-export const isISODate = (value: unknown): value is string => typeof value === 'string' && ISO_DATE_PATTERN.test(value)
+export const isISODate = (value: unknown): value is string => {
+  if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) return false
+  const { year, monthIndex, day } = parseISODate(value)
+  return day <= 28 || day <= daysInMonth(year, monthIndex)
+}
 
 export const isTime = (value: unknown): value is string => typeof value === 'string' && TIME_PATTERN.test(value)
 

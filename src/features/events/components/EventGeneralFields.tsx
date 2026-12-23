@@ -6,13 +6,13 @@ import { TextField } from '../../../components/TextField.tsx'
 import { useFeatures } from '../../../context/HostContext.ts'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import {
-  EVENT_TITLE_MAX_LENGTH,
   formatEventPeriod,
   toViewerPeriod,
   type EventInput,
   type EventOccurrence,
   type EventValidationErrors,
 } from '../../../domain/event.ts'
+import { EVENT_TITLE_MAX_LENGTH } from '../../../domain/eventLimits.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import type { EventFieldSetter } from '../hooks/useEventForm.ts'
 import { isValidPeriod } from '../utils/eventForm.ts'

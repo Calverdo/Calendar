@@ -10,6 +10,7 @@ import {
   minutesToTime,
   timeToMinutes,
 } from '../utils/date.ts'
+import { isWebUrl } from '../utils/url.ts'
 import type { I18n, Messages } from '../i18n/index.ts'
 import { classNames, type ClassNameValue } from '../utils/classNames.ts'
 import { getReadableTextColor, isHexColor, type HexColor } from '../utils/color.ts'
@@ -26,6 +27,17 @@ import {
 } from './recurrence.ts'
 import { asRecord, isRecord, parseList, textOrEmpty } from '../utils/parse.ts'
 import { isOAuthProvider, type OAuthProvider } from '../utils/oauth.ts'
+import {
+  EVENT_DESCRIPTION_MAX_LENGTH,
+  EVENT_LINK_LABEL_MAX_LENGTH,
+  EVENT_LINK_URL_MAX_LENGTH,
+  EVENT_LOCATION_MAX_LENGTH,
+  EVENT_TITLE_MAX_LENGTH,
+  MAX_ATTENDEES,
+  MAX_EVENT_LINKS,
+  MAX_REMINDER_MINUTES,
+  MAX_REMINDERS,
+} from './eventLimits.ts'
 import { parseEventResources, type EventResourceBooking } from './resource.ts'
 
 export const PRESET_EVENT_COLORS = ['blue', 'red', 'green', 'yellow'] as const
@@ -34,16 +46,7 @@ export type PresetEventColor = (typeof PRESET_EVENT_COLORS)[number]
 
 export type EventColor = PresetEventColor | HexColor
 
-export const EVENT_TITLE_MAX_LENGTH = 100
-export const EVENT_DESCRIPTION_MAX_LENGTH = 2000
-export const EVENT_LOCATION_MAX_LENGTH = 200
-export const MAX_REMINDERS = 5
-export const MAX_REMINDER_MINUTES = 4 * 7 * MINUTES_PER_DAY
-export const MAX_ATTENDEES = 100
-export const MAX_EVENT_LINKS = 10
 export const ZONE_SHIFT_DAYS = 2
-export const EVENT_LINK_URL_MAX_LENGTH = 2000
-export const EVENT_LINK_LABEL_MAX_LENGTH = 100
 
 export const ATTENDEE_STATUSES = ['needsAction', 'accepted', 'tentative', 'declined'] as const
 
@@ -190,16 +193,6 @@ const parseAttendee = (value: unknown): Attendee | null => {
 const parseAttendees = (value: unknown) => parseList(value, parseAttendee).slice(0, MAX_ATTENDEES)
 
 const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i
-
-export const isWebUrl = (value: string) => {
-  if (/\s/.test(value)) return false
-  try {
-    const { protocol, hostname } = new URL(value)
-    return (protocol === 'http:' || protocol === 'https:') && hostname !== '' && !hostname.includes('%')
-  } catch {
-    return false
-  }
-}
 
 export const normalizeLinkUrl = (value: string) => {
   const url = value.trim()

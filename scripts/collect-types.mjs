@@ -13,6 +13,7 @@ for (const entry of entries) {
   await writeFile(file, source.replace(RELATIVE_TS_IMPORT, "$1.js'"))
 }
 
-for (const name of ['index', 'CalendarWidget', 'element', 'config']) await rm(join(OUT, `${name}.d.ts`), { force: true })
-await writeFile(join(OUT, 'index.d.ts'), "export * from './types/lib/index.js'\n")
-await writeFile(join(OUT, 'routes.d.ts'), "export * from './types/lib/routes.js'\n")
+for (const name of ['index', 'CalendarWidget', 'element', 'config'])
+  await rm(join(OUT, `${name}.d.ts`), { force: true })
+for (const name of ['index', 'routes', 'ical'])
+  await writeFile(join(OUT, `${name}.d.ts`), `export * from './types/lib/${name}.js'\n`)

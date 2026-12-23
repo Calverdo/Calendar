@@ -1,5 +1,6 @@
 import { addDaysToISODate, MINUTES_PER_DAY, toISODate } from '../../../utils/date.ts'
-import { expandEvents, MAX_REMINDER_MINUTES, type CalendarEvent, type EventOccurrence } from '../../../domain/event.ts'
+import { expandEvents, type CalendarEvent, type EventOccurrence } from '../../../domain/event.ts'
+import { MAX_REMINDER_MINUTES } from '../../../domain/eventLimits.ts'
 import { toInstant } from '../../../utils/timeZone.ts'
 
 const MS_PER_MINUTE = 60_000

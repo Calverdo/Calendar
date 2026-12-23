@@ -5,7 +5,7 @@ import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
 import { SettingsIcon } from '../../../components/Icons.tsx'
 import { PageSection } from '../../../components/PageSection.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
-import { getEventColorAttributes } from '../../../domain/event.ts'
+import { SettingCard } from '../../../components/SettingCard.tsx'
 import { useI18n } from '../../../i18n/index.ts'
 import { useCalendars } from '../hooks/useCalendars.ts'
 import type { CalendarSummary } from '../types/calendar.ts'
@@ -36,24 +36,24 @@ function CalendarRow({ calendar, onLeave }: { calendar: CalendarSummary; onLeave
   const { list, roles } = m.calendars
 
   return (
-    <li className="calendarSettingCard">
-      <div className="calendarSettingHeader">
-        <span {...getEventColorAttributes(calendar.color, 'colorSwatch colorSwatch--large')} aria-hidden="true" />
-        <span className="itemRowMain">
-          <span className="itemRowTitle">{calendar.name}</span>
-          <span className="itemRowMeta">{getCalendarKindLabel(calendar, m)}</span>
-          {calendar.description && <span className="itemRowMeta">{calendar.description}</span>}
-        </span>
-        <span className="badge">{roles[calendar.role]}</span>
-        <Link
-          to={calendarSettingsPath(calendar.id)}
-          className="iconLink"
-          aria-label={list.settingsFor(calendar.name)}
-          title={m.common.settings}
-        >
-          <SettingsIcon size={20} />
-        </Link>
-      </div>
+    <SettingCard
+      title={calendar.name}
+      meta={[getCalendarKindLabel(calendar, m), calendar.description]}
+      color={calendar.color}
+      aside={
+        <>
+          <span className="badge">{roles[calendar.role]}</span>
+          <Link
+            to={calendarSettingsPath(calendar.id)}
+            className="iconLink"
+            aria-label={list.settingsFor(calendar.name)}
+            title={m.common.settings}
+          >
+            <SettingsIcon size={20} />
+          </Link>
+        </>
+      }
+    >
       {isPersonalCalendar(calendar) ? (
         <p className="formHint">{list.personalHint}</p>
       ) : (
@@ -70,7 +70,7 @@ function CalendarRow({ calendar, onLeave }: { calendar: CalendarSummary; onLeave
           )}
         </div>
       )}
-    </li>
+    </SettingCard>
   )
 }
 

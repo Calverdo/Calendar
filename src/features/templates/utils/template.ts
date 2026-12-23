@@ -1,14 +1,16 @@
 import { parseBuiltinCategories } from '../../../domain/category.ts'
 import {
   ALL_DAY_TIME,
-  EVENT_DESCRIPTION_MAX_LENGTH,
-  EVENT_LOCATION_MAX_LENGTH,
-  EVENT_TITLE_MAX_LENGTH,
   EVENT_VISIBILITIES,
   isEventColor,
   parseReminders,
   type EventInput,
 } from '../../../domain/event.ts'
+import {
+  EVENT_DESCRIPTION_MAX_LENGTH,
+  EVENT_LOCATION_MAX_LENGTH,
+  EVENT_TITLE_MAX_LENGTH,
+} from '../../../domain/eventLimits.ts'
 import { addDaysToISODate, daysBetween, MINUTES_PER_DAY, minutesToTime, timeToMinutes } from '../../../utils/date.ts'
 import { isOneOf } from '../../../utils/object.ts'
 import { filledTextOrNull, isRecord, parseList, textOrEmpty } from '../../../utils/parse.ts'

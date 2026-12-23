@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test'
-import { API_URL } from './env.ts'
 import {
   addDays,
   api,
@@ -8,6 +7,7 @@ import {
   createUser,
   eventInput,
   expect,
+  hostApi,
   openAs,
   openEvent,
   showCalendar,
@@ -18,16 +18,6 @@ import {
 
 type Resource = { id: string; name: string; canBook: boolean; bookablePersonally: boolean }
 type StoredEvent = { id: string; resources: { resourceId: string; name: string; status: string }[] }
-
-const hostApi = async <T>(key: string, method: string, path: string, body?: unknown) => {
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const text = await response.text()
-  return { status: response.status, data: (text ? JSON.parse(text) : null) as T }
-}
 
 const teamOf = async (user: TestUser, calendarId: string) =>
   (await api<{ id: string; teamId: string }[]>(user, 'GET', '/calendars')).data.find(({ id }) => id === calendarId)!

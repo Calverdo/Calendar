@@ -154,4 +154,28 @@ describe('iCalendar', () => {
   it('exports no categories line without names', () => {
     expect(toICalendar([calendarEvent({ categoryIds: ['a'] })], 'Test')).not.toContain('CATEGORIES')
   })
+
+  it('resolves the time zones that Outlook names in its own way', () => {
+    const text = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VTIMEZONE',
+      'TZID:Customized Time Zone',
+      'X-LIC-LOCATION:Europe/Berlin',
+      'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'UID:outlook',
+      'DTSTART;TZID=Customized Time Zone:20261201T090000',
+      'DTEND;TZID=Customized Time Zone:20261201T100000',
+      'SUMMARY:Standup',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+    expect(parseICalendar(text)!.events[0].input).toMatchObject({ start: '09:00', timeZone: 'Europe/Berlin' })
+  })
+
+  it('skips events with an impossible date or time', () => {
+    const event = (start: string) => `BEGIN:VEVENT\r\nUID:${start}\r\nDTSTART:${start}\r\nSUMMARY:X\r\nEND:VEVENT`
+    const text = ['BEGIN:VCALENDAR', event('20260231T090000'), event('20260201T256100'), 'END:VCALENDAR'].join('\r\n')
+    expect(parseICalendar(text)).toEqual({ events: [], skipped: 2 })
+  })
 })

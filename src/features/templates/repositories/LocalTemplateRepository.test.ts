@@ -1,25 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { isAppError } from '../../../utils/appError.ts'
 import type { TemplateInput } from '../types/template.ts'
 import { LocalTemplateRepository } from './LocalTemplateRepository.ts'
-
-const createStorage = () => {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-  }
-}
-
-const codeOf = async (promise: Promise<unknown>) => {
-  try {
-    await promise
-    return null
-  } catch (error) {
-    return isAppError(error) ? error.code : 'other'
-  }
-}
+import { codeOf, createStorage } from '../../../test/storage.ts'
 
 const taskTemplate = (name: string): TemplateInput => ({
   kind: 'task',

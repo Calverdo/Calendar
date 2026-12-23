@@ -156,6 +156,15 @@ describe('caldav', () => {
     expect(text).toContain('EXDATE;TZID=Europe/Berlin:20261207T003000')
   })
 
+  it('writes the visibility once and keeps a finer level from the server', () => {
+    const data = SERIES.replace('UID:series@example.com\r\n', 'UID:series@example.com\r\nCLASS:CONFIDENTIAL\r\n')
+    const [series] = toCaldavEvents(calendar, { id: 'obj', etag: '"1"', data })
+    const classesOf = (visibility: 'private' | 'public') =>
+      buildCaldavObject(data, [{ ...series, visibility }], 'green').match(/^CLASS:\w+/gm)
+    expect(classesOf('private')).toEqual(['CLASS:CONFIDENTIAL'])
+    expect(classesOf('public')).toEqual(['CLASS:PUBLIC'])
+  })
+
   it('writes a new object with time zone and own color', () => {
     const [series] = toCaldavEvents(calendar, { id: 'obj', etag: '"1"', data: SERIES })
     const text = buildCaldavObject(

@@ -1,12 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { createUser, openAs, openEvent, showView, expect, test } from './helpers.ts'
+import { createUser, expect, openAs, openEvent, openNewEvent, test } from './helpers.ts'
 
 test('uploads, downloads and deletes an attachment', { tag: '@engines' }, async ({ browser }) => {
   const user = await createUser('Anna')
   const page = await openAs(browser, user)
-  await showView(page, 'Woche')
-  await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
-  let dialog = page.locator('dialog[open]')
+  let dialog = await openNewEvent(page)
   await dialog.locator('input[name=title]').fill('Mit Agenda')
   await dialog.getByRole('tab', { name: /Details/ }).click()
   await dialog

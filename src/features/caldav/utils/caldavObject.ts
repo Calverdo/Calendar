@@ -1,7 +1,18 @@
 import { caldavCalendarId, caldavEventId, type CaldavCalendar, type CaldavObject } from './caldav.ts'
 import { isEventColor, newEventMeta, type CalendarEvent, type EventColor } from '../../../domain/event.ts'
-import { eventLines, foldLine, overrideDatesOf, parseICalendar, utcStamp } from '../../../domain/ical.ts'
-import { convertWallTime, isTimeZone } from '../../../utils/timeZone.ts'
+import { parseICalendar } from '../../../domain/ical.ts'
+import { eventLines, overrideDatesOf } from '../../../domain/icalEvent.ts'
+import {
+  foldLine,
+  inZoneOf,
+  NO_ZONES,
+  parseTime,
+  parseZones,
+  tryParseComponents,
+  unfoldLines,
+  utcStamp,
+  type ICalZones,
+} from '../../../domain/icalText.ts'
 import { vtimezoneLines } from '../../../domain/vtimezone.ts'
 
 type RawProperty = { kind: 'property'; name: string; line: string }
@@ -15,8 +26,7 @@ const nameOf = (line: string) => (/^[^;:]+/.exec(line)?.[0] ?? '').toUpperCase()
 const parseRaw = (data: string): RawComponent => {
   const root: RawComponent = { kind: 'component', name: 'ROOT', items: [] }
   const stack = [root]
-  for (const line of data.replace(/\r?\n[ \t]/g, '').split(/\r?\n/)) {
-    if (line.trim() === '') continue
+  for (const line of unfoldLines(data)) {
     const name = nameOf(line)
     const current = stack[stack.length - 1]
     if (name === 'BEGIN') {
@@ -75,28 +85,31 @@ const formatLine = ({ name, params, value }: ParsedLine) =>
 const paramOf = (line: ParsedLine, key: string) =>
   line.params.find(([name]) => name.toUpperCase() === key)?.[1].replace(/^"|"$/g, '')
 
-const DATE_TIME = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?$/
-
-const recurrenceKey = (event: RawComponent, master: RawComponent | undefined) => {
-  const property = properties(event, 'RECURRENCE-ID')[0]
+const timeOf = (component: RawComponent | undefined, name: string, zones: ICalZones) => {
+  const property = component && properties(component, name)[0]
   if (!property) return null
   const line = parseLine(property.line)
-  const match = DATE_TIME.exec(line.value.trim())
-  if (!match) return null
-  const date = `${match[1]}-${match[2]}-${match[3]}`
-  if (match[4] === undefined || !master) return date
-  const from = match[6] ? 'UTC' : paramOf(line, 'TZID')
-  const startLine = properties(master, 'DTSTART')[0]
-  const to = startLine ? paramOf(parseLine(startLine.line), 'TZID') : undefined
-  const startZone = startLine && /Z$/.test(parseLine(startLine.line).value.trim()) ? 'UTC' : to
-  if (!from || !startZone || from === startZone || !isTimeZone(from) || !isTimeZone(startZone)) return date
-  return convertWallTime({ date, time: `${match[4]}:${match[5]}` }, from, startZone).date
+  const params = Object.fromEntries(['TZID', 'VALUE'].map((key) => [key, paramOf(line, key) ?? '']))
+  return parseTime({ params, value: line.value }, zones)
+}
+
+const recurrenceKey = (event: RawComponent, master: RawComponent | undefined, zones: ICalZones) => {
+  const time = timeOf(event, 'RECURRENCE-ID', zones)
+  const start = time && timeOf(master, 'DTSTART', zones)
+  return start ? inZoneOf(time, start).date : (time?.date ?? null)
+}
+
+const timeZoneLinesOf = (vcalendar: RawComponent) => components(vcalendar, 'VTIMEZONE').flatMap(serializeRaw)
+
+const zonesOf = (vcalendar: RawComponent) => {
+  const root = tryParseComponents(timeZoneLinesOf(vcalendar).join('\r\n'))
+  return root ? parseZones(root) : NO_ZONES
 }
 
 const singleCalendar = (data: string) => components(parseRaw(data), 'VCALENDAR')[0] ?? null
 
-const wrap = (event: RawComponent) =>
-  ['BEGIN:VCALENDAR', 'VERSION:2.0', ...serializeRaw(event), 'END:VCALENDAR'].join('\r\n')
+const wrap = (event: RawComponent, timeZoneLines: readonly string[]) =>
+  ['BEGIN:VCALENDAR', 'VERSION:2.0', ...timeZoneLines, ...serializeRaw(event), 'END:VCALENDAR'].join('\r\n')
 
 const colorOf = (event: RawComponent): EventColor | null => {
   const value = properties(event, 'COLOR')[0]
@@ -109,6 +122,8 @@ export const toCaldavEvents = (calendar: CaldavCalendar, object: CaldavObject): 
   const vcalendar = singleCalendar(object.data)
   if (!vcalendar) return []
   const vevents = components(vcalendar, 'VEVENT')
+  const timeZoneLines = timeZoneLinesOf(vcalendar)
+  const zones = zonesOf(vcalendar)
   const master = vevents.find((event) => properties(event, 'RECURRENCE-ID').length === 0)
   const base = {
     calendarId: caldavCalendarId(calendar.id),
@@ -116,7 +131,7 @@ export const toCaldavEvents = (calendar: CaldavCalendar, object: CaldavObject): 
     ...newEventMeta(),
   }
   const toEvent = (component: RawComponent, originalDate: string | null): CalendarEvent | null => {
-    const parsed = parseICalendar(wrap(component))?.events[0]
+    const parsed = parseICalendar(wrap(component, timeZoneLines))?.events[0]
     if (!parsed) return null
     return {
       ...parsed.input,
@@ -132,7 +147,7 @@ export const toCaldavEvents = (calendar: CaldavCalendar, object: CaldavObject): 
   if (!master || !root.recurrence) return [{ ...root, recurrence: null, excludedDates: [] }]
   const overrides = vevents.flatMap((component) => {
     if (component === master) return []
-    const originalDate = recurrenceKey(component, master)
+    const originalDate = recurrenceKey(component, master, zones)
     const event = originalDate ? toEvent(component, originalDate) : null
     return event && originalDate
       ? [{ ...event, uid: root.uid, recurrence: null, excludedDates: [], seriesId: root.id, originalDate }]
@@ -215,17 +230,25 @@ const withProperties = (component: RawComponent, extra: readonly RawProperty[]):
   ],
 })
 
+const isPublic = (component: RawComponent) => {
+  const line = properties(component, 'CLASS')[0]?.line
+  return line !== undefined && parseLine(line).value.trim().toUpperCase() === 'PUBLIC'
+}
+
 const mergeEvent = (original: RawComponent, generated: RawComponent, stamp: string, color: EventColor | null) => {
   const originalAttendees = new Map(properties(original, 'ATTENDEE').map(({ line }) => [emailOf(line), line]))
+  const keepsClass = properties(original, 'CLASS').length > 0 && isPublic(original) === isPublic(generated)
   const kept = original.items.filter((item) => {
     if (item.kind === 'component') return item.name !== 'VALARM' || !isReadableAlarm(item)
     if (item.name === 'ATTACH') return !isWebAttachment(item.line)
     if (item.name === 'COLOR') return color === null
+    if (item.name === 'CLASS') return keepsClass
     return !MANAGED.has(item.name)
   })
   const fresh = generated.items.flatMap((item): RawItem[] => {
     if (item.kind === 'component') return [item]
     if (item.name === 'UID' || item.name === 'RECURRENCE-ID') return []
+    if (item.name === 'CLASS' && keepsClass) return []
     if (item.name === 'ATTENDEE')
       return [{ ...item, line: mergeAttendee(item.line, originalAttendees.get(emailOf(item.line))) }]
     return [item]
@@ -272,13 +295,12 @@ export const buildCaldavObject = (
   const overrideDates = overrideDatesOf([master, ...overrides]).get(master.id)
   const generate = (event: CalendarEvent) =>
     toRawComponent(
-      eventLines(
-        event,
-        event === master ? undefined : master,
+      eventLines(event, {
         stamp,
-        new Map(),
-        event === master ? overrideDates : undefined,
-      ),
+        series: event === master ? undefined : master,
+        reminders: event.reminders,
+        overrideDates: event === master ? overrideDates : undefined,
+      }),
     )
   const parsed = original ? singleCalendar(original) : null
   const vcalendar =
@@ -290,13 +312,14 @@ export const buildCaldavObject = (
       'CALSCALE:GREGORIAN',
       'END:VCALENDAR',
     ])
+  const zones = zonesOf(vcalendar)
   const originalEvents = components(vcalendar, 'VEVENT')
   const originalMaster =
     originalEvents.find((event) => properties(event, 'RECURRENCE-ID').length === 0) ?? originalEvents[0]
   const byKey = new Map(
     originalEvents
       .filter((event) => event !== originalMaster)
-      .map((event) => [recurrenceKey(event, originalMaster), event]),
+      .map((event) => [recurrenceKey(event, originalMaster, zones), event]),
   )
   const merged = [master, ...overrides].map((event) => {
     const generated = generate(event)

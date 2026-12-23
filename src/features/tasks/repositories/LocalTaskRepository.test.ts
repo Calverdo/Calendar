@@ -1,31 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { isAppError } from '../../../utils/appError.ts'
 import type { TaskInput } from '../types/task.ts'
 import { EMPTY_TASK_INPUT } from '../utils/task.ts'
 import { LocalEventRepository } from '../../events/index.ts'
 import { createEventInput } from '../../../domain/event.ts'
 import { createRecurrence } from '../../../domain/recurrence.ts'
 import { LocalTaskRepository } from './LocalTaskRepository.ts'
-
-const createStorage = () => {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-  }
-}
+import { codeOf, createStorage } from '../../../test/storage.ts'
 
 const input = (fields: Partial<TaskInput> = {}): TaskInput => ({ ...EMPTY_TASK_INPUT, title: 'Steuer', ...fields })
-
-const codeOf = async (promise: Promise<unknown>) => {
-  try {
-    await promise
-    return null
-  } catch (error) {
-    return isAppError(error) ? error.code : 'other'
-  }
-}
 
 describe('LocalTaskRepository', () => {
   beforeEach(() => {

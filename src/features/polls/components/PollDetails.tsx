@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Button, ExternalButtonLink } from '../../../components/Button.tsx'
+import { Button } from '../../../components/Button.tsx'
 import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
-import { CopyButton } from '../../../components/CopyButton.tsx'
+import { LinkField } from '../../../components/LinkField.tsx'
 import { Form } from '../../../components/Form.tsx'
 import { FormActions } from '../../../components/FormActions.tsx'
 import { FormField } from '../../../components/FormField.tsx'
-import { Input, TextArea } from '../../../components/Input.tsx'
+import { TextArea } from '../../../components/Input.tsx'
 import { RemoveButton } from '../../../components/RemoveButton.tsx'
 import { Tabs } from '../../../components/Tabs.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
@@ -127,21 +127,16 @@ export function PollDetails({
   const invite = (
     <div className="pollDetails">
       <section className="pollSection">
-        <label className="field">
-          <span className="descriptor">{url ? text.link : text.pathLabel}</span>
-          <Input className="feedUrl" readOnly value={link} onFocus={(event) => event.target.select()} />
-        </label>
-        <div className="buttonRow">
-          <CopyButton value={link} label={text.copy} />
-          {url && (
-            <ExternalButtonLink variant="outline" href={url}>
-              {text.open}
-            </ExternalButtonLink>
-          )}
+        <LinkField
+          label={url ? text.link : text.pathLabel}
+          value={link}
+          copyLabel={text.copy}
+          open={url ? { url, label: text.open } : null}
+        >
           <Button variant="outline" onClick={() => setPending({ kind: 'renew' })}>
             {text.renew}
           </Button>
-        </div>
+        </LinkField>
       </section>
       {loadMembers && (
         <MemberInvite poll={poll} polls={polls} loadMembers={loadMembers} currentUserEmail={currentUserEmail} />

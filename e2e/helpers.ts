@@ -8,14 +8,27 @@ export type TestUser = { name: string; email: string; cookie: string }
 
 type Mail = { to: string; link: string; subject: string }
 
-export const api = async <T = unknown>(user: TestUser | null, method: string, path: string, body?: unknown) => {
+const request = async <T>(method: string, path: string, body: unknown, headers: Record<string, string>) => {
   const response = await fetch(API_URL + path, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(user ? { Cookie: user.cookie } : {}) },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const text = await response.text()
   return { status: response.status, data: (text ? JSON.parse(text) : null) as T }
+}
+
+export const api = <T = unknown>(user: TestUser | null, method: string, path: string, body?: unknown) =>
+  request<T>(method, path, body, user ? { Cookie: user.cookie } : {})
+
+export const hostApi = <T>(key: string, method: string, path: string, body?: unknown) =>
+  request<T>(method, path, body, { Authorization: `Bearer ${key}` })
+
+export const signIn = async (page: Page, user: TestUser) => {
+  await page.goto('/login')
+  await page.getByLabel('E-Mail').fill(user.email)
+  await page.locator('input[name=password]').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
 }
 
 export const uniqueEmail = (name: string) =>
@@ -185,4 +198,10 @@ export const totp = (secret: string, time = Date.now()) => {
   const digest = createHmac('sha1', key).update(counter).digest()
   const offset = digest[digest.length - 1] & 0x0f
   return ((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).toString().padStart(6, '0')
+}
+
+export const openNewEvent = async (page: Page) => {
+  await showView(page, 'Woche')
+  await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
+  return page.locator('dialog[open]')
 }

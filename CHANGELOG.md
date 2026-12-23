@@ -2,6 +2,18 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.10.0 – 2026-12-23
+
+### Added
+
+- **`@calverdo/calendar/ical` for backends.** The calendar's own code for iCalendar files, recurrences and time zones, without React or browser code, also for Node: read and write `VEVENT`, `RRULE` and `VTIMEZONE`, expand a series and convert wall times. With it a backend reads and calculates events exactly like the calendar does. See the guide, "Writing your own backend".
+
+### Fixed
+
+- Importing files and subscribing to calendars from Outlook: time zones that the file only defines itself (`X-LIC-LOCATION`) are recognized. Such events used to lose their time zone.
+- Events with an impossible date or time (such as February 31 or 25:61) are skipped when importing instead of moving to another day.
+- Changing an event of a connected CalDAV calendar wrote its visibility (`CLASS`) twice. A finer level such as `CONFIDENTIAL` is kept as long as the visibility does not change.
+
 ## 3.9.1 – 2026-12-23
 
 ### Changed

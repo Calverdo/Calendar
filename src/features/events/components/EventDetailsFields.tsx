@@ -3,13 +3,8 @@ import { IconLink } from '../../../components/IconLink.tsx'
 import { MapPinIcon } from '../../../components/Icons.tsx'
 import { TextField } from '../../../components/TextField.tsx'
 import { useFeatures } from '../../../context/HostContext.ts'
-import {
-  EVENT_DESCRIPTION_MAX_LENGTH,
-  EVENT_LOCATION_MAX_LENGTH,
-  type EventInput,
-  type EventMeeting,
-  type EventValidationErrors,
-} from '../../../domain/event.ts'
+import { type EventInput, type EventMeeting, type EventValidationErrors } from '../../../domain/event.ts'
+import { EVENT_DESCRIPTION_MAX_LENGTH, EVENT_LOCATION_MAX_LENGTH } from '../../../domain/eventLimits.ts'
 import { useLocationUrl } from '../../../hooks/useLocationUrl.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import type { EventFieldSetter } from '../hooks/useEventForm.ts'

@@ -7,7 +7,8 @@ import { useI18n } from '../../../i18n/index.ts'
 import { CATEGORY_NAME_MAX_LENGTH, MAX_CATEGORIES, normalizeCategoryName } from '../../../domain/category.ts'
 import { useCategories } from '../hooks/useCategories.ts'
 import { ItemList } from '../../../components/ItemList.tsx'
-import { RemoveButton } from '../../../components/RemoveButton.tsx'
+import { RenamableRow } from '../../../components/RenamableRow.tsx'
+import { useRenamableRows } from '../../../hooks/useRenamableRows.ts'
 import { Input } from '../../../components/Input.tsx'
 
 type CategoriesSectionProps = {
@@ -21,17 +22,11 @@ export function CategoriesSection({ calendarId, canManage }: CategoriesSectionPr
   const calendarIds = [calendarId]
   const { isAvailable, categories, error: loadError, create, rename, remove } = useCategories(calendarIds)
   const [name, setName] = useState('')
-  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
+  const rows = useRenamableRows({ rename, remove, normalize: normalizeCategoryName })
   const adding = useAsyncAction(async () => {
     await create(calendarId, normalizeCategoryName(name))
     setName('')
   })
-  const renaming = useAsyncAction(async () => {
-    if (!editing) return
-    await rename(editing.id, normalizeCategoryName(editing.name))
-    setEditing(null)
-  })
-  const removing = useAsyncAction(remove)
 
   if (!isAvailable || (!canManage && categories.length === 0)) return null
 
@@ -40,51 +35,19 @@ export function CategoriesSection({ calendarId, canManage }: CategoriesSectionPr
     if (normalizeCategoryName(name)) void adding.run()
   }
 
-  const submitRename: SubmitEventHandler<HTMLFormElement> = (event) => {
-    event.preventDefault()
-    if (editing && normalizeCategoryName(editing.name)) void renaming.run()
-  }
-
   return (
     <PageSection title={text.title} description={text.description}>
       <ItemList items={categories} empty={text.empty}>
         {(category) => (
-          <li key={category.id} className="itemRow">
-            {editing?.id === category.id ? (
-              <form className="inlineForm" onSubmit={submitRename}>
-                <Input
-                  name="categoryName"
-                  aria-label={text.nameLabel}
-                  maxLength={CATEGORY_NAME_MAX_LENGTH}
-                  value={editing.name}
-                  onChange={(event) => setEditing({ id: category.id, name: event.target.value })}
-                  autoFocus
-                />
-                <Button type="submit" isPending={renaming.isPending}>
-                  {m.common.save}
-                </Button>
-                <Button variant="secondary" onClick={() => setEditing(null)}>
-                  {m.common.cancel}
-                </Button>
-              </form>
-            ) : (
-              <>
-                <span className="itemRowMain">{category.name}</span>
-                {canManage && (
-                  <>
-                    <Button variant="outline" onClick={() => setEditing({ id: category.id, name: category.name })}>
-                      {text.rename}
-                    </Button>
-                    <RemoveButton
-                      label={text.remove(category.name)}
-                      disabled={removing.isPending}
-                      onClick={() => void removing.run(category.id)}
-                    />
-                  </>
-                )}
-              </>
-            )}
-          </li>
+          <RenamableRow
+            key={category.id}
+            item={category}
+            rows={rows}
+            inputName="categoryName"
+            maxLength={CATEGORY_NAME_MAX_LENGTH}
+            text={text}
+            isEditable={canManage}
+          />
         )}
       </ItemList>
       {canManage && categories.length < MAX_CATEGORIES && (
@@ -102,7 +65,7 @@ export function CategoriesSection({ calendarId, canManage }: CategoriesSectionPr
           </Button>
         </form>
       )}
-      <ErrorMessage message={loadError ?? adding.error ?? renaming.error ?? removing.error} />
+      <ErrorMessage message={loadError ?? adding.error ?? rows.error} />
     </PageSection>
   )
 }

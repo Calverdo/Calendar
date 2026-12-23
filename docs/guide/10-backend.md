@@ -171,6 +171,31 @@ Before editing "following" or "all" of a series, the component loads its detache
 - **Change history:** record who changed which field of an event, one entry per request. Changes to attendees, links, categories and the repetition are listed by name only. Keep the history for a year.
 - **Notifications:** create them for invitations to a team or an event, changes and cancellations of events someone is invited to, replies to the creator, chat messages and reminders. Never for one's own actions, and for people only invited by email only once their address is confirmed. Send `{ "type": "notification.created", "notification" }` over the WebSocket to the user.
 
+## Reading and calculating events like the calendar
+
+`@calverdo/calendar/ical` contains the calendar's own code for iCalendar, recurrences and time zones. It has no React and no browser code and runs in Node 22 or newer. Use it for feeds, CalDAV, reminders, free/busy and booking pages, so your backend and the calendar never disagree about a date.
+
+```ts
+import { getOccurrenceDates, parseComponents, listComponents, parseEvent, parseZones, toInstant } from '@calverdo/calendar/ical'
+
+const [calendar] = listComponents(parseComponents(text), 'VCALENDAR')
+const zones = parseZones(calendar)
+const events = listComponents(calendar, 'VEVENT').map((component) => parseEvent(component, zones))
+
+const dates = getOccurrenceDates(event.startDate, event.recurrence, '2026-12-01', '2026-12-31')
+const start = toInstant({ date: dates[0], time: event.start }, 'Europe/Berlin')
+```
+
+| Task | Functions |
+| ---- | --------- |
+| Read a file | `parseComponents` (throws `CalendarDataError`), `listComponents`, `findProperty`, `listProperties`, `parseZones`, `parseEvent`, `parseTime`, `parseDurationMinutes`, `parseRRule`, `parseText`, `parseTextList` |
+| Write a file | `formatCalendar` (header, `VTIMEZONE`, folding), `eventLines`, `overrideDatesOf`, `formatRRule`, `timeLine`, `textLine`, `textListLine`, `escapeText`, `utcStamp` |
+| Recurrences | `getOccurrenceDates`, `isRule`, `normalizeRule`, `parseRuleParts` |
+| Dates and time zones | `toInstant`, `fromInstant`, `convertWallTime`, `inZoneOf`, `isTimeZone`, `addMinutes`, `addDaysToISODate`, `daysBetween`, `getISODateWeekday`, `isISODate`, `isTime` |
+| Limits | `EVENT_TITLE_MAX_LENGTH`, `EVENT_LOCATION_MAX_LENGTH`, `EVENT_DESCRIPTION_MAX_LENGTH`, `EVENT_LINK_URL_MAX_LENGTH`, `EVENT_LINK_LABEL_MAX_LENGTH`, `CATEGORY_NAME_MAX_LENGTH`, `RULE_MAX_LENGTH`, `RECURRENCE_DATES_MAX`, `MAX_ATTENDEES`, `MAX_EVENT_LINKS`, `MAX_REMINDERS`, `MAX_REMINDER_MINUTES` |
+
+During the change to daylight saving time, `toInstant` moves a time that does not exist forward (2:30 becomes 3:30).
+
 ---
 
 [← Previous](09-exported-types.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](11-event-chat.md)

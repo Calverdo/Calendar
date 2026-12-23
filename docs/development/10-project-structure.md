@@ -28,6 +28,8 @@ src/
 │  ├─ CalendarWidget.tsx       <Calendar>: Props → Konfiguration, IsolatedRoot + CalendarApp
 │  ├─ CalendarApp.tsx          AuthProvider + Repositories aus dataSource.connect (je nach Sitzung) + Provider + Router je Instanz
 │  ├─ IsolatedRoot.tsx         Shadow Root mit gebündelten Stilen, stellt die Wurzel per RootElementContext bereit
+│  ├─ ical.ts                  Export @calverdo/calendar/ical: iCalendar, Wiederholungen und Zeitzonen für Backends
+│  ├─ routes.ts                Export @calverdo/calendar/routes: Adressen des Kalenders
 │  ├─ element.tsx              <calendar-widget> (Custom Element, Attribute → Props)
 │  ├─ element-auto.ts          Einstieg der Script-Datei: registriert <calendar-widget>
 │  ├─ options.ts               Optionen aus Props, Attributen und Konfigurationsdatei lesen und prüfen
@@ -85,6 +87,9 @@ src/
 │  ├─ FileButton.tsx           Dateiauswahl im Button-Stil
 │  ├─ IconLink.tsx             Symbol-Link in neuem Tab (Karte, Link öffnen)
 │  ├─ ExternalLink.tsx         Link in neuem Tab mit rel="noopener noreferrer"
+│  ├─ LinkField.tsx            Link zum Kopieren und Öffnen
+│  ├─ RenamableRow.tsx         Listenzeile mit Umbenennen und Löschen
+│  ├─ SettingCard.tsx          Karte in den Einstellungen mit Farbe, Titel und Zusatzzeilen
 │  ├─ Input.tsx                Grundbausteine Input, TextArea, Select, Checkbox, Radio und FileInput mit den
 │  │                           gemeinsamen Klassen; alle Felder bauen darauf auf
 │  ├─ Form.tsx                 Formular mit einheitlichem Aufbau (noValidate, formSection)
@@ -129,6 +134,8 @@ src/
 │  ├─ useAsyncResource.ts      Daten laden, neu laden, Abbruch bei Wechsel, apply() übernimmt das Ergebnis einer Änderung
 │  ├─ useForm.ts               Ganzes Formular: Werte, Prüfung, Vorbereiten, Absenden mit Lade-, Erfolgs- und Fehlerzustand
 │  ├─ useFormState.ts          Formularwerte, Fehler je Feld, `bind(name)` für value/error/onChange, Prüfung beim Absenden, Zurücksetzen
+│  ├─ useNamedItems.ts         Liste benannter Einträge laden, anlegen, umbenennen, löschen (Kategorien, Vorlagen)
+│  ├─ useRenamableRows.ts      Zustand einer Liste mit Umbenennen und Löschen, passend zu RenamableRow
 │  ├─ useConfirm.ts            Ziel einer Bestätigung merken (ask/close), passend zu ConfirmModal
 │  ├─ useActionError.ts        Fehler einer Aktion als Meldung, attempt(action) leert und setzt ihn
 │  ├─ useLocationUrl.ts        Kartenlink zu einem Ort
@@ -139,7 +146,10 @@ src/
 │  ├─ event.ts                 Termin-Typen, Farben, Validierung, Vorkommen eines Termins
 │  ├─ recurrence.ts            Wiederholungsregeln, Berechnung der Vorkommen
 │  ├─ rrule.ts                 RRULE lesen und schreiben
-│  ├─ ical.ts                  iCalendar (.ics) schreiben und lesen, vtimezone.ts die Zeitzonen dazu
+│  ├─ ical.ts                  .ics-Dateien des Kalenders schreiben und einlesen
+│  ├─ icalEvent.ts             Ein VEVENT lesen und schreiben (auch für Backends)
+│  ├─ icalText.ts              Bausteine von iCalendar: Komponenten, Texte, Zeiten, Dauern, RRULE; vtimezone.ts die Zeitzonen dazu
+│  ├─ eventLimits.ts           Grenzwerte eines Termins (Längen, Anzahl)
 │  ├─ category.ts              Kategorien und Kategorie-Filter
 │  ├─ eventChange.ts           Änderungen eines Termins für Verlauf und Benachrichtigungen
 │  ├─ overlap.ts               Überschneidungen mit anderen Terminen
@@ -185,7 +195,7 @@ src/
    │  ├─ components/           EventModal, DeleteEventModal, ColorPicker, RecurrenceFields, RecurrenceScopeModal, ScopeButtons, CustomColorSettings,
    │  │                        TimeZoneField, ReminderField, AttendeesField, LinksField
    │  ├─ constants/            Farben, Bezeichnungen der Bearbeitungsbereiche
-   │  ├─ hooks/                useEvents, useCustomColors
+   │  ├─ hooks/                useEvents, useCustomColors, useOverlapQuery (verzögerte Prüfung auf Überschneidungen)
    │  ├─ types/
    │  └─ utils/                Serien-Aktionen gegen das Repository, Auswahl der Bereiche, iCalendar-Import (icalExchange)
    ├─ reminders/               Erinnerungen planen und anzeigen, solange das Widget offen ist (hooks/useReminders, components/ReminderNotices,
@@ -271,7 +281,7 @@ CSS-Regeln, die nur bei Bedarf geladener Code braucht, liegen in `assets/css/laz
 - Große Komponenten werden in Hooks (Zustand und Aktionen) und Teil-Komponenten (Formularbereiche) zerlegt, z. B. `Calendar` mit `useCalendarOccurrences`, `useEventActions`, `usePlanPreview`, `useCalendarController` und `CalendarEventEditor`, `EventModal` mit `useEventForm`, `EventGeneralFields` und `EventDetailsFields`.
 - Schaltflächen immer über `Button`/`ButtonLink`, Formulare über `useForm` + `Form`, Meldungen über `ActionFeedback`. Keine eigenen `button`-Klassen oder Lade-Texte von Hand.
 - Context-Hooks nutzen `useRequiredContext`.
-- Keine Doppelungen: Was an mehr als einer Stelle gebraucht wird, liegt einmal in `components/`, `hooks/`, `domain/` oder `utils/` bzw. im `utils/`-Ordner des Features. Formularfelder werden aus `FormField` und den darauf aufbauenden Feldern zusammengesetzt, Formularenden aus `FormActions`, Listen mit Leer-Hinweis aus `ItemList`, Antworten des Backends mit den Hilfen aus `utils/parse.ts` geprüft, Datumswerte nur über `utils/date.ts` geprüft und berechnet, Backend-Aufrufe nur über den API-Client aus `utils/api.ts`.
+- Keine Doppelungen: Was an mehr als einer Stelle gebraucht wird, liegt einmal in `components/`, `hooks/`, `domain/` oder `utils/` bzw. im `utils/`-Ordner des Features. Formularfelder werden aus `FormField` und den darauf aufbauenden Feldern zusammengesetzt, Formularenden aus `FormActions`, Listen mit Leer-Hinweis aus `ItemList`, Antworten des Backends mit den Hilfen aus `utils/parse.ts` geprüft, Datumswerte nur über `utils/date.ts` geprüft und berechnet, iCalendar nur über `domain/icalText.ts` und `domain/icalEvent.ts` gelesen und geschrieben (das Test-Backend nutzt denselben Code über `@calverdo/calendar/ical`), Backend-Aufrufe nur über den API-Client aus `utils/api.ts`.
 - Farben für Hell- und Dunkelmodus stehen nur einmal in `variables.css` und nutzen `light-dark()`. Terminfarben werden ausschließlich über `--event-color` und `--event-text` gesetzt, egal ob Standard- oder eigene Farbe.
 
 ---

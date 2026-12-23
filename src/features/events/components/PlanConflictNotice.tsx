@@ -1,9 +1,6 @@
-import { useCallback, useMemo } from 'react'
 import { Button } from '../../../components/Button.tsx'
-import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { isISODate, isTime } from '../../../utils/date.ts'
+import { useOverlapQuery } from '../hooks/useOverlapQuery.ts'
 import type { EventInput } from '../../../domain/event.ts'
 import type { OverlapQuery } from '../../../domain/overlap.ts'
 
@@ -14,12 +11,6 @@ export type PlanConflictCheck = (query: OverlapQuery) => Promise<readonly PlanCo
 export const REPLAN_SUBMITTER = 'replanTask'
 
 const NONE: readonly PlanConflict[] = []
-const DELAY_MS = 400
-
-const toQuery = ({ uid, startDate, start, endDate, end, allDay, timeZone }: EventInput): OverlapQuery | null =>
-  !allDay && isISODate(startDate) && isISODate(endDate) && isTime(start) && isTime(end)
-    ? { uid, startDate, start, endDate, end, allDay, timeZone }
-    : null
 
 type PlanConflictNoticeProps = {
   values: EventInput
@@ -30,10 +21,7 @@ type PlanConflictNoticeProps = {
 
 export function PlanConflictNotice({ values, check, canReplan, isPending }: PlanConflictNoticeProps) {
   const { m, format } = useI18n()
-  const key = useDebouncedValue(JSON.stringify(toQuery(values)), DELAY_MS)
-  const query = useMemo(() => JSON.parse(key) as OverlapQuery | null, [key])
-  const load = useCallback(() => (query ? check(query) : Promise.resolve(NONE)), [query, check])
-  const { data: conflicts } = useAsyncResource(load, NONE)
+  const conflicts = useOverlapQuery(values, check, NONE)
 
   if (conflicts.length === 0) return null
   const titles = format.list(conflicts.map(({ title }) => m.events.planConflictTask(title)))

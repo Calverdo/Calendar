@@ -7,6 +7,7 @@ import {
   expect,
   openAs,
   openEvent,
+  openNewEvent,
   showCalendar,
   showView,
   test,
@@ -16,9 +17,7 @@ import {
 test('creates, edits and deletes an event', { tag: '@engines' }, async ({ browser }) => {
   const user = await createUser('Anna')
   const page = await openAs(browser, user)
-  await showView(page, 'Woche')
-  await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
-  let dialog = page.locator('dialog[open]')
+  let dialog = await openNewEvent(page)
   await dialog.locator('input[name=title]').fill('Training')
   await dialog.locator('input[name=startDate]').fill(today())
   await dialog.locator('input[name=start]').fill('10:00')

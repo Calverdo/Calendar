@@ -1,11 +1,8 @@
-import { api, createUser, expect, PASSWORD, test } from './helpers.ts'
+import { api, createUser, expect, signIn, test } from './helpers.ts'
 
 test('signs in with email and password and signs out again', { tag: '@engines' }, async ({ page }) => {
   const user = await createUser('Anna')
-  await page.goto('/login')
-  await page.getByLabel('E-Mail').fill(user.email)
-  await page.locator('input[name=password]').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  await signIn(page, user)
   await expect(page.locator('.headerTitle')).toBeVisible()
   await page.locator('.accountButton').click()
   await expect(page.getByText(user.email)).toBeVisible()
@@ -64,10 +61,7 @@ test('moves events, tasks and templates from this browser into the account on si
     )
   }, stamp)
 
-  await page.goto('/login')
-  await page.getByLabel('E-Mail').fill(user.email)
-  await page.locator('input[name=password]').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  await signIn(page, user)
   const prompt = page.getByRole('dialog', { name: 'Lokale Daten übernehmen?' })
   await expect(prompt).toContainText('2 Termine, eine Aufgabe und eine Vorlage')
   await prompt.getByRole('button', { name: 'In mein Konto übernehmen' }).click()
@@ -114,10 +108,7 @@ test('moves settings of the browser into a new account without replacing choices
       JSON.stringify({ ...stored, theme: 'dark', defaultView: 'month', showSecondTimeZone: true }),
     )
   })
-  await page.goto('/login')
-  await page.getByLabel('E-Mail').fill(user.email)
-  await page.locator('input[name=password]').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  await signIn(page, user)
   const prompt = page.getByRole('dialog', { name: 'Lokale Daten übernehmen?' })
   await expect(prompt).toContainText('deine Einstellungen')
   await prompt.getByRole('button', { name: 'In mein Konto übernehmen' }).click()

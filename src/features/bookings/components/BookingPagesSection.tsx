@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { AsyncSwitch } from '../../../components/AsyncSwitch.tsx'
-import { Button, ExternalButtonLink } from '../../../components/Button.tsx'
+import { Button } from '../../../components/Button.tsx'
 import { EditToggle } from '../../../components/EditToggle.tsx'
 import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
-import { CopyButton } from '../../../components/CopyButton.tsx'
+import { LinkField } from '../../../components/LinkField.tsx'
 import { ManagedListSection } from '../../../components/ManagedListSection.tsx'
 import { useHost } from '../../../context/HostContext.ts'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
@@ -19,7 +19,7 @@ import {
 import type { BookingRepository } from '../../storage/index.ts'
 import { useBookingPages } from '../hooks/useBookingPages.ts'
 import { BookingPageForm, type BookingFormValues, type ResourceFieldRenderer } from './BookingPageForm.tsx'
-import { Input } from '../../../components/Input.tsx'
+import { SettingCard } from '../../../components/SettingCard.tsx'
 
 type BookingPages = ReturnType<typeof useBookingPages>
 
@@ -58,16 +58,11 @@ function BookingPageRow({
   const initialValues = useMemo(() => formValuesOf(page), [page])
 
   return (
-    <li className="calendarSettingCard">
-      <div className="calendarSettingHeader">
-        <span className="itemRowMain">
-          <span className="itemRowTitle">{page.title}</span>
-          <span className="itemRowMeta">
-            {text.meta(i18n.format.duration(page.durationMinutes), page.timeZone.replaceAll('_', ' '))}
-          </span>
-        </span>
-        {!page.active && <span className="badge">{text.inactive}</span>}
-      </div>
+    <SettingCard
+      title={page.title}
+      meta={[text.meta(i18n.format.duration(page.durationMinutes), page.timeZone.replaceAll('_', ' '))]}
+      aside={!page.active && <span className="badge">{text.inactive}</span>}
+    >
       <div className="calendarSettingBody">
         <AsyncSwitch
           label={text.active}
@@ -76,18 +71,12 @@ function BookingPageRow({
             await pages.change(page.id, { active })
           }}
         />
-        <label className="field">
-          <span className="descriptor">{url ? text.link : text.pathLabel}</span>
-          <Input className="feedUrl" readOnly value={link} onFocus={(event) => event.target.select()} />
-        </label>
-        <div className="buttonRow">
-          <CopyButton value={link} label={text.copy} />
-          {url && (
-            <ExternalButtonLink variant="outline" href={url}>
-              {text.open}
-            </ExternalButtonLink>
-          )}
-        </div>
+        <LinkField
+          label={url ? text.link : text.pathLabel}
+          value={link}
+          copyLabel={text.copy}
+          open={url ? { url, label: text.open } : null}
+        />
         <EditToggle
           editLabel={text.edit}
           removeLabel={text.remove}
@@ -127,7 +116,7 @@ function BookingPageRow({
           {text.renewMessage}
         </ConfirmModal>
       )}
-    </li>
+    </SettingCard>
   )
 }
 

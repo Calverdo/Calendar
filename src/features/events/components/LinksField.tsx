@@ -2,15 +2,9 @@ import { ExternalLinkIcon } from '../../../components/Icons.tsx'
 import { IconLink } from '../../../components/IconLink.tsx'
 import { Button } from '../../../components/Button.tsx'
 import { useI18n } from '../../../i18n/index.ts'
-import {
-  EVENT_LINK_LABEL_MAX_LENGTH,
-  EVENT_LINK_URL_MAX_LENGTH,
-  getLinkName,
-  isWebUrl,
-  MAX_EVENT_LINKS,
-  normalizeLinkUrl,
-  type EventLink,
-} from '../../../domain/event.ts'
+import { getLinkName, normalizeLinkUrl, type EventLink } from '../../../domain/event.ts'
+import { EVENT_LINK_LABEL_MAX_LENGTH, EVENT_LINK_URL_MAX_LENGTH, MAX_EVENT_LINKS } from '../../../domain/eventLimits.ts'
+import { isWebUrl } from '../../../utils/url.ts'
 import { CloseButton } from '../../../components/RemoveButton.tsx'
 import { Input } from '../../../components/Input.tsx'
 

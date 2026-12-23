@@ -1,17 +1,6 @@
-import { API_URL } from './env.ts'
-import { addDays, api, createUser, expect, openAs, openEvent, test, today } from './helpers.ts'
+import { addDays, api, createUser, expect, hostApi, openAs, openEvent, test, today } from './helpers.ts'
 
 type HostEvent = { id: string }
-
-const hostApi = async <T>(key: string, method: string, path: string, body?: unknown) => {
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const text = await response.text()
-  return { status: response.status, data: (text ? JSON.parse(text) : null) as T }
-}
 
 test('shows host events in the personal calendar and adds one to it', async ({ browser }) => {
   const { data: key } = await api<{ id: string; key: string }>(null, 'POST', '/dev/host-api-keys', { name: 'E2E' })

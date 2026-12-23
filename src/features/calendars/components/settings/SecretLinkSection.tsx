@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { Button } from '../../../../components/Button.tsx'
-import { CopyButton } from '../../../../components/CopyButton.tsx'
+import { LinkField } from '../../../../components/LinkField.tsx'
 import { PageSection } from '../../../../components/PageSection.tsx'
 import { ActionFeedback } from '../../../../components/StatusMessage.tsx'
 import type { SecretLink } from '../../hooks/useSecretLink.ts'
-import { Input } from '../../../../components/Input.tsx'
 
 type SecretLinkTexts = {
   title: string
@@ -30,14 +29,9 @@ export function SecretLinkSection({ texts, link, field, openAction }: SecretLink
     <PageSection title={texts.title} description={texts.description}>
       {field ? (
         <>
-          <label className="field">
-            <span className="descriptor">{field.label}</span>
-            <Input className="feedUrl" readOnly value={field.value} onFocus={(event) => event.target.select()} />
-          </label>
-          <div className="buttonRow">
-            <CopyButton value={field.value} label={texts.copy} />
+          <LinkField label={field.label} value={field.value} copyLabel={texts.copy}>
             {openAction}
-          </div>
+          </LinkField>
           <p className="formHint">{texts.warning}</p>
           <div className="buttonRow">
             <Button variant="outline" isPending={link.create.isPending} onClick={() => void link.create.run()}>

@@ -1,5 +1,5 @@
 import { ExternalLink } from '../components/ExternalLink.tsx'
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ComponentType } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '../components/Button.tsx'
 import { PageLayout } from '../components/PageLayout.tsx'
@@ -50,10 +50,20 @@ function useBookingLink() {
   return { token: searchParams.get(TOKEN_PARAM), repository: bookingPages ? (bookings ?? null) : null }
 }
 
-function BookingLinkLayout({ title, children }: { title: string; children: ReactNode }) {
+type BookingLinkContent = ComponentType<{ token: string; repository: BookingRepository }>
+
+function BookingLinkLayout({ title, content: Content }: { title: string; content: BookingLinkContent }) {
+  const { m } = useI18n()
+  const { token, repository } = useBookingLink()
   return (
     <PageLayout title={title} back={false}>
-      {children}
+      {!repository ? (
+        <ErrorMessage message={m.errors.bookingNotFound} />
+      ) : token ? (
+        <Content token={token} repository={repository} />
+      ) : (
+        <ErrorMessage message={m.bookings.incompleteLink} />
+      )}
     </PageLayout>
   )
 }
@@ -126,32 +136,10 @@ function CancelBooking({ token, repository }: { token: string; repository: Booki
 
 export function BookingConfirmPage() {
   const { m } = useI18n()
-  const { token, repository } = useBookingLink()
-  return (
-    <BookingLinkLayout title={m.bookings.confirm.title}>
-      {!repository ? (
-        <ErrorMessage message={m.errors.bookingNotFound} />
-      ) : token ? (
-        <ConfirmBooking token={token} repository={repository} />
-      ) : (
-        <ErrorMessage message={m.bookings.incompleteLink} />
-      )}
-    </BookingLinkLayout>
-  )
+  return <BookingLinkLayout title={m.bookings.confirm.title} content={ConfirmBooking} />
 }
 
 export function BookingCancelPage() {
   const { m } = useI18n()
-  const { token, repository } = useBookingLink()
-  return (
-    <BookingLinkLayout title={m.bookings.cancel.title}>
-      {!repository ? (
-        <ErrorMessage message={m.errors.bookingNotFound} />
-      ) : token ? (
-        <CancelBooking token={token} repository={repository} />
-      ) : (
-        <ErrorMessage message={m.bookings.incompleteLink} />
-      )}
-    </BookingLinkLayout>
-  )
+  return <BookingLinkLayout title={m.bookings.cancel.title} content={CancelBooking} />
 }

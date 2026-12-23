@@ -1,4 +1,4 @@
-import { isWebUrl } from './event.ts'
+import { isWebUrl } from '../utils/url.ts'
 
 export const QUERY_PLACEHOLDER = '{query}'
 export const DEFAULT_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${QUERY_PLACEHOLDER}`

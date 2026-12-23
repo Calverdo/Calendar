@@ -39,6 +39,15 @@ const openMenuItem = async (page: Page, name: string) => {
 const vote = (page: Page, index: number, answer: 'Ja' | 'Vielleicht' | 'Nein') =>
   page.locator('.pollVote').nth(index).getByRole('button', { name: answer, exact: true }).click()
 
+const createPoll = (user: TestUser, values: Record<string, unknown>) =>
+  api<ListedPoll>(user, 'POST', '/polls', {
+    calendarId: 'personal',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    options: [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' })),
+    ...values,
+  })
+
 test('creates a poll, collects answers and fixes the time', async ({ browser }) => {
   const anna = await createUser('Anna')
   const page = await openAs(browser, anna)
@@ -159,14 +168,10 @@ test('creates a poll, collects answers and fixes the time', async ({ browser }) 
 
 test('keeps answers private and renews the link', async ({ browser }) => {
   const anna = await createUser('Anna')
-  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
-  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+  const { data: poll } = await createPoll(anna, {
     calendarId: 'personal',
     title: 'Geheim',
-    durationMinutes: 30,
-    timeZone: 'Europe/Berlin',
     showResults: false,
-    options,
   })
   await api(null, 'POST', `/poll/${poll.token}/responses`, {
     name: 'Eva',
@@ -250,13 +255,9 @@ test('notifies invited members and lets them answer in the calendar', async ({ b
   const anna = await createUser('Anna')
   const ben = await createUser('Ben')
   const calendarId = await createTeamCalendar(anna, 'Projekt', [ben])
-  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
-  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+  const { data: poll } = await createPoll(anna, {
     calendarId,
     title: 'Retro',
-    durationMinutes: 30,
-    timeZone: 'Europe/Berlin',
-    options,
   })
   const outsider = await createUser('Olga')
   expect((await api(outsider, 'GET', `/polls/${poll.id}/invitation`)).status).toBe(404)
@@ -299,13 +300,9 @@ test('updates invitations and votes live', async ({ browser }) => {
   const anna = await createUser('Anna')
   const ben = await createUser('Ben')
   const calendarId = await createTeamCalendar(anna, 'Projekt', [ben])
-  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
-  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+  const { data: poll } = await createPoll(anna, {
     calendarId,
     title: 'Live',
-    durationMinutes: 30,
-    timeZone: 'Europe/Berlin',
-    options,
   })
   const annaPage = await openAs(browser, anna)
   await showCalendar(annaPage, 'Projekt')
@@ -349,13 +346,9 @@ test('updates invitations and votes live', async ({ browser }) => {
 
 test('refreshes the public poll page on its own', async ({ page }) => {
   const anna = await createUser('Anna')
-  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
-  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+  const { data: poll } = await createPoll(anna, {
     calendarId: 'personal',
     title: 'Offen',
-    durationMinutes: 30,
-    timeZone: 'Europe/Berlin',
-    options,
   })
   await page.clock.install()
   await page.goto(`/poll/${poll.token}`)
