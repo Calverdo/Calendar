@@ -60,6 +60,8 @@ export default defineConfig({
         MICROSOFT_CLIENT_SECRET: 'e2e-microsoft-secret',
         MICROSOFT_AUTHORITY: `${API_URL}/dev/oauth`,
         MICROSOFT_GRAPH_URL: `${API_URL}/dev/oauth/graph`,
+        REGISTRATIONS_PER_HOUR: '100000',
+        MAILS_PER_DAY: '100000',
         PROVIDER_NAME: 'Calverdo',
         PROVIDER_IMPRINT_URL: 'https://calverdo.example/imprint',
         PROVIDER_PRIVACY_URL: 'https://calverdo.example/privacy',

@@ -12,6 +12,7 @@
 }
 
 .pageTitle {
+  overflow-wrap: anywhere;
   font-size: 1.75rem;
 }
 

@@ -2,6 +2,17 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.10.1 – 2026-12-27
+
+### Changed
+
+- The backend guide and the REST contract say how to count wrong passwords and two-factor codes: per account over all sign-ins, and before checking them. `POST /auth/login/two-factor` answers `429` with `tooManyLoginAttempts` after 5 wrong codes. The calendar already shows this message, nothing changes for the component.
+- They also say how to limit registrations, password resets and invitations by email (`429` with `rateLimited`), and that only accounts with a confirmed address may invite people (`403` with `emailNotVerified`).
+
+### Fixed
+
+- Long words in the title of a booking page or poll ran out of the box.
+
 ## 3.10.0 – 2026-12-23
 
 ### Added
