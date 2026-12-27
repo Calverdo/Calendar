@@ -149,12 +149,13 @@ export async function importLocalData(
   for (const event of ordered) {
     if (progress.events[event.id]) continue
     const seriesId = event.seriesId === null ? undefined : progress.events[event.seriesId]
-    const created = await target.events.create(PERSONAL_CALENDAR_ID, {
+    const input = {
       ...toEventInput(event),
       categoryIds: categoryIds(event.categoryIds),
       taskId: event.taskId ? (progress.tasks[event.taskId] ?? null) : null,
       ...(seriesId ? { seriesId, originalDate: event.originalDate } : NO_SERIES_LINK),
-    })
+    }
+    const created = await target.events.create(PERSONAL_CALENDAR_ID, input, { notify: false })
     record((current) => {
       current.events[event.id] = created.id
     })

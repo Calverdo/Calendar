@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.9.0
+  version: 3.10.1
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -68,6 +68,8 @@ info:
       application/json` this blocks cross-site request forgery.
     - The WebSocket (`/chat/socket`) checks `Origin`, the session and its tenant on connect, and closes when the
       session ends.
+    - Read a body as JSON only when the media type is exactly `application/json`. Searching the header for that text is
+      not enough: a page of another origin may send `text/plain; x=application/json` without a CORS preflight.
     - CORS headers are only sent for allowed origins. CORS only limits browsers; it is not access control.
     - `POST /auth/token`, `POST /auth/login`, `POST /auth/register`, `POST /auth/oauth` and the password reset are
       rate limited per tenant, IP address and account (`429`).
@@ -79,6 +81,11 @@ info:
     - Attachments are only served after a malware scan, by the backend itself (never through a direct storage
       address), with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
     - Responses carry `Cache-Control: no-store`, except `GET /tenant/config` and feeds.
+    - Logs contain no tokens: leave out the query and mask the token in the paths of feeds, public links, booking pages
+      and polls.
+    - No request may stop or block the server: handle the errors of every WebSocket (a frame that is invalid or too
+      large is one), check the length of a text before matching it against a pattern, and limit how much work one
+      request can cause (for CalDAV see `caldav.md`).
 
     **Versioning.** This is version 3 of the contract. Serve it under a versioned base path such as `/api/v3` and set
     the component's `apiBaseUrl` (`api-base-url`) to it; a later major version can then run next to it. Changes within
@@ -119,6 +126,8 @@ info:
     | Backend | IP address, requests without sign-in (public links, bookings, polls, feeds) | 120 per minute | Scraping of public pages |
     | Backend | Tenant | 50 times the account limit | One host using up a shared backend |
     | Backend | Account, WebSocket | 5 open connections | Socket floods |
+
+    Count IPv6 addresses by their /64 network, because one connection usually owns every address in it.
 
     The values are a start, to be tuned against measured traffic. The component sends about 30 requests at once when
     it starts and a handful per action, so a limit per account must allow such a burst. A backend running more than one
@@ -212,7 +221,7 @@ info:
     | `templateExists` | 409 | The user has a template of this kind with this name (compared without case and accents) |
     | `tooManyTemplates` | 409 | More than 50 templates per user |
     | `uidTaken` | 409 | Another event in the calendar already has this `uid` |
-    | `tenantLimitReached` | 409 | The tenant reached its limit of users, teams or attachment storage |
+    | `tenantLimitReached` | 409 | The tenant reached its limit of users, teams or attachment storage, or the calendar its limit of events |
     | `userTeamLimitReached` | 409 | The caller already owns as many teams as the host allows per person |
     | `memberTeamLimitReached` | 409 | The chosen member already owns as many teams as the host allows per person |
     | `tooManyCategories` | 409 | More than 30 categories in a calendar |
@@ -4810,6 +4819,14 @@ components:
       type: object
       required: [title, startDate, start, endDate, end, description, color, recurrence, excludedDates, seriesId, originalDate]
       properties:
+        notify:
+          type: boolean
+          default: true
+          writeOnly: true
+          description: |
+            `false` saves the event without telling the attendees: no emails and no notifications about the invitation,
+            the change or the removal. The calendar sends it when it imports a file or the events of a visitor who
+            signs in. Not stored, later changes tell the attendees again. Backends that do not know it send as usual.
         uid:
           type: string
           maxLength: 255
@@ -4843,7 +4860,7 @@ components:
         description: { type: string, maxLength: 2000 }
         color: { $ref: '#/components/schemas/EventColor' }
         recurrence: { oneOf: [{ $ref: '#/components/schemas/Recurrence' }, { type: 'null' }] }
-        excludedDates: { type: array, items: { $ref: '#/components/schemas/ISODate' } }
+        excludedDates: { type: array, maxItems: 5000, items: { $ref: '#/components/schemas/ISODate' } }
         seriesId:
           description: For a detached occurrence, the series it was taken from
           oneOf: [{ type: string }, { type: 'null' }]

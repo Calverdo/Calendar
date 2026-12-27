@@ -35,13 +35,13 @@ export const withEventCallbacks = (
       return event
     }),
   setReminders: repository.setReminders && ((id, reminders) => repository.setReminders!(id, reminders)),
-  async create(calendarId, input) {
-    const event = await repository.create(calendarId, input)
+  async create(calendarId, input, options) {
+    const event = await repository.create(calendarId, input, options)
     getCallbacks().onEventCreate?.(event)
     return event
   },
-  async update(id, input, version) {
-    const event = await repository.update(id, input, version)
+  async update(id, input, version, options) {
+    const event = await repository.update(id, input, version, options)
     getCallbacks().onEventUpdate?.(event)
     return event
   },

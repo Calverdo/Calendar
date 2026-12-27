@@ -53,7 +53,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 | `localDataSource`, `restDataSource`, `tenantDataSource`, `TENANT_HEADER` | The built-in adapters and the name of the tenant header |
 | `RestDataSourceOptions`, `TenantDataSourceOptions` | Their options |
 | `CalendarDataSource`, `DataRepositories`, `DataSession`, `DataSourceContext` | The adapter interface |
-| `EventRepository`, `EventQuery`, `EventSearchQuery` | Events |
+| `EventRepository`, `EventQuery`, `EventSearchQuery`, `EventSaveOptions` | Events |
 | `CalendarRepository` | Calendars, teams, invitations, subscription links |
 | `AuthRepository` | Sign-in and account |
 | `ColorRepository`, `PreferencesRepository` | Own colors, settings |
@@ -155,8 +155,8 @@ interface SharedCalendarRepository {
 interface EventRepository {
   list(query: { from: string; to: string; calendarIds: readonly string[] }): Promise<CalendarEvent[]>
   listSeries(seriesId: string): Promise<CalendarEvent[]>
-  create(calendarId: string, input: EventInput): Promise<CalendarEvent>
-  update(id: string, input: EventInput, version?: number): Promise<CalendarEvent>
+  create(calendarId: string, input: EventInput, options?: EventSaveOptions): Promise<CalendarEvent>
+  update(id: string, input: EventInput, version?: number, options?: EventSaveOptions): Promise<CalendarEvent>
   remove(id: string, version?: number): Promise<void>
   search?(query: { text: string; calendarIds: readonly string[] }): Promise<CalendarEvent[]>
   respond?(id: string, status: AttendeeStatus): Promise<CalendarEvent>
@@ -168,6 +168,8 @@ interface EventRepository {
   emptyTrash?(calendarId: string): Promise<number>
   move?(id: string, calendarId: string, version?: number): Promise<CalendarEvent>
 }
+
+type EventSaveOptions = { notify?: boolean } // false: tell the attendees nothing, used when importing
 
 type TrashedEvent = {
   event: CalendarEvent

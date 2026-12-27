@@ -54,6 +54,7 @@ export type {
   EventOperation,
   EventQuery,
   EventRepository,
+  EventSaveOptions,
   EventSearchQuery,
   HolidayQuery,
   HolidayRepository,

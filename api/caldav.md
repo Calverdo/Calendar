@@ -89,6 +89,17 @@ events or one task; a `PUT` that mixes them, or that turns an event resource int
 - **Permissions and limits:** as on the web. Editing needs `update_own_entry`/`update_any_entry`, an assignee without
   them can change the status only on the web. More than 5000 tasks in a calendar answer `507`.
 
+## Limits
+
+One request must not keep the server busy for others. The test backend uses:
+
+- 1 MB per body, no DTD and no entities, at most 20,000 elements and 32 levels. Keep the namespaces of an element as a
+  link to its parent instead of a copy, otherwise a document with many of them takes minutes.
+- 100 different properties per `PROPFIND` or `REPORT` (`400`). Without a limit a small request can ask for hundreds of
+  megabytes.
+- Every address of a `calendar-multiget` is answered once, also when it is listed several times.
+- 1000 changed occurrences per series (`403` with `<C:max-instances/>`), saved in one transaction.
+
 ## Sync tokens
 
 Every change of an event writes a row into `calendar_changes` (automatically, by trigger). The token is

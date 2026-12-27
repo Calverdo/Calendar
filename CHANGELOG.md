@@ -2,6 +2,26 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 4.1.1 – 2026-12-27
+
+### Security
+
+- **A prepared `.ics` file could freeze the calendar.** An extremely long attendee address kept the reader busy for minutes: in the browser when importing or showing a subscribed calendar, and on your server if you use `@calverdo/calendar/ical` there. Such addresses are now skipped at once. If your backend uses this package, please update it.
+
+### Changed
+
+- The backend guide and the REST contract (3.10.1) name more rules for a safe backend: errors of WebSockets, the exact media type of a body, IPv6 networks in rate limits, tokens in logs, limits for CalDAV requests, and email addresses that are not confirmed yet. `excludedDates` holds at most 5000 dates. Nothing changes for the component.
+
+## 4.1.0 – 2026-12-27
+
+### Fixed
+
+- **Importing a file no longer sends invitations.** Attendees of the imported events used to get an email for each of them, also for past ones. The same goes for events from the browser that move into the account on the first sign-in. The import says so in the settings. Your backend has to support it: `POST /events` and `PUT /events/{eventId}` carry `notify: false` (REST contract 3.10). Backends that do not know the field send as before.
+
+### Added
+
+- For own data adapters: `create` and `update` of `EventRepository` get `EventSaveOptions` with `notify` as their last parameter. Adapters without it keep working.
+
 ## 4.0.0 – 2026-12-27
 
 ### Changed

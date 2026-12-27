@@ -8,7 +8,9 @@ import {
 } from '../../../domain/event.ts'
 import { MAX_CATEGORIES, MAX_EVENT_CATEGORIES, type Category } from '../../../domain/category.ts'
 import type { ImportedEvent } from '../../../domain/ical.ts'
-import type { EventRepository } from '../../storage/index.ts'
+import type { EventRepository, EventSaveOptions } from '../../storage/index.ts'
+
+const SILENT: EventSaveOptions = { notify: false }
 
 const ALL_TIME = { from: '1900-01-01', to: '9999-12-31' }
 
@@ -77,8 +79,8 @@ export async function importEvents(
       return null
     }
     const saved = current
-      ? await repository.update(current.id, { ...normalized, color: current.color })
-      : await repository.create(calendarId, normalized)
+      ? await repository.update(current.id, { ...normalized, color: current.color }, undefined, SILENT)
+      : await repository.create(calendarId, normalized, SILENT)
     summary[current ? 'updated' : 'created'] += 1
     return saved
   }

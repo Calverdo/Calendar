@@ -1,7 +1,7 @@
 import { AppError } from '../../../utils/appError.ts'
 import { NO_SERIES_LINK, toEventInput, type EventInput } from '../../../domain/event.ts'
 import { batchUnless } from '../../events/index.ts'
-import type { EventRepository } from '../../storage/index.ts'
+import type { EventRepository, EventSaveOptions } from '../../storage/index.ts'
 import { isCaldavCalendarId } from '../utils/caldav.ts'
 import type { CaldavEventRepository } from './CaldavEventRepository.ts'
 
@@ -11,10 +11,10 @@ export type CaldavEventOperations = Pick<
 >
 
 export const withCaldavEvents = (main: EventRepository, caldav: CaldavEventOperations): EventRepository => {
-  const create = (calendarId: string, input: EventInput) =>
+  const create = (calendarId: string, input: EventInput, options?: EventSaveOptions) =>
     isCaldavCalendarId(calendarId) || (input.seriesId !== null && isCaldavCalendarId(input.seriesId))
       ? caldav.create(calendarId, input)
-      : main.create(calendarId, input)
+      : main.create(calendarId, input, options)
   const remove = (id: string, version?: number) =>
     isCaldavCalendarId(id) ? caldav.remove(id) : main.remove(id, version)
   const copyAcross = async (id: string, calendarId: string, version?: number) => {
@@ -49,12 +49,9 @@ export const withCaldavEvents = (main: EventRepository, caldav: CaldavEventOpera
       return caldavEvents.length > 0 ? [...mainEvents, ...caldavEvents] : mainEvents
     },
     listSeries: (seriesId) => (isCaldavCalendarId(seriesId) ? caldav.listSeries(seriesId) : main.listSeries(seriesId)),
-    create: (calendarId, input) =>
-      isCaldavCalendarId(calendarId) || (input.seriesId !== null && isCaldavCalendarId(input.seriesId))
-        ? caldav.create(calendarId, input)
-        : main.create(calendarId, input),
-    update: (id, input, version) =>
-      isCaldavCalendarId(id) ? caldav.update(id, input) : main.update(id, input, version),
+    create,
+    update: (id, input, version, options) =>
+      isCaldavCalendarId(id) ? caldav.update(id, input) : main.update(id, input, version, options),
     remove: (id, version) => (isCaldavCalendarId(id) ? caldav.remove(id) : main.remove(id, version)),
     batch: batchUnless(main, isCaldavCalendarId),
     search:

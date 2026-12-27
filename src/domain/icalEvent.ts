@@ -1,4 +1,5 @@
 import { addDaysToISODate, MINUTES_PER_DAY } from '../utils/date.ts'
+import { isEmailAddress } from '../utils/email.ts'
 import { isPresent } from '../utils/parse.ts'
 import { isWebUrl } from '../utils/url.ts'
 import { CATEGORY_NAME_MAX_LENGTH } from './category.ts'
@@ -49,7 +50,6 @@ const PARTSTATS: Record<AttendeeStatus, string> = {
 const STATUS_BY_PARTSTAT = new Map(
   Object.entries(PARTSTATS).map(([status, partstat]) => [partstat, status as AttendeeStatus]),
 )
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ATTENDEE_NAME_MAX_LENGTH = 100
 const DEFAULT_DURATION_MINUTES = 60
 
@@ -144,7 +144,7 @@ const parseAttendee = ({ params, value }: ICalProperty): Attendee | null => {
     .replace(/^mailto:/i, '')
     .trim()
     .toLowerCase()
-  if (!EMAIL_PATTERN.test(email)) return null
+  if (!isEmailAddress(email)) return null
   return {
     email,
     name: (params.CN ?? '').trim().slice(0, ATTENDEE_NAME_MAX_LENGTH),

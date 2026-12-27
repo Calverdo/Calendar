@@ -130,3 +130,36 @@ test(
     await expect(page.getByText('Die Datei ist keine gültige iCalendar-Datei.')).toBeVisible()
   },
 )
+
+test('imports events with attendees without inviting them', async ({ browser }) => {
+  const anna = await createUser('Anna')
+  const ben = await createUser('Ben')
+  const { data: calendar } = await api<{ id: string }>(anna, 'POST', '/calendars', { name: 'Archiv' })
+  const page = await openAs(browser, anna)
+  await page.goto(`/calendars/${calendar.id}/settings?tab=exchange`)
+  await expect(page.getByText('Teilnehmer bekommen dabei keine E-Mail.')).toBeVisible()
+  const file = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Test//Test//DE',
+    'BEGIN:VEVENT',
+    'UID:import-with-attendees@example.com',
+    'DTSTAMP:20260101T000000Z',
+    'DTSTART:20270115T090000Z',
+    'DTEND:20270115T100000Z',
+    'SUMMARY:Altes Treffen',
+    `ATTENDEE;CN=Ben;PARTSTAT=ACCEPTED:mailto:${ben.email}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  await importFile(page, 'archiv.ics', file)
+  await expect(page.getByText('1 hinzugefügt')).toBeVisible()
+  await importFile(page, 'archiv.ics', file.replace('Altes Treffen', 'Altes Treffen (neu)'))
+  await expect(page.getByText('1 aktualisiert')).toBeVisible()
+  expect(await titlesOf(anna, calendar.id)).toEqual(['Altes Treffen (neu)'])
+
+  const { data: mails } = await api<{ to: string; subject: string }[]>(null, 'GET', '/dev/mails')
+  expect(mails.filter(({ to, subject }) => to === ben.email && subject.includes('Altes Treffen'))).toEqual([])
+  const { data: inbox } = await api<{ unread: number }>(ben, 'GET', '/notifications')
+  expect(inbox.unread).toBe(0)
+})

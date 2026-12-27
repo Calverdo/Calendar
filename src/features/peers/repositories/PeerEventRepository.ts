@@ -87,9 +87,10 @@ export const withPeerEvents = (main: EventRepository, peers: PeerEventRepository
     return peerEvents.length > 0 ? [...mainEvents, ...peerEvents] : mainEvents
   },
   listSeries: (seriesId) => (isPeerCalendarId(seriesId) ? Promise.resolve([]) : main.listSeries(seriesId)),
-  create: (calendarId, input) =>
-    isPeerCalendarId(calendarId) ? peers.create(calendarId, input) : main.create(calendarId, input),
-  update: (id, input, version) => (isPeerCalendarId(id) ? peers.update(id, input) : main.update(id, input, version)),
+  create: (calendarId, input, options) =>
+    isPeerCalendarId(calendarId) ? peers.create(calendarId, input) : main.create(calendarId, input, options),
+  update: (id, input, version, options) =>
+    isPeerCalendarId(id) ? peers.update(id, input) : main.update(id, input, version, options),
   remove: (id, version) => (isPeerCalendarId(id) ? peers.remove(id) : main.remove(id, version)),
   batch: batchUnless(main, isPeerCalendarId),
   move:

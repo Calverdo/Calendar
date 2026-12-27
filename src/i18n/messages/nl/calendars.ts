@@ -275,7 +275,7 @@ export const calendars: Messages['calendars'] = {
   ical: {
     title: 'Import en export',
     description:
-      'Wissel afspraken uit met andere agenda-apps als iCalendar-bestand (.ics). Opnieuw importeren werkt eerder geïmporteerde afspraken bij.',
+      'Wissel afspraken uit met andere agenda-apps als iCalendar-bestand (.ics). Opnieuw importeren werkt eerder geïmporteerde afspraken bij. Deelnemers krijgen geen e-mail.',
     exportLabel: 'Exporteren als .ics',
     exporting: 'Exporteren …',
     importLabel: '.ics-bestand importeren',

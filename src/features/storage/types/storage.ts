@@ -67,11 +67,13 @@ export type EventOperation =
   | { type: 'delete'; id: string; version?: number }
   | { type: 'restore'; id: string }
 
+export type EventSaveOptions = { notify?: boolean }
+
 export interface EventRepository {
   list(query: EventQuery): Promise<CalendarEvent[]>
   listSeries(seriesId: string): Promise<CalendarEvent[]>
-  create(calendarId: string, input: EventInput): Promise<CalendarEvent>
-  update(id: string, input: EventInput, version?: number): Promise<CalendarEvent>
+  create(calendarId: string, input: EventInput, options?: EventSaveOptions): Promise<CalendarEvent>
+  update(id: string, input: EventInput, version?: number, options?: EventSaveOptions): Promise<CalendarEvent>
   remove(id: string, version?: number): Promise<void>
   batch?(operations: readonly EventOperation[]): Promise<(CalendarEvent | null)[]> | null
   move?(id: string, calendarId: string, version?: number): Promise<CalendarEvent>

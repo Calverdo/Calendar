@@ -61,15 +61,15 @@ export function recordChanges(repository: EventRepository, known: readonly Calen
       for (const event of events) byId.set(event.id, event)
       return events
     },
-    create: async (calendarId, input) => {
-      const created = await repository.create(calendarId, input)
+    create: async (calendarId, input, options) => {
+      const created = await repository.create(calendarId, input, options)
       changes.push({ type: 'created', event: created })
       byId.set(created.id, created)
       return created
     },
-    update: async (id, input, version) => {
+    update: async (id, input, version, options) => {
       const before = previous(id)
-      const updated = await repository.update(id, input, version)
+      const updated = await repository.update(id, input, version, options)
       if (before) changes.push({ type: 'updated', before })
       byId.set(id, updated)
       return updated

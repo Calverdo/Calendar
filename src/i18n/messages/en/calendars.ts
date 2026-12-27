@@ -277,7 +277,7 @@ export const calendars = {
   ical: {
     title: 'Import and export',
     description:
-      'Exchange events with other calendar apps as an iCalendar file (.ics). Importing again updates events that were imported before.',
+      'Exchange events with other calendar apps as an iCalendar file (.ics). Importing again updates events that were imported before. Attendees get no email.',
     exportLabel: 'Export as .ics',
     exporting: 'Exporting …',
     importLabel: 'Import .ics file',

@@ -38,6 +38,15 @@ const GOOGLE_EXPORT = [
 ].join('\r\n')
 
 describe('iCalendar', () => {
+  it('skips endless attendee addresses without blocking', () => {
+    const endless = `a@${'.'.repeat(900_000)} x`
+    const file = GOOGLE_EXPORT.replace('mailto:Ben@Example.com', `mailto:${endless}`)
+    const startedAt = performance.now()
+    const parsed = parseICalendar(file)
+    expect(performance.now() - startedAt).toBeLessThan(2000)
+    expect(parsed?.events[0].input.attendees).toEqual([])
+  })
+
   it('reads events from other calendar apps', () => {
     const parsed = parseICalendar(GOOGLE_EXPORT)
     expect(parsed?.skipped).toBe(1)

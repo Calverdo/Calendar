@@ -1,6 +1,12 @@
 import { encodePathSegment, type ApiClient, type QueryParams } from '../../../utils/api.ts'
 import { parseCalendarEvent, type AttendeeStatus, type EventInput } from '../../../domain/event.ts'
-import type { EventOperation, EventQuery, EventRepository, EventSearchQuery } from '../../storage/index.ts'
+import type {
+  EventOperation,
+  EventQuery,
+  EventRepository,
+  EventSaveOptions,
+  EventSearchQuery,
+} from '../../storage/index.ts'
 import { parseTrashedEvents } from '../utils/trash.ts'
 import { parseEventChange, type EventChange } from '../../../domain/eventChange.ts'
 import type { LiveSocket } from '../../../utils/liveSocket.ts'
@@ -17,6 +23,11 @@ const toBody = ({ meeting, resources, ...input }: EventInput) => ({
   ...input,
   ...(meeting === undefined ? {} : { meeting: meeting && { accountId: meeting.accountId } }),
   ...(resources === undefined ? {} : { resources: resources.map(({ resourceId }) => ({ resourceId })) }),
+})
+
+const toSaveBody = (input: EventInput, { notify = true }: EventSaveOptions = {}) => ({
+  ...toBody(input),
+  ...(notify ? {} : { notify }),
 })
 
 const toOperationBody = (operation: EventOperation) => ({
@@ -57,12 +68,14 @@ export class RemoteEventRepository implements EventRepository {
     )
   }
 
-  async create(calendarId: string, input: EventInput) {
-    return parseEvent(await this.#api.post<unknown>(EVENTS_PATH, { ...toBody(input), calendarId }))
+  async create(calendarId: string, input: EventInput, options?: EventSaveOptions) {
+    return parseEvent(await this.#api.post<unknown>(EVENTS_PATH, { ...toSaveBody(input, options), calendarId }))
   }
 
-  async update(id: string, input: EventInput, version?: number) {
-    return parseEvent(await this.#api.put<unknown>(this.#eventPath(id), toBody(input), { headers: ifMatch(version) }))
+  async update(id: string, input: EventInput, version?: number, options?: EventSaveOptions) {
+    return parseEvent(
+      await this.#api.put<unknown>(this.#eventPath(id), toSaveBody(input, options), { headers: ifMatch(version) }),
+    )
   }
 
   async batch(operations: readonly EventOperation[]) {

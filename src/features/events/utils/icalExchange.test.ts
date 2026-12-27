@@ -7,7 +7,7 @@ import { createCategoryResolver, importEvents } from './icalExchange.ts'
 describe('importEvents', () => {
   it('creates new events, updates known uids and attaches exceptions to their series', async () => {
     const known = calendarEvent({ id: 'known', uid: 'known-uid', title: 'Old', color: 'red' })
-    const { repository, events, calls } = createMemoryEventRepository([known])
+    const { repository, events, calls, saveOptions } = createMemoryEventRepository([known])
     const summary = await importEvents(
       repository,
       'personal',
@@ -35,6 +35,7 @@ describe('importEvents', () => {
       en,
     )
     expect(summary).toEqual({ created: 2, updated: 1, skipped: 1 })
+    expect(saveOptions).toEqual(Array(3).fill({ notify: false }))
     expect(events.get('known')).toMatchObject({ title: 'New title', color: 'red' })
     const series = [...events.values()].find((event) => event.uid === 'series' && event.recurrence)
     expect(series?.excludedDates).toEqual(['2026-11-04'])
