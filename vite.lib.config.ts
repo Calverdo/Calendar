@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { versionDefine } from './scripts/packageVersion.ts'
+import { licenseBanner, versionDefine } from './scripts/packageVersion.ts'
 
 const NPM_EXTERNALS = [/^react($|\/)/, /^react-dom($|\/)/, /^date-holidays($|\/)/, /^yaml($|\/)/, /^qrcode($|\/)/]
 
@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
       outDir: isElementBundle ? 'dist-lib/cdn' : 'dist-lib/npm',
       emptyOutDir: true,
       sourcemap: true,
+      license: { fileName: 'THIRD-PARTY-LICENSES.md' },
       lib: isElementBundle
         ? { entry: 'src/lib/element-auto.ts', formats: ['es'], fileName: () => 'calendar-widget.js' }
         : {
@@ -23,7 +24,7 @@ export default defineConfig(({ mode }) => {
           },
       rollupOptions: {
         external: isElementBundle ? [] : NPM_EXTERNALS,
-        output: { minify: isElementBundle },
+        output: { minify: isElementBundle, postBanner: ({ isEntry }) => (isEntry ? licenseBanner : '') },
       },
     },
   }

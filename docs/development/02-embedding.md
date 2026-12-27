@@ -15,7 +15,7 @@ import { Calendar } from '@calverdo/calendar'
 **Alle anderen Seiten (Script-Tag):**
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@4/dist-lib/cdn/calendar-widget.js"></script>
 <calendar-widget storage-mode="remote" api-base-url="https://api.example.com" auth style="height: 700px"></calendar-widget>
 ```
 

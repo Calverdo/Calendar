@@ -1,6 +1,6 @@
 # Veröffentlichen
 
-Das Paket heißt **`@calverdo/calendar`** und erscheint öffentlich auf npm unter MIT-Lizenz. Über npm ist die Script-Datei automatisch auch per CDN erreichbar.
+Das Paket heißt **`@calverdo/calendar`** und erscheint öffentlich auf npm unter der LGPL-3.0 mit Linking Exception (bis 3.10.1: MIT). Einbetten ist damit frei, Änderungen am Kalender selbst müssen offen bleiben, siehe `NOTICE` und „License“ in der README. Über npm ist die Script-Datei automatisch auch per CDN erreichbar.
 
 **Einmalig:** Mitglied der npm-Organisation `calverdo` sein (sie gehört dem Konto `rokoyfa`) und auf dem Rechner `npm login` ausführen. Bis 3.3.1 hieß das Paket `@rokoyfa/calendar`; es ist mit dem Hinweis auf den neuen Namen als veraltet markiert.
 
@@ -25,12 +25,12 @@ npm pack                       # erzeugt calverdo-calendar-3.5.0.tgz
 | Weg | Adresse |
 | --- | --- |
 | npm | `npm install @calverdo/calendar` |
-| jsDelivr | `https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js` |
-| unpkg | `https://unpkg.com/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js` |
+| jsDelivr | `https://cdn.jsdelivr.net/npm/@calverdo/calendar@4/dist-lib/cdn/calendar-widget.js` |
+| unpkg | `https://unpkg.com/@calverdo/calendar@4/dist-lib/cdn/calendar-widget.js` |
 
-`demo/cdn.html` bindet die veröffentlichte Version über jsDelivr ein und zeigt alle Einbindungsarten (lokal, mit Backend, Ereignisse, Theme). `@3` holt immer die neueste `3.x`, für feste Stände die volle Version angeben (z. B. `@3.0.0`).
+`demo/cdn.html` bindet die veröffentlichte Version über jsDelivr ein und zeigt alle Einbindungsarten (lokal, mit Backend, Ereignisse, Theme). `@4` holt immer die neueste `4.x`, für feste Stände die volle Version angeben (z. B. `@4.0.0`).
 
-**Im Paket** stehen nur `dist-lib/` (npm-Build mit Typen, CDN-Script, Source-Maps), `api/openapi.yaml`, `schema/`, die beiden Beispiel-Konfigurationen aus `demo/`, `DEVELOPER_GUIDE.md`, `CHANGELOG.md`, `README.md`, `LICENSE` und `package.json`. Die Version steht zur Laufzeit in `VERSION` (Export) bzw. `customElements.get('calendar-widget').version`.
+**Im Paket** stehen nur `dist-lib/` (npm-Build mit Typen, CDN-Script, Source-Maps), `api/openapi.yaml`, `schema/`, die beiden Beispiel-Konfigurationen aus `demo/`, `DEVELOPER_GUIDE.md`, `CHANGELOG.md`, `README.md`, `LICENSE`, `LICENSE.GPL`, `NOTICE` und `package.json`. Die Version steht zur Laufzeit in `VERSION` (Export) bzw. `customElements.get('calendar-widget').version`.
 
 ## Pakete unter `packages/`
 

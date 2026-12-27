@@ -1,6 +1,6 @@
 {
   "name": "@calverdo/calendar",
-  "version": "3.10.1",
+  "version": "4.0.0",
   "description": "Embeddable calendar for React and any website: day, week, month and year views, recurring and all-day events, time zones, drag and drop, teams and eight languages, as a React component or a <calendar-widget> web component.",
   "keywords": [
     "calendar",
@@ -16,7 +16,7 @@
     "drag-and-drop",
     "recurring-events"
   ],
-  "license": "MIT",
+  "license": "LGPL-3.0-only WITH LGPL-3.0-linking-exception",
   "author": "Rokoyfa",
   "repository": {
     "type": "git",
@@ -67,7 +67,9 @@
     "demo/calendar.config.jsonc",
     "DEVELOPER_GUIDE.md",
     "docs/guide",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE.GPL",
+    "NOTICE"
   ],
   "publishConfig": {
     "access": "public"

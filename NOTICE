@@ -1,0 +1,43 @@
+@calverdo/calendar
+Copyright (c) 2026 Rokoyfa
+
+SPDX-License-Identifier: LGPL-3.0-only WITH LGPL-3.0-linking-exception
+
+This library is free software: you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License, version 3, as published by
+the Free Software Foundation (see LICENSE), which builds on the GNU General
+Public License, version 3 (see LICENSE.GPL), with the special exception below.
+
+This library is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the licenses for details.
+
+
+LGPL-3.0 linking exception
+
+As a special exception to the GNU Lesser General Public License version 3
+("LGPL3"), the copyright holders of this Library give you permission to
+convey to a third party a Combined Work that links statically or dynamically
+to this Library without providing any Minimal Corresponding Source or
+Minimal Application Code as set out in 4d or providing the installation
+information set out in section 4e, provided that you comply with the other
+provisions of LGPL3 and provided that you meet, for the Application the
+terms and conditions of the license(s) which apply to the Application.
+
+Except as stated in this special exception, the provisions of LGPL3 will
+continue to comply in full to this Library. If you modify this Library, you
+may apply this exception to your version of this Library, but you are not
+obliged to do so. If you do not wish to do so, delete this exception
+statement from your version. This exception does not (and cannot) modify any
+license terms which apply to the Application, with which you must still
+comply.
+
+
+What is not covered
+
+Versions that were published under the MIT License (up to 3.10.1) stay
+available under the MIT License. packages/config is licensed under the MIT
+License. Public holidays come from the package date-holidays, whose data is
+licensed under CC BY-SA 4.0 (https://github.com/commenthol/date-holidays). The
+licenses of all packages inside the built files are listed in
+dist-lib/cdn/THIRD-PARTY-LICENSES.md and dist-lib/npm/THIRD-PARTY-LICENSES.md.

@@ -57,7 +57,7 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 **Any website**, React is bundled:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@3/dist-lib/cdn/calendar-widget.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@calverdo/calendar@4/dist-lib/cdn/calendar-widget.js"></script>
 
 <calendar-widget style="height: 700px"></calendar-widget>
 ```
@@ -142,9 +142,11 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 | 3.2 | Host events (`hostEvents`), sign-in with Google and Microsoft (`socialSignIn`). For your page: with `tenant` and without `apiBaseUrl` the calendar talks to `https://api.calverdo.com/v3`, own backends for several tenants set `apiBaseUrl`. For own auth adapters: `startTwoFactorSetup` and `renewRecoveryCodes` take `{ password? }` |
 | 3.1 | Away (`absence`), Google and Outlook calendar accounts, a second time zone in the preferences |
 
+**From 3.x to 4** only the license changes, see [License](#license).
+
 **From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
 
-**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@calverdo/calendar@3.10.1`, and with npm use `npm install @calverdo/calendar@3.10.1`.
+**Pinning a version:** the CDN address with `@4` always loads the newest 4.x. To update only when you decide, pin it, for example `@calverdo/calendar@4.0.0`, and with npm use `npm install @calverdo/calendar@4.0.0`.
 
 ## Documentation
 
@@ -161,4 +163,18 @@ The REST contract carries the matching version in `info.version` of [`api/openap
 
 ## License
 
-[MIT](LICENSE) © Rokoyfa
+© 2026 Rokoyfa. [LGPL-3.0](LICENSE) with the [LGPL-3.0 linking exception](NOTICE), in short: **use it anywhere, share changes to the calendar itself.**
+
+| You want to | What you have to do |
+| --- | --- |
+| Embed the calendar on your page, with the script or from npm, also commercially | Nothing to publish. Keep the license notice, as with any open source package, see below |
+| Set it up: options, colors, own texts, own adapters and code that uses the exported functions | Nothing to publish, this is your own code |
+| Run your own backend for it | Nothing to publish |
+| Change the calendar itself (its files, or new files that become part of it) and only use it internally | Nothing to publish |
+| Pass on a changed calendar, for example on a public page or as part of a product | Offer the source code of the changed calendar under the same license to the people who get it, and say that you changed it. Your page around it stays yours |
+
+**The notice:** the script from the CDN carries it already, there is nothing to do. With npm, name the calendar with a link to [NOTICE](NOTICE) in the list of open source packages of your app. Many bundlers write that list for you, Vite with `build.license`. The link is enough for the notice and the copies of the licenses that section 4 a) and b) of the LGPL ask for.
+
+The table is a summary, the texts in [LICENSE](LICENSE), [LICENSE.GPL](LICENSE.GPL) and [NOTICE](NOTICE) decide. The license does not cover the name "Calverdo" and the logo: a changed version needs its own.
+
+Versions up to 3.10.1 were published under MIT and stay available under it.

@@ -2,6 +2,18 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 4.0.0 – 2026-12-27
+
+### Changed
+
+- **New license: LGPL-3.0 with the LGPL-3.0 linking exception** (`LGPL-3.0-only WITH LGPL-3.0-linking-exception`) instead of MIT. Embedding the calendar stays free, also on commercial pages, and your own page, app and backend stay yours: nothing around the calendar has to be published. Whoever passes on a changed calendar has to offer the source code of that changed calendar under the same license. See "License" in the README. Versions up to 3.10.1 stay available under MIT.
+
+Nothing else changes. Options, events, types and the REST contract are the same as in 3.10.1. To update, replace `@3` with `@4` in the address of the script, or run `npm install @calverdo/calendar@4`.
+
+### Added
+
+- The built files start with a license comment, and `THIRD-PARTY-LICENSES.md` next to them lists the licenses of the packages inside.
+
 ## 3.10.1 – 2026-12-27
 
 ### Changed
