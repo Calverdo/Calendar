@@ -8,6 +8,7 @@ import {
   expect,
   openAs,
   openEvent,
+  PASSWORD,
   showView,
   test,
   today,
@@ -66,7 +67,9 @@ test('moves an event to another calendar and back with undo', async ({ browser }
 test('keeps a custom repetition from another program when the title changes', async ({ browser }) => {
   const user = await createUser('Rita')
   const { id } = (await api<{ id: string }>(user, 'GET', '/auth/me')).data
-  const { password } = (await api<{ password: string }>(user, 'POST', '/auth/app-passwords', { name: 'E2E' })).data
+  const { password } = (
+    await api<{ password: string }>(user, 'POST', '/auth/app-passwords', { name: 'E2E', password: PASSWORD })
+  ).data
   const [personal] = (await api<{ id: string }[]>(user, 'GET', '/calendars')).data
   const start = today().replaceAll('-', '')
   const body = [

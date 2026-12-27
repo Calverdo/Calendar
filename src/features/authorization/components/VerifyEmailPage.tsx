@@ -1,10 +1,11 @@
 import { useCallback } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { useI18n } from '../../../i18n/index.ts'
 import { PageLayout } from '../../../components/PageLayout.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
-import { ROUTES, TOKEN_PARAM } from '../../../config/routes.ts'
+import { ROUTES } from '../../../config/routes.ts'
 import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
+import { useLinkToken } from '../../../hooks/useLinkToken.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 import { ContinueLink } from './ContinueLink.tsx'
 
@@ -22,8 +23,7 @@ const verifyOnce = (token: string, verify: (token: string) => Promise<void>) => 
 export function VerifyEmailPage() {
   const { m } = useI18n()
   const { user, verifyEmail } = useAuth()
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get(TOKEN_PARAM)
+  const token = useLinkToken()
   const load = useCallback(async () => (token ? verifyOnce(token, verifyEmail) : false), [token, verifyEmail])
   const { data: isVerified, error, isLoading } = useAsyncResource(load, false)
 

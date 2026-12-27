@@ -51,7 +51,7 @@ import { Calendar } from '@calverdo/calendar'
 - **Styles.** The calendar renders into a Shadow DOM. Your CSS does not reach in, its CSS does not leak out, and no stylesheet has to be imported.
 - **Responsive.** The layout follows the width of the calendar, not of the window. A narrow calendar on a wide screen shows the phone layout.
 - **Several calendars** on one page are independent, each with its own view and dialogs. In local mode they share the browser's storage.
-- **Address bar.** By default (`routing: memory`) the calendar never touches the address of your page.
+- **Address bar.** By default (`routing: memory`) the calendar does not change the address of your page, apart from removing its own parameter after a link from an email or a sign-in with Google or Microsoft.
 
 ## Content-Security-Policy
 

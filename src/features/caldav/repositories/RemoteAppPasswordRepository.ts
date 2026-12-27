@@ -16,8 +16,8 @@ export class RemoteAppPasswordRepository implements AppPasswordRepository {
     return parseAppPasswords(await this.#api.get<unknown>(PATH))
   }
 
-  async create(name: string) {
-    return requireValue(parseCreatedAppPassword(await this.#api.post<unknown>(PATH, { name })))
+  async create(name: string, confirmation: { password?: string }) {
+    return requireValue(parseCreatedAppPassword(await this.#api.post<unknown>(PATH, { ...confirmation, name })))
   }
 
   remove(id: string) {

@@ -1,5 +1,17 @@
 import type { Page } from '@playwright/test'
-import { addDays, api, createUser, eventInput, openAs, showView, today, expect, test } from './helpers.ts'
+import {
+  addDays,
+  addressOf,
+  api,
+  createUser,
+  eventInput,
+  linkedPage,
+  openAs,
+  showView,
+  today,
+  expect,
+  test,
+} from './helpers.ts'
 
 type Mail = { to: string; text: string; links: { url: string }[] }
 
@@ -7,10 +19,10 @@ const mailLink = async (to: string, path: string) => {
   const mails = (await api<Mail[]>(null, 'GET', '/dev/mails')).data
   const url = mails
     .filter((mail) => mail.to === to)
-    .flatMap((mail) => mail.links.map((link) => new URL(link.url)))
-    .find((link) => link.pathname.endsWith(path))
+    .flatMap((mail) => mail.links.map((link) => link.url))
+    .find((link) => linkedPage(link).pathname === path)
   if (!url) throw new Error(`No mail with ${path} to ${to}`)
-  return `${path}${url.search}`
+  return addressOf(url)
 }
 
 const firstFreeTime = async (page: Page) => {

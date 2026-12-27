@@ -3,7 +3,7 @@ import { Button } from '../../../components/Button.tsx'
 import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
 import { Form } from '../../../components/Form.tsx'
 import { PageSection } from '../../../components/PageSection.tsx'
-import { ActionFeedback, ErrorMessage } from '../../../components/StatusMessage.tsx'
+import { ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { TextField } from '../../../components/TextField.tsx'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import { useFeatures } from '../../../context/HostContext.ts'
@@ -18,6 +18,7 @@ import {
   type CreatedAppPassword,
 } from '../utils/caldav.ts'
 import { formatTimestamp } from '../../../utils/timestamp.ts'
+import { SocialResultNotice, StepUpFeedback, StepUpPasswordField, useStepUp } from '../../authorization/index.ts'
 import { useStorage, type AppPasswordRepository } from '../../storage/index.ts'
 import { useIsCaldavServerAvailable } from '../hooks/useIsCaldavServerAvailable.ts'
 import { removeById } from '../../../utils/list.ts'
@@ -66,11 +67,15 @@ function ActiveServerSettings({ repository }: { repository: AppPasswordRepositor
   const [created, setCreated] = useState<CreatedAppPassword | null>(null)
   const revocation = useConfirm<AppPassword>()
   const toRevoke = revocation.target
+  const stepUp = useStepUp()
   const add = useForm({
-    initialValues: { name: '' },
-    validate: ({ name }) => (name.trim() ? {} : { name: text.nameRequired }),
-    onSubmit: async ({ name }) => {
-      const entry = await repository.create(name.trim())
+    initialValues: { name: '', password: '' },
+    validate: ({ name, password }) => ({
+      name: name.trim() ? undefined : text.nameRequired,
+      password: stepUp.validate(password),
+    }),
+    onSubmit: async ({ name, password }) => {
+      const entry = await repository.create(name.trim(), stepUp.input(password))
       const listed: AppPassword = {
         id: entry.id,
         name: entry.name,
@@ -122,6 +127,7 @@ function ActiveServerSettings({ repository }: { repository: AppPasswordRepositor
         )}
       </ItemList>
       <LimitedAdd count={passwords.length} max={MAX_APP_PASSWORDS} limitText={text.limitReached}>
+        <SocialResultNotice />
         <Form onSubmit={add.handleSubmit}>
           <TextField
             label={text.name}
@@ -131,7 +137,8 @@ function ActiveServerSettings({ repository }: { repository: AppPasswordRepositor
             maxLength={CALDAV_NAME_MAX_LENGTH}
             {...add.bind('name')}
           />
-          <ActionFeedback error={add.error} />
+          <StepUpPasswordField label={m.auth.account.deletePassword} {...add.bind('password')} />
+          <StepUpFeedback error={add.error} errorCode={add.errorCode} />
           <FormActions isPending={add.isPending} submitLabel={text.create} pendingLabel={text.creating} />
         </Form>
       </LimitedAdd>

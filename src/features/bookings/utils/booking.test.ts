@@ -99,7 +99,7 @@ describe('booking', () => {
       'https://example.com/app/book/a%20b',
     )
     expect(buildBookingLink('abc', { routing: 'memory', linkParam: 'calendarPath' }, pageUrl)).toBe(
-      'https://example.com/app/?calendarPath=%2Fbook%2Fabc',
+      'https://example.com/app/#calendarPath=%2Fbook%2Fabc',
     )
   })
 })

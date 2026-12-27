@@ -20,7 +20,7 @@ A member with `manage_calendars` can create a public link in the calendar's sett
 
 - **What visitors see.** Title, time, location, description, links and categories of all events. Never attendees, reminders or chat.
 - **One link per calendar.** Creating a new one, or stopping the share, turns the old link off at once.
-- **Where the link points.** With `routing: memory` it is your own page with the link parameter, for example `https://example.com/team?calendarPath=%2Fshared%2F<token>`. With `routing: browser` it is `/shared/<token>` under your `basename`. If `linkParam` is `false`, the settings show the path instead, for use with `initialPath`.
+- **Where the link points.** With `routing: memory` it is your own page with the link parameter, for example `https://example.com/team#calendarPath=%2Fshared%2F<token>`. The part after the `#` never reaches your server, so the token does not show up in its logs. Older links with `?calendarPath=…` keep working. With `routing: browser` it is `/shared/<token>` under your `basename`. If `linkParam` is `false`, the settings show the path instead, for use with `initialPath`.
 
 To show a shared calendar permanently on a page, for example a club's public event list, open the widget on that path. Visitors do not sign in. Use the same data options as on your other pages, so the widget knows your backend (with accounts that is `feature-auth`, otherwise `storage-mode="remote"`):
 

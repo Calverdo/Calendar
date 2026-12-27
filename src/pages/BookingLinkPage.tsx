@@ -1,15 +1,14 @@
 import { ExternalLink } from '../components/ExternalLink.tsx'
 import { useCallback, useState, type ComponentType } from 'react'
-import { useSearchParams } from 'react-router'
 import { Button } from '../components/Button.tsx'
 import { PageLayout } from '../components/PageLayout.tsx'
 import { ActionFeedback, ErrorMessage } from '../components/StatusMessage.tsx'
-import { TOKEN_PARAM } from '../config/routes.ts'
 import { useHost } from '../context/HostContext.ts'
 import { useViewerTimeZone } from '../context/TimeZoneContext.ts'
 import { useStorage, type BookingRepository } from '../features/storage/index.ts'
 import { useAsyncAction } from '../hooks/useAsyncAction.ts'
 import { useAsyncResource } from '../hooks/useAsyncResource.ts'
+import { useLinkToken } from '../hooks/useLinkToken.ts'
 import { useLocationUrl } from '../hooks/useLocationUrl.ts'
 import { useI18n } from '../i18n/index.ts'
 import { isBookingCancelable, type BookingSummary } from '../features/bookings/index.ts'
@@ -44,10 +43,10 @@ function BookingDetails({ summary }: { summary: BookingSummary }) {
 }
 
 function useBookingLink() {
-  const [searchParams] = useSearchParams()
+  const token = useLinkToken()
   const { bookings } = useStorage()
   const { bookingPages } = useHost().features
-  return { token: searchParams.get(TOKEN_PARAM), repository: bookingPages ? (bookings ?? null) : null }
+  return { token, repository: bookingPages ? (bookings ?? null) : null }
 }
 
 type BookingLinkContent = ComponentType<{ token: string; repository: BookingRepository }>

@@ -21,7 +21,7 @@ describe('shared calendars', () => {
   it('builds links for both routing modes', () => {
     const page = 'https://example.com/team/page?tab=2#top'
     expect(buildSharedLink('t k', { routing: 'memory', linkParam: 'calendarPath' }, page)).toBe(
-      'https://example.com/team/page?calendarPath=%2Fshared%2Ft%2520k',
+      'https://example.com/team/page#calendarPath=%2Fshared%2Ft%2520k',
     )
     expect(buildSharedLink('abc', { routing: 'browser', basename: '/cal/', linkParam: 'x' }, page)).toBe(
       'https://example.com/cal/shared/abc',

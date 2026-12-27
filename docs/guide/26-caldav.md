@@ -4,7 +4,7 @@
 
 **Other programs use this calendar** (feature `caldav`). The section shows the server address and the user name (the email address) to enter in Apple Calendar, Thunderbird, DAVx⁵ or Outlook with a CalDAV add-in, and manages app passwords:
 
-- Users create one app password per program (up to 20). It is shown once, with a button to copy it; the list shows creation and last use, and each one can be revoked.
+- Users create one app password per program (up to 20) and confirm it with their account password; accounts without a password confirm with Google or Microsoft. It is shown once, with a button to copy it; the list shows creation and last use, and each one can be revoked.
 - CalDAV accepts only app passwords, never the account password, so two-factor sign-in stays effective. A new account password revokes all app passwords.
 - Every calendar the user can see appears as its own collection. The role decides as in the component: viewers can only read.
 - Series and their detached occurrences are one resource, reminders are those of the signed-in user, attachments and chat stay in the component.

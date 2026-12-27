@@ -45,7 +45,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | `routing` | – | `memory` | `memory`: the calendar's pages (settings, sign-in, …) change inside the widget only. `browser`: they get addresses in the address bar, for when the calendar is the whole page. The web component always uses `memory` |
 | `basename` | – | – | Path prefix for `routing="browser"` |
 | `initialPath` | `initial-path` | `/` | Page the widget opens on, e.g. `/settings` |
-| `linkParam` | `link-param` | `calendarPath` | Query parameter of your page that links from e-mails use to open a page of the widget, e.g. `?calendarPath=%2Freset-password%3Ftoken%3D…`. `false` turns it off |
+| `linkParam` | `link-param` | `calendarPath` | Parameter in the address of your page that links from e-mails use to open a page of the widget, e.g. `#calendarPath=%2Freset-password%3Ftoken%3D…`. It stands after the `#`, so browsers never send it to your server, and disappears from the address once it is read. With `memory` the older form `?calendarPath=…` works too. `false` turns it off. With several calendars on one page give it to one of them only. The hosted service always uses `calendarPath` |
 
 With `routing="browser"` your server has to answer the calendar's addresses with the page that renders it. `import { ROUTE_PATTERNS } from '@calverdo/calendar/routes'` lists them (also in Node) (`/`, `/settings`, `/book/:token`, …, `:name` stands for one path segment). Answer only these with the calendar and all other paths with a 404 page, so search engines and visitors see that a page does not exist.
 

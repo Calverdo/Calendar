@@ -1,11 +1,12 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { useI18n } from '../../../i18n/index.ts'
 import { Button } from '../../../components/Button.tsx'
 import { Form } from '../../../components/Form.tsx'
 import { PageLayout } from '../../../components/PageLayout.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
-import { ROUTES, TOKEN_PARAM } from '../../../config/routes.ts'
+import { ROUTES } from '../../../config/routes.ts'
 import { useForm } from '../../../hooks/useForm.ts'
+import { useLinkToken } from '../../../hooks/useLinkToken.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 import { validatePasswordReset, type NewPasswordValues } from '../utils/validation.ts'
 import { NewPasswordFields } from './AuthFields.tsx'
@@ -21,8 +22,7 @@ function NewLinkLink() {
 export function ResetPasswordPage() {
   const { m } = useI18n()
   const { resetPassword } = useAuth()
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get(TOKEN_PARAM)
+  const token = useLinkToken()
   const { values, errors, setField, handleSubmit, isPending, isSuccess, error } = useForm({
     initialValues: EMPTY_PASSWORD,
     validate: (input) => validatePasswordReset(input, m),

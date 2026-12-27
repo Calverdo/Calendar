@@ -1,4 +1,5 @@
 import {
+  addressOf,
   api,
   createTeamCalendar,
   createUser,
@@ -84,7 +85,7 @@ test('changes the email address after confirming the new one', async ({ browser 
   await expect(page.locator('.settingValue')).toContainText(user.email)
 
   const { link } = (await api<Mail[]>(null, 'GET', '/dev/mails')).data.find(({ to }) => to === next)!
-  await page.goto(new URL(link).pathname + new URL(link).search)
+  await page.goto(addressOf(link))
   await expect(page.getByText('Deine E-Mail-Adresse ist bestätigt.')).toBeVisible()
   await page.goto('/settings?tab=account')
   await expect(page.locator('.settingValue')).toContainText(next)

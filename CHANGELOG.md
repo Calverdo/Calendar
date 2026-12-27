@@ -2,6 +2,23 @@
 
 All notable changes to `@calverdo/calendar` (up to 3.3.1 published as `@rokoyfa/calendar`). Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 4.2.0 – 2026-12-27
+
+### Security
+
+- **Links from emails no longer send their token to a server.** They now carry the page after the `#`: `https://your-page.example/calendar#calendarPath=%2Freset-password%3Ftoken%3D…`. Browsers keep that part to themselves, so the token of a password reset, a confirmation, an answer or a booking stays out of the logs of your website. The calendar removes it from the address bar right after reading it. Links to public calendars, booking pages and polls that the calendar creates with `routing: memory` use the same form.
+- **A new app password for CalDAV needs the account password.** Accounts without a password confirm with Google or Microsoft. Before, someone with access to an open session could create a password that keeps working after the session ends.
+
+### Changed
+
+- Links after the `#` work with both kinds of `routing` and while the calendar is already open. Links in the older form `?calendarPath=…` keep working with `routing: memory`, and `/reset-password?token=…` with `routing: browser`.
+- After confirming with Google or Microsoft, a calendar inside another page returns to the settings instead of the calendar.
+
+### For your own backend
+
+- REST contract 3.11: `POST /auth/app-passwords` takes `password` like the other sensitive changes and answers `403` with `wrongPassword` or `reauthRequired`. The calendar always sends it; please check it. Point the links in your emails and push notifications at the new form once your pages use 4.2.0 or newer.
+- For own data adapters: `create` of `AppPasswordRepository` gets the confirmation as its second parameter.
+
 ## 4.1.1 – 2026-12-27
 
 ### Security

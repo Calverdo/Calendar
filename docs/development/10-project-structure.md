@@ -38,7 +38,7 @@ src/
 │  ├─ appearance.ts            Farben und Schrift des Gastgebers als CSS-Variablen
 │  ├─ handle.ts                CalendarHandle für die Steuerung von außen
 │  ├─ eventCallbacks.ts        onEventCreate/Update/Delete um das EventRepository legen
-│  ├─ linkParam.ts             Startansicht aus dem URL-Parameter (calendarPath) lesen
+│  ├─ linkParam.ts             Startansicht aus dem Query der Gastgeberseite lesen (ältere Links)
 │  ├─ version.ts               VERSION
 │  └─ config.ts                CalendarProps
 ├─ i18n/                       Sprache und Region
@@ -52,7 +52,7 @@ src/
 ├─ context/
 │  ├─ HostContext.ts           Vorgaben des Gastgebers: features, views, theme, initialView, timeZone
 │  ├─ HostBridge.ts            Verbindung zum CalendarHandle (Zustand melden, Befehle annehmen)
-│  ├─ hostLink.ts              Link auf einen Pfad des Widgets über die Gastgeberseite (öffentliche Links, Buchungsseiten)
+│  ├─ hostLink.ts              Link auf einen Pfad des Widgets über die Gastgeberseite (öffentliche Links, Buchungsseiten, Rückkehr nach OAuth)
 │  ├─ TimeZoneContext.ts       Anzeige-Zeitzone: Einstellung, sonst Host, sonst System
 │  └─ RootElementContext.ts    Wurzel-Element des Widgets (Theme, Modals, Tasten, Breakpoints)
 ├─ router.tsx                  Routen und createCalendarRouter (memory oder browser): /, /settings, /calendars/new, /login, …
@@ -139,6 +139,8 @@ src/
 │  ├─ useConfirm.ts            Ziel einer Bestätigung merken (ask/close), passend zu ConfirmModal
 │  ├─ useActionError.ts        Fehler einer Aktion als Meldung, attempt(action) leert und setzt ihn
 │  ├─ useLocationUrl.ts        Kartenlink zu einem Ort
+│  ├─ useLinkedPath.ts         Ansicht aus einem Link hinter dem # öffnen (E-Mails, öffentliche Links)
+│  ├─ useLinkToken.ts          Token eines Links lesen und aus der Adresszeile entfernen
 │  ├─ useUrlResult.ts          Ergebnis aus der Adresse lesen und entfernen (z. B. nach Google oder Microsoft)
 │  ├─ useOAuthRedirect.ts      Zur Seite eines Anbieters weiterleiten, mit Rückkehradresse über buildHostLink
 │  └─ useRequiredContext.ts    Context lesen und Fehler werfen, wenn der Provider fehlt

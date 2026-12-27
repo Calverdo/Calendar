@@ -318,7 +318,7 @@
         }
       ],
       "default": "calendarPath",
-      "description": "Query parameter of the host page that carries links from e-mails, or false to turn it off."
+      "description": "Parameter in the address of the host page that carries links from e-mails, after # or in the query, or false to turn it off."
     },
     "locale": {
       "type": "string",

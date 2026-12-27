@@ -1,4 +1,16 @@
-import { addDays, api, createUser, eventInput, expect, openAs, test, today, type TestUser } from './helpers.ts'
+import {
+  addDays,
+  addressOf,
+  api,
+  createUser,
+  eventInput,
+  expect,
+  linkedPage,
+  openAs,
+  test,
+  today,
+  type TestUser,
+} from './helpers.ts'
 
 type Mail = { to: string; subject: string; text: string; links: { url: string }[] }
 type Preferences = { dailyDigest: string; dailyDigestTime: string }
@@ -69,9 +81,9 @@ test('sends the daily overview once at the chosen time and links to the day', as
   expect(digests[0].text).toContain('Zwei deiner Termine überschneiden sich.')
   expect(digests[0].text).toContain('Steuer abgeben (fällig um 12:00)')
 
-  const link = new URL(digests[0].links[0].url)
-  expect(link.searchParams.get('view')).toBe('day')
-  await page.goto(`${link.pathname}${link.search}`)
+  const link = digests[0].links[0].url
+  expect(linkedPage(link).searchParams.get('view')).toBe('day')
+  await page.goto(addressOf(link))
   await expect(page.locator('.eventOpen[aria-label^="Zahnarzt,"]')).toBeVisible()
   await expect(page.locator('.segment.active', { hasText: 'Tag' })).toHaveCount(1)
 })

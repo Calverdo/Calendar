@@ -111,3 +111,35 @@ test('keeps the last sign-in method and deletes a password-less account', async 
   const { status } = await api(null, 'POST', '/auth/login', { email, password: PASSWORD })
   expect(status).toBe(401)
 })
+
+test('confirms with the provider before it creates an app password without a password', async ({ page }) => {
+  const email = uniqueEmail('Ines')
+  await page.goto('/login')
+  await page.getByRole('checkbox', { name: 'Kalender gleich mitverbinden' }).uncheck()
+  await page.getByRole('button', { name: 'Mit Microsoft anmelden' }).click()
+  await decide(page, { email })
+  await expect(page.locator('.accountButton')).toBeVisible()
+
+  await page.route(
+    '**/auth/app-passwords',
+    (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 403, json: { code: 'reauthRequired', message: 'Please confirm.' } })
+        : route.fallback(),
+    { times: 2 },
+  )
+  await page.goto('/settings?tab=connections')
+  const section = page.locator('section', { hasText: 'In anderen Programmen nutzen (CalDAV)' })
+  await expect(section.getByLabel('Programm oder Gerät')).toBeVisible()
+  await expect(section.locator('input[name=password]')).toHaveCount(0)
+  await section.getByLabel('Programm oder Gerät').fill('Thunderbird')
+  await section.getByRole('button', { name: 'App-Passwort anlegen' }).click()
+  await section.getByRole('button', { name: 'Mit Microsoft bestätigen' }).click()
+  await decide(page, { email })
+  await expect(section.getByText('Bestätigt. Du kannst jetzt fortfahren.')).toBeVisible()
+  await expect(page).toHaveURL(/\/settings\?tab=connections$/)
+  await page.unrouteAll()
+  await section.getByLabel('Programm oder Gerät').fill('Thunderbird')
+  await section.getByRole('button', { name: 'App-Passwort anlegen' }).click()
+  await expect(section.locator('.newAppPassword')).toBeVisible()
+})

@@ -8,6 +8,16 @@ export type TestUser = { name: string; email: string; cookie: string }
 
 type Mail = { to: string; link: string; subject: string }
 
+export const linkedPage = (link: string) =>
+  new URL(new URLSearchParams(new URL(link).hash.slice(1)).get('calendarPath') ?? '/', link)
+
+export const addressOf = (link: string) => {
+  const { pathname, search, hash } = new URL(link)
+  return `${pathname}${search}${hash}`
+}
+
+const tokenOf = (link: string) => linkedPage(link).searchParams.get('token')
+
 const request = async <T>(method: string, path: string, body: unknown, headers: Record<string, string>) => {
   const response = await fetch(API_URL + path, {
     method,
@@ -45,7 +55,10 @@ export const createUser = async (name: string): Promise<TestUser> => {
   const cookie = response.headers.get('set-cookie')!.split(';')[0]
   const user = { name, email, cookie }
   const mails = (await api<Mail[]>(null, 'GET', '/dev/mails')).data
-  const token = mails.find((mail) => mail.to === email && mail.link.includes('token='))!.link.match(/token=([^&]+)/)![1]
+  const token = mails
+    .filter((mail) => mail.to === email)
+    .map(({ link }) => tokenOf(link))
+    .find(Boolean)
   await api(null, 'POST', '/auth/verify-email', { token })
   await api(user, 'PATCH', '/preferences', { locale: 'de-DE' })
   return user

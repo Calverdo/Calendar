@@ -5,6 +5,7 @@ import { TeamsGate } from './components/TeamsGate.tsx'
 import { ROUTES } from './config/routes.ts'
 import { AuthGate } from './features/authorization/index.ts'
 import { PageLoading } from './components/PageLoading.tsx'
+import { useLinkedPath } from './hooks/useLinkedPath.ts'
 import { CalendarPage } from './pages/CalendarPage.tsx'
 import { lazyComponent } from './utils/lazyComponent.ts'
 
@@ -83,7 +84,9 @@ type RouterOptions = {
 }
 
 function CalendarRoutes() {
-  return useRoutes(routes)
+  const linkedPath = useLinkedPath()
+  const page = useRoutes(routes)
+  return linkedPath ? null : page
 }
 
 export function CalendarRouter({ routing, basename, initialPath }: RouterOptions & { routing: CalendarRouting }) {

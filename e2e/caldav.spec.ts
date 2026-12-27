@@ -8,6 +8,7 @@ import {
   expect,
   openAs,
   openEvent,
+  PASSWORD,
   showCalendar,
   test,
   type TestUser,
@@ -31,6 +32,13 @@ test('creates and revokes an app password for CalDAV programs', async ({ browser
   await expect(section.locator('.copyValueText').nth(1)).toHaveText(user.email)
   await section.getByLabel('Programm oder Gerät').fill('Thunderbird')
   await section.getByRole('button', { name: 'App-Passwort anlegen' }).click()
+  await expect(section.getByText('Bitte das Passwort eingeben.')).toBeVisible()
+  await section.getByLabel('Passwort zur Bestätigung').fill('Falsch123!')
+  await section.getByRole('button', { name: 'App-Passwort anlegen' }).click()
+  await expect(section.getByText('Das Passwort ist falsch.')).toBeVisible()
+  await expect(section.locator('.newAppPassword')).toHaveCount(0)
+  await section.getByLabel('Passwort zur Bestätigung').fill(PASSWORD)
+  await section.getByRole('button', { name: 'App-Passwort anlegen' }).click()
   const created = section.locator('.newAppPassword')
   await expect(created).toContainText('Dein neues App-Passwort')
   const password = (await created.locator('.copyValueText').textContent())!.trim()
@@ -52,7 +60,9 @@ test('shows and edits the events of a connected CalDAV account', async ({ browse
   const guest = await createUser('Gregor')
   const calendars = (await api<{ id: string }[]>(owner, 'GET', '/calendars')).data
   await api(owner, 'POST', '/events', eventInput(calendars[0].id, { title: 'Fremdtermin', uid: 'caldav-e2e@test' }))
-  const appPassword = (await api<{ password: string }>(owner, 'POST', '/auth/app-passwords', { name: 'E2E' })).data
+  const appPassword = (
+    await api<{ password: string }>(owner, 'POST', '/auth/app-passwords', { name: 'E2E', password: PASSWORD })
+  ).data
   const connected = await api<{ calendars: { name: string }[] }>(guest, 'POST', '/caldav-accounts', {
     name: 'Olivias Kalender',
     serverUrl: `${API_URL.replace('/api', '')}/`,
@@ -106,7 +116,10 @@ test('refuses server addresses without https in the form', async ({ browser }) =
 
 test('shows a task added in a reminders app and sends changes back', async ({ browser }) => {
   const user = await createUser('Rita')
-  const { data: created } = await api<{ password: string }>(user, 'POST', '/auth/app-passwords', { name: 'iPhone' })
+  const { data: created } = await api<{ password: string }>(user, 'POST', '/auth/app-passwords', {
+    name: 'iPhone',
+    password: PASSWORD,
+  })
   const calendars = (await api<{ id: string }[]>(user, 'GET', '/calendars')).data
   const userId = (await api<{ user?: { id: string }; id?: string }>(user, 'GET', '/auth/me')).data
   const ownerId = userId.user?.id ?? userId.id

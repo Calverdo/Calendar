@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { useLocation } from 'react-router'
 import { Button } from '../../../../components/Button.tsx'
 import { ErrorMessage } from '../../../../components/StatusMessage.tsx'
 import { useAsyncAction } from '../../../../hooks/useAsyncAction.ts'
@@ -15,11 +16,13 @@ const NO_IDENTITIES: SignInIdentity[] = []
 export function ReauthPrompt() {
   const { m } = useI18n()
   const { social } = useAuth()
+  const { pathname, search } = useLocation()
   const redirect = useOAuthRedirect()
   const load = useCallback(() => (social ? social.listIdentities() : Promise.resolve(NO_IDENTITIES)), [social])
   const { data: identities } = useAsyncResource(load, NO_IDENTITIES)
   const start = useAsyncAction(async (provider: OAuthProvider) => {
-    if (social) await redirect((returnUrl) => social.start({ provider, purpose: 'reauth', returnUrl }))
+    if (social)
+      await redirect((returnUrl) => social.start({ provider, purpose: 'reauth', returnUrl }), `${pathname}${search}`)
   })
   const providers = OAUTH_PROVIDERS.filter((provider) => identities.some((entry) => entry.provider === provider))
 

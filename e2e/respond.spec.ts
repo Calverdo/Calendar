@@ -1,4 +1,4 @@
-import { api, createUser, eventInput, expect, test } from './helpers.ts'
+import { addressOf, api, createUser, eventInput, expect, linkedPage, test } from './helpers.ts'
 
 type Mail = { to: string; links: { url: string }[] }
 
@@ -17,9 +17,11 @@ test('answers an invitation from the email link without signing in', async ({ pa
   const mails = (await api<Mail[]>(null, 'GET', '/dev/mails')).data
   const yes = mails
     .find((mail) => mail.to === guestEmail)!
-    .links.map((link) => new URL(link.url))
-    .find((url) => url.pathname.endsWith('/respond') && url.searchParams.get('status') === 'accepted')!
-  await page.goto(`/respond${yes.search}`)
+    .links.map((link) => link.url)
+    .find(
+      (url) => linkedPage(url).pathname === '/respond' && linkedPage(url).searchParams.get('status') === 'accepted',
+    )!
+  await page.goto(addressOf(yes))
   await expect(page.getByText('Grillabend')).toBeVisible()
   const { data } = await api<{ attendees: { email: string; status: string }[] }[]>(
     anna,

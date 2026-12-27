@@ -5,11 +5,12 @@ import { ButtonLink } from '../components/Button.tsx'
 import { PageLayout } from '../components/PageLayout.tsx'
 import { SegmentedField } from '../components/SegmentedField.tsx'
 import { ActionFeedback } from '../components/StatusMessage.tsx'
-import { ROUTES, TOKEN_PARAM } from '../config/routes.ts'
+import { ROUTES } from '../config/routes.ts'
 import { useViewerTimeZone } from '../context/TimeZoneContext.ts'
 import { useAuth } from '../features/authorization/index.ts'
 import { useAsyncAction } from '../hooks/useAsyncAction.ts'
 import { useAsyncResource } from '../hooks/useAsyncResource.ts'
+import { useLinkToken } from '../hooks/useLinkToken.ts'
 import { useLocationUrl } from '../hooks/useLocationUrl.ts'
 import { useI18n } from '../i18n/index.ts'
 import { isOneOf } from '../utils/object.ts'
@@ -43,7 +44,7 @@ export function RespondPage() {
   const viewerTimeZone = useViewerTimeZone()
   const getLocationUrl = useLocationUrl()
   const [searchParams] = useSearchParams()
-  const token = searchParams.get(TOKEN_PARAM)
+  const token = useLinkToken()
   const requested = searchParams.get(STATUS_PARAM)
   const initialStatus = isOneOf(REPLIES, requested) ? requested : null
   const [changed, setChanged] = useState<EventResponse | null>(null)

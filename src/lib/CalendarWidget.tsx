@@ -14,7 +14,7 @@ import { resolveApiBaseUrl, resolveFeatures, resolveViews } from '../config/defa
 import type { EventCallbacks } from './eventCallbacks.ts'
 import { createCalendarHandle } from './handle.ts'
 import { IsolatedRoot } from './IsolatedRoot.tsx'
-import { DEFAULT_LINK_PARAM, readLinkedPath } from './linkParam.ts'
+import { DEFAULT_LINK_PARAM, readQueryPath } from './linkParam.ts'
 import { isLegalUrl, LEGAL_LINK_NAMES, mergeCalendarOptions, type CalendarOptions, type LegalLinks } from './options.ts'
 import { useCalendarOptions } from './useCalendarOptions.ts'
 import { useServiceProvider, withoutSharedLinks, type ServiceProvider } from './serviceProvider.ts'
@@ -165,7 +165,7 @@ function ConfiguredCalendar({
   useEffect(() => {
     callbacks.current = { onEventCreate, onEventUpdate, onEventDelete }
   }, [onEventCreate, onEventUpdate, onEventDelete])
-  const startPath = initialPath ?? (routing === 'memory' && linkParam ? readLinkedPath(linkParam) : undefined)
+  const startPath = initialPath ?? (routing === 'memory' && linkParam ? readQueryPath(linkParam) : undefined)
 
   return (
     <HostContext value={host}>

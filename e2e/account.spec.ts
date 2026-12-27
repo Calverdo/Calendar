@@ -1,5 +1,5 @@
 import { API_URL } from './env.ts'
-import { api, createUser, expect, openAs, PASSWORD, test } from './helpers.ts'
+import { addressOf, api, createUser, expect, linkedPage, openAs, PASSWORD, test } from './helpers.ts'
 
 type Mail = { to: string; link: string; subject: string }
 
@@ -7,9 +7,9 @@ const NEW_PASSWORD = 'NeuesPasswort456!'
 
 const linkTo = async (email: string, path: string) => {
   const mails = (await api<Mail[]>(null, 'GET', '/dev/mails')).data
-  const link = mails.findLast((mail) => mail.to === email && mail.link.includes(path))?.link
+  const link = mails.findLast((mail) => mail.to === email && linkedPage(mail.link).pathname === path)?.link
   expect(link, `mail with ${path} to ${email}`).toBeTruthy()
-  return new URL(link!).pathname + new URL(link!).search
+  return addressOf(link!)
 }
 
 const signInStatus = async (email: string, password: string) =>

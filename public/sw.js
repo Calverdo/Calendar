@@ -76,7 +76,7 @@ const text = (value, fallback) => (typeof value === 'string' && value !== '' ? v
 const ownUrl = (value) => {
   try {
     const url = new URL(value, SCOPE)
-    return url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE.pathname) ? url.href : SHELL
+    return url.origin === SCOPE.origin && `${url.pathname}/`.startsWith(SCOPE.pathname) ? url.href : SHELL
   } catch {
     return SHELL
   }

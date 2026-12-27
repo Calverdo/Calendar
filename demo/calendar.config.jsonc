@@ -273,8 +273,8 @@
   // Page the widget opens on. Default: the calendar itself.
   // "initialPath": "/settings",
 
-  // Query parameter of your page that links from e-mails use to open a page of the widget,
-  // e.g. https://example.com/team?calendarPath=%2Freset-password%3Ftoken%3D…
-  // Set to false to turn it off. Only used with routing "memory".
+  // Parameter in the address of your page that links from e-mails use to open a page of the widget,
+  // e.g. https://example.com/team#calendarPath=%2Freset-password%3Ftoken%3D…
+  // Set to false to turn it off.
   "linkParam": "calendarPath"
 }

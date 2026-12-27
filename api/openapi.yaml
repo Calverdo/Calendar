@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.10.1
+  version: 3.11.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -107,8 +107,9 @@ info:
       and is linked only after signing in with its password.
     - New accounts need an address the provider confirmed (Google `email_verified`, Microsoft personal accounts or the
       claim `xms_edov`); they start without a password and with a confirmed address.
-    - Linking and removing a link, deleting the account, the two-factor settings and setting a password need the
-      password or, for accounts without one, a sign-in with the provider in the last 10 minutes (`reauthRequired`).
+    - Linking and removing a link, deleting the account, the two-factor settings, new app passwords and setting a
+      password need the password or, for accounts without one, a sign-in with the provider in the last 10 minutes
+      (`reauthRequired`).
       The only way to sign in of an account cannot be removed. Two-factor sign-in applies after the provider too.
     - Without calendar access keep no provider tokens. Return addresses must belong to an allowed origin.
 
@@ -1924,16 +1925,19 @@ paths:
       description: |
         Creates a random password for one CalDAV program (Apple Calendar, Thunderbird, DAVx5 …). It is returned once
         and stored only as a hash. CalDAV accepts only app passwords, never the account password, so the two-factor
-        sign-in stays effective. `409` with `tooManyAppPasswords` (20 per user).
+        sign-in stays effective. Needs the confirmation of `StepUp`, otherwise a stolen session could create access
+        that outlives it. `409` with `tooManyAppPasswords` (20 per user).
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [name]
-              properties:
-                name: { type: string, minLength: 1, maxLength: 80 }
+              allOf:
+                - { $ref: '#/components/schemas/StepUp' }
+                - type: object
+                  required: [name]
+                  properties:
+                    name: { type: string, minLength: 1, maxLength: 80 }
       responses:
         '201':
           description: Created, with the password
@@ -1948,6 +1952,7 @@ paths:
                       password: { type: string, description: Shown once }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
   /auth/app-passwords/{appPasswordId}:
     parameters:

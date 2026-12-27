@@ -117,7 +117,7 @@ export interface ExternalCalendarRepository {
 
 export interface AppPasswordRepository {
   list(): Promise<AppPassword[]>
-  create(name: string): Promise<CreatedAppPassword>
+  create(name: string, confirmation: { password?: string }): Promise<CreatedAppPassword>
   remove(id: string): Promise<void>
   access(): Promise<CaldavAccess>
 }

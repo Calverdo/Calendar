@@ -31,6 +31,7 @@ Eingeschaltet über `VITE_FEATURE_AUTH=true`. Ist der Schalter aus, gibt es kein
 - **Neues Passwort:** Der Link aus der E-Mail führt zu `/reset-password?token=…`. Fehlt der Token oder ist er abgelaufen, bietet die Seite einen neuen Link an.
 - **E-Mail bestätigen:** Der Link aus der E-Mail führt zu `/verify-email?token=…`. Die Seite bestätigt automatisch beim Öffnen, auch im React-StrictMode nur einmal je Token.
 - **Hinweisleiste:** Solange die E-Mail-Adresse nicht bestätigt ist, zeigt der Kalender oben eine Leiste mit **Erneut senden**.
+- **Token:** `useLinkToken` (`hooks/`) nimmt den Token aus der Adresse, legt ihn in den Zustand des Routers und entfernt ihn aus der Adresszeile. Neu laden funktioniert weiter, ohne dass der Token an einen Server geht.
 
 ## Konto in den Einstellungen
 
@@ -89,7 +90,7 @@ Die Anmeldung läuft über ein **HttpOnly-Cookie**, das ausschließlich das Back
 | `POST /auth/verify-email` | `{ token }` | `204`, `410` bei ungültigem oder abgelaufenem Token. Geht auch ohne Anmeldung. |
 | `POST /auth/verify-email/resend` | – | `204`, schickt einen neuen Bestätigungslink |
 
-Die Links in den E-Mails zeigen auf `/reset-password?token=…` und `/verify-email?token=…` der App.
+Die Links in den E-Mails öffnen `/reset-password?token=…` und `/verify-email?token=…` der App, als `#calendarPath=…` an der Adresse der Kalenderseite.
 
 `User` ist `{ id: string, email: string, name: string, emailVerified: boolean }`. Alle `/events`-, `/calendars`-, `/teams`- und `/invitations`-Aufrufe gelten für den angemeldeten Nutzer und antworten ohne gültige Sitzung mit `401`.
 

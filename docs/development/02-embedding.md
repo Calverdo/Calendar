@@ -31,7 +31,7 @@ import { Calendar } from '@calverdo/calendar'
 | `routing` | – | `memory` | `memory`: Ansichten nur intern, die Adresse der Gastgeberseite bleibt unverändert. `browser`: eigene Adressen wie diese Website. |
 | `basename` | – | – | Pfad-Präfix bei `routing="browser"` |
 | `initialPath` | `initial-path` | `/` | Startansicht bei `memory`, z. B. `/settings` oder `/reset-password?token=…` |
-| `linkParam` | `link-param` | `calendarPath` | Name des URL-Parameters, aus dem das Widget bei `memory` seine Startansicht liest, z. B. `?calendarPath=/reset-password?token=…` aus E-Mail-Links. `false` schaltet das ab. |
+| `linkParam` | `link-param` | `calendarPath` | Name des Parameters in der Adresse, über den Links aus E-Mails eine Ansicht öffnen, z. B. `#calendarPath=%2Freset-password%3Ftoken%3D…`. Er steht hinter dem `#`, der Browser schickt ihn also nie an einen Server, und verschwindet nach dem Lesen aus der Adresse (`hooks/useLinkedPath.ts`, bei `memory` und `browser`). Die ältere Form im Query liest das Widget bei `memory` weiterhin. `false` schaltet beides ab. |
 | `theme` | `theme` | – | `light`, `dark` oder `black` (ganz schwarz) als Vorgabe des Gastgebers. Gilt, solange der Nutzer „Automatisch“ eingestellt hat. |
 | `initialView` | `initial-view` | Einstellung | Startansicht (`day`, `week`, `month`, `year`), hat Vorrang vor der Einstellung des Nutzers |
 | `onEventCreate`, `onEventUpdate`, `onEventDelete` | Ereignisse `event-create`, `event-update`, `event-delete` | – | Nach jeder gespeicherten Änderung, mit dem Termin bzw. `{ id }`. Serien-Änderungen können mehrere auslösen. |
@@ -133,7 +133,7 @@ Die Datei lässt sich z. B. mit Swagger UI oder Redocly ansehen und mit Generato
 
 Getestet mit einer statischen HTML-Seite (nur die Script-Datei) und einem frischen React-19.2-Projekt, das das gepackte npm-Paket installiert, mit strenger Typprüfung.
 
-**Mehrere lokale Kalender auf einer Website** teilen sich ohne weitere Angabe den Browser-Speicher. Mit `storageName` / `storage-name` bekommt jeder seinen eigenen (`scopedKey` in `utils/storageKey.ts` macht aus `calendar.events.v1` z. B. `calendar.team-a.events.v1`). Links aus E-Mails öffnen die passende Seite des Widgets über `linkParam` (Standard `?calendarPath=…`, `lib/linkParam.ts`).
+**Mehrere lokale Kalender auf einer Website** teilen sich ohne weitere Angabe den Browser-Speicher. Mit `storageName` / `storage-name` bekommt jeder seinen eigenen (`scopedKey` in `utils/storageKey.ts` macht aus `calendar.events.v1` z. B. `calendar.team-a.events.v1`). Links aus E-Mails öffnen die passende Seite des Widgets über `linkParam` (Standard `#calendarPath=…`, `hooks/useLinkedPath.ts`); bei mehreren Kalendern auf einer Seite bekommt ihn nur einer, die anderen `false`.
 
 ## Sprache und Region
 
